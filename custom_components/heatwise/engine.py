@@ -31,6 +31,7 @@ BOOST_DELTA = 2.0
 DEMAND_MARGIN = 0.3
 # How far above its own reading the main thermostat is pushed so it really fires
 # when a valve room far from it needs heat; never more than this above that room.
+_SETBACK = {"schedule_eco", "preset_eco", "preset_away", "away", "off", "warm_outside", "window_open", "window_drop"}
 DEMAND_BOOST = 0.5
 # A radiator valve opens only well below its setpoint (its own hysteresis): while the
 # room needs heat its setpoint is raised this much, so the valve really opens.
@@ -337,7 +338,9 @@ def evaluate(
         push = wanted
         # The wall thermostat sits in another, often warmer, room: ask a little
         # above what it reads so the boiler starts, within a safe ceiling.
-        if house_state.room_temp is not None:
+        # Only while the house itself is set back is the boost left out: at night or
+        # with nobody home a cool valve room must not warm the whole house up.
+        if house_state.room_temp is not None and house_reason not in _SETBACK:
             boost = min(house_state.room_temp + DEMAND_BOOST, wanted + DEMAND_BOOST_MAX)
             push = max(push, round(boost * 2) / 2)
         if hybrid.valve_ceiling is not None:

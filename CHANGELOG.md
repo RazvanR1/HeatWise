@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.9.1 - 2026-12-01
+
+- Fix: at night (eco), with nobody home or with a window open, a cool room with a radiator valve no longer turns the main thermostat up above the house target. Before, a kitchen at 18.7 °C at night turned the house up to 20.5 °C
+
 ## 0.9.0 - 2026-11-22
 
 - Heating efficiency: burner hours for heating per heating degree-day, as a sensor and in the weekly report against last week, so weeks with different weather can be compared

@@ -249,3 +249,14 @@ def test_ac_does_not_start_again_once_done_for_the_period():
     assert e._ac_action(cfg, cold, 21, e.SOURCE_AC, e.HybridConfig())[0] == e.AC_NONE
     running = e.ZoneState(room_temp=19.0, schedule_on=True, ac_done=True, ac_ours_running=True)
     assert e._ac_action(cfg, running, 21, e.SOURCE_AC, e.HybridConfig())[0] == e.AC_OFF
+
+
+def test_valve_room_does_not_warm_the_house_at_night():
+    from custom_components.heatwise import engine as e
+
+    house = e.ZoneConfig("house", "Home", e.Temps(comfort=21, eco=19, away=17), is_house=True)
+    kitchen = e.ZoneConfig("k", "Kitchen", e.Temps(comfort=20.5, eco=19, away=17), has_trv=True, trv_follow_boiler=False)
+    states = {"house": e.ZoneState(room_temp=20.0, schedule_on=False), "k": e.ZoneState(room_temp=18.6, schedule_on=False)}
+    hs = e.HouseState(anyone_home=True, outdoor_temp=3)
+    plan = e.evaluate(house, [kitchen], states, hs, e.HybridConfig(mode=e.HYBRID_BOILER, valve_ceiling=21))
+    assert plan.boiler_target == 19  # the eco level, not 20.5
