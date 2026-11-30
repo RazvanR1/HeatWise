@@ -59,6 +59,11 @@ from .const import (
     CONF_AC_STOP_ABOVE,
     CONF_AC_ONCE,
     CONF_METER_REMINDER,
+    CONF_NIGHT_TEMP,
+    CONF_NIGHT_START,
+    CONF_NIGHT_END,
+    DEFAULT_NIGHT_START,
+    DEFAULT_NIGHT_END,
     DEFAULT_METER_REMINDER,
     DEFAULT_AC_START_BELOW,
     DEFAULT_AC_STOP_ABOVE,
@@ -200,6 +205,9 @@ def house_schema(values: dict[str, Any], with_name: bool) -> vol.Schema:
             {
                 _opt(CONF_WARM_OFF, values): _temp(10, 30),
                 _req(CONF_AWAY_DELAY, values, DEFAULT_AWAY_DELAY): _number(0, 240, 1),
+                _opt(CONF_NIGHT_TEMP, values): _temp(5, 25),
+                _req(CONF_NIGHT_START, values, DEFAULT_NIGHT_START): selector.TimeSelector(),
+                _req(CONF_NIGHT_END, values, DEFAULT_NIGHT_END): selector.TimeSelector(),
             _opt(CONF_VALVE_CEILING, values): _temp(5, 30),
                 _req(CONF_OVERRIDE_MINUTES, values, DEFAULT_OVERRIDE_MINUTES): _number(10, 1440, 5),
                 vol.Required(

@@ -128,6 +128,7 @@ two, then disable your old heating automations and turn **HeatWise control** on.
 | Heat source | Automatic | Automatic, boiler only or AC only. |
 | Use the AC above | 8 °C | Outdoor threshold used when prices are not known. |
 | Never use the AC below | −15 °C | Below this the boiler always heats. |
+| Night temperature / night starts / ends | off / 00:00 / 06:00 | Between the two times eco is lowered to this temperature. |
 | Highest temperature for the rest of the house when a valve room needs heat | no limit | Radiators without a valve heat whenever the boiler runs for a valve room. With a value, the main thermostat is never turned up above it: the valve room may stay a little cooler instead. |
 | Rest of the house while the ACs heat | away temperature | What the main thermostat keeps while the ACs heat their rooms. Never above what the house schedule asks for. |
 | Start / stop the AC below / above the target | 0.5 / 0.3 °C | When HeatWise starts and stops an AC, measured by the room sensor. 0 for stop: right at the target. |

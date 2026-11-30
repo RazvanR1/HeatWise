@@ -31,7 +31,7 @@ BOOST_DELTA = 2.0
 DEMAND_MARGIN = 0.3
 # How far above its own reading the main thermostat is pushed so it really fires
 # when a valve room far from it needs heat; never more than this above that room.
-_SETBACK = {"schedule_eco", "preset_eco", "preset_away", "away", "off", "warm_outside", "window_open", "window_drop"}
+_SETBACK = {"schedule_eco", "night", "preset_eco", "preset_away", "away", "off", "warm_outside", "window_open", "window_drop"}
 DEMAND_BOOST = 0.5
 # A radiator valve opens only well below its setpoint (its own hysteresis): while the
 # room needs heat its setpoint is raised this much, so the valve really opens.
@@ -116,6 +116,7 @@ class HouseState:
     previous_source: str = SOURCE_BOILER
     previous_warm_off: bool = False
     arriving: bool = False
+    night_temp: float | None = None  # set during the night window: eco is lowered to it
 
 
 @dataclass
@@ -205,6 +206,8 @@ def zone_target(
 ) -> tuple[float, str]:
     """Target temperature of a zone and the rule that decided it."""
     target, reason = _zone_target(cfg, state, house, warm_off, house_schedule_on)
+    if reason == "schedule_eco" and house.night_temp is not None and house.night_temp < target:
+        target, reason = house.night_temp, "night"
     if state.min_temp is not None and target < state.min_temp and reason not in _NO_FLOOR:
         return state.min_temp, "mould"
     return target, reason
@@ -383,6 +386,7 @@ REASONS: dict[str, dict[str, str]] = {
         "home": "Someone is home",
         "schedule_comfort": "Schedule: comfort",
         "schedule_eco": "Schedule: eco",
+        "night": "Night",
         "preheat": "Warming up before the schedule",
         "arriving": "Someone is on the way home",
         "no_ac": "No air conditioner configured",
@@ -410,6 +414,7 @@ REASONS: dict[str, dict[str, str]] = {
         "home": "E cineva acasă",
         "schedule_comfort": "Program: confort",
         "schedule_eco": "Program: eco",
+        "night": "Noapte",
         "preheat": "Încălzește din timp pentru program",
         "arriving": "Cineva vine spre casă",
         "no_ac": "Niciun aer condiționat configurat",

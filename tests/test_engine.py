@@ -260,3 +260,15 @@ def test_valve_room_does_not_warm_the_house_at_night():
     hs = e.HouseState(anyone_home=True, outdoor_temp=3)
     plan = e.evaluate(house, [kitchen], states, hs, e.HybridConfig(mode=e.HYBRID_BOILER, valve_ceiling=21))
     assert plan.boiler_target == 19  # the eco level, not 20.5
+
+
+def test_night_temperature_lowers_eco():
+    from custom_components.heatwise import engine as e
+
+    house = e.ZoneConfig("house", "Home", e.Temps(comfort=21, eco=19, away=17), is_house=True)
+    states = {"house": e.ZoneState(room_temp=20.0, schedule_on=False)}
+    plan = e.evaluate(house, [], states, e.HouseState(anyone_home=True, outdoor_temp=3, night_temp=18), e.HybridConfig(mode=e.HYBRID_BOILER))
+    assert plan.boiler_target == 18 and plan.house_reason == "night"
+    states["house"] = e.ZoneState(room_temp=20.0, schedule_on=True)
+    plan = e.evaluate(house, [], states, e.HouseState(anyone_home=True, outdoor_temp=3, night_temp=18), e.HybridConfig(mode=e.HYBRID_BOILER))
+    assert plan.boiler_target == 21  # comfort in the schedule wins

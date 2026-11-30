@@ -3,6 +3,7 @@
 ## 0.9.1 - 2026-12-01
 
 - Fix: at night (eco), with nobody home or with a window open, a cool room with a radiator valve no longer turns the main thermostat up above the house target. Before, a kitchen at 18.7 °C at night turned the house up to 20.5 °C
+- New setting in *House*: night temperature. Between two times (00:00–06:00 by default) eco is lowered to it
 
 ## 0.9.0 - 2026-11-22
 

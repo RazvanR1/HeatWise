@@ -34,6 +34,11 @@ from .const import (
     CONF_AC_STOP_ABOVE,
     CONF_AC_ONCE,
     CONF_METER_REMINDER,
+    CONF_NIGHT_TEMP,
+    CONF_NIGHT_START,
+    CONF_NIGHT_END,
+    DEFAULT_NIGHT_START,
+    DEFAULT_NIGHT_END,
     DEFAULT_METER_REMINDER,
     HDD_BASE,
     DEFAULT_AC_START_BELOW,
@@ -1597,6 +1602,19 @@ class HeatWiseController:
         await self.notify(notify_text("report_title", self.language), text)
 
     # -------------------------------------------------------------- evaluation
+    def _night_temp(self) -> float | None:
+        """The night temperature, while the night window is on (it may cross midnight)."""
+        temp = self.config.get(CONF_NIGHT_TEMP)
+        if temp is None:
+            return None
+        start = dt_util.parse_time(str(self.config.get(CONF_NIGHT_START, DEFAULT_NIGHT_START)))
+        end = dt_util.parse_time(str(self.config.get(CONF_NIGHT_END, DEFAULT_NIGHT_END)))
+        if start is None or end is None or start == end:
+            return None
+        now = dt_util.now().time()
+        inside = start <= now < end if start < end else (now >= start or now < end)
+        return float(temp) if inside else None
+
     def _sensors_missing(self) -> list[str]:
         """Configured inputs that have not reported yet (Home Assistant just started)."""
         missing = []
@@ -1670,6 +1688,7 @@ class HeatWiseController:
             previous_source=self.previous_source,
             previous_warm_off=self.previous_warm_off,
             arriving=arriving,
+            night_temp=self._night_temp(),
         )
         for zid in states:
             self._learn_heat(zid)
