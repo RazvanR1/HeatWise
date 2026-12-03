@@ -1,7 +1,7 @@
 # 🌡️ HeatWise – încălzire inteligentă și hibridă pentru Home Assistant
 
 [![Deschide Home Assistant și arată acest repository în HACS.](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=RazvanR1&repository=HeatWise&category=integration)
-![Version](https://img.shields.io/badge/version-0.9.2-blue)
+![Version](https://img.shields.io/badge/version-0.9.3-blue)
 [![HACS Custom](https://img.shields.io/badge/HACS-Custom-41BDF5.svg)](https://hacs.xyz/)
 ![Local only](https://img.shields.io/badge/cloud-none-success)
 [![Tests](https://github.com/RazvanR1/HeatWise/actions/workflows/tests.yml/badge.svg)](https://github.com/RazvanR1/HeatWise/actions/workflows/tests.yml)
@@ -109,6 +109,7 @@ dezactivează automatizările vechi de încălzire și pornește **Control HeatW
 | Opțiune | Implicit | Ce face |
 |---|---|---|
 | Termostatul principal | — | Termostatul centralei. Lasă gol pentru o casă încălzită doar cu AC. |
+| Când HeatWise nu conduce | păstrează | Ce face termostatul principal când Home Assistant se oprește, când e oprit controlul sau când e șters HeatWise: păstrează ultima temperatură, o temperatură fixă sau un preset al termostatului (de ex. programul lui propriu, pus înapoi când revine HeatWise). O cădere bruscă nu poate fi prinsă: pentru asta, plasa de siguranță e programul propriu al termostatului. |
 | Persoane | — | Temperatura „plecat” când nu e nimeni acasă. Fără persoane, HeatWise consideră că e cineva acasă. |
 | Program | — | Pornit = confort, oprit = eco. Fără el: confort cât e cineva acasă. |
 | Confort / Eco / Plecat / Îngheț | 21 / 18 / 16 / 7 °C | Nivelurile de temperatură. Camerele pot avea confort, eco și plecat proprii. |
@@ -142,6 +143,8 @@ dezactivează automatizările vechi de încălzire și pornește **Control HeatW
 | Senzori de putere AC | — | Pe cameră: senzorii de putere (prizele) ai AC-urilor, pentru energia și costul cât încălzesc. |
 | Capetele copiază termostatul principal | oprit | Pe cameră: capetele urmează termostatul centralei în loc de ținta proprie. |
 | Senzor de putere centrală / Arzător pornit peste | — / 30 W | Arzător pornit și timpul de funcționare azi, din priza inteligentă. |
+| Senzor de flacără / Modularea arzătorului / Senzor de apă caldă | — | În loc de priză: din OpenTherm, ems-esp, ebusd sau integrarea centralei. Flacăra dă timpul arzătorului, modularea (%) cântărește gazul, iar senzorul de apă caldă numără exact apa caldă. |
+| Fără priză și fără senzor de flacără: folosește termostatul | oprit | Ultima variantă: timpul arzătorului e timpul în care termostatul arată că încălzește. Mai aproximativ, iar apa caldă nu se poate separa. |
 | Indexul contorului de gaz | — | Un senzor cu indexul în m³ (integrarea furnizorului, numărător de impulsuri…). Fiecare citire nouă recalibrează m³ pe oră de funcționare. |
 | Gaz pe oră de funcționare | din puterea centralei, altfel 1,5 m³/h | Valoarea de pornire până o învață din contor. |
 | Socotește gazul după puterea prizei | pornit | O ardere la o putere mai mare decât de obicei contează proporțional mai mult (între 0,5× și 1,6×). Citirile contorului corectează scara. |

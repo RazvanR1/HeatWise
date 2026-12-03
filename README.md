@@ -1,7 +1,7 @@
 # 🌡️ HeatWise – smart hybrid heating for Home Assistant
 
 [![Open your Home Assistant instance and open this repository inside HACS.](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=RazvanR1&repository=HeatWise&category=integration)
-![Version](https://img.shields.io/badge/version-0.9.2-blue)
+![Version](https://img.shields.io/badge/version-0.9.3-blue)
 [![HACS Custom](https://img.shields.io/badge/HACS-Custom-41BDF5.svg)](https://hacs.xyz/)
 ![Local only](https://img.shields.io/badge/cloud-none-success)
 [![Tests](https://github.com/RazvanR1/HeatWise/actions/workflows/tests.yml/badge.svg)](https://github.com/RazvanR1/HeatWise/actions/workflows/tests.yml)
@@ -79,8 +79,8 @@ COP(outdoor) = COP at 7 °C + 0.08 × (outdoor − 7), at least 1.5
 - At least one heater Home Assistant can control: a thermostat for the boiler, radiator valves (TRV)
   or air conditioners that can heat. One thermostat is enough to start.
 - *Optional:* an outdoor temperature sensor (or a weather entity), room temperature sensors, window
-  sensors, a Schedule helper, gas and electricity prices, and a smart plug with power measurement on
-  the boiler.
+  sensors, a Schedule helper, gas and electricity prices, and for the gas use: a smart plug with power
+  measurement on the boiler, or a flame sensor from OpenTherm / ems-esp / ebusd, or just the thermostat.
 
 ## Installation
 
@@ -108,6 +108,7 @@ two, then disable your old heating automations and turn **HeatWise control** on.
 | Option | Default | What it does |
 |---|---|---|
 | Main thermostat | — | The boiler thermostat. Leave empty for a house heated only by ACs. |
+| When HeatWise is not in charge | keep | What the main thermostat does when Home Assistant shuts down, control is switched off or HeatWise is removed: keep the last temperature, a fixed temperature, or a preset of the thermostat (e.g. its own program, restored when HeatWise is back). A crash cannot be caught: the thermostat's own program is the safety net for that. |
 | People | — | Away level when nobody is home. Without people, HeatWise assumes someone is home. |
 | Schedule | — | On = comfort, off = eco. Without it: comfort while someone is home. |
 | Comfort / Eco / Away / Frost | 21 / 18 / 16 / 7 °C | The temperature levels. Rooms can override comfort, eco and away. |
@@ -141,6 +142,8 @@ two, then disable your old heating automations and turn **HeatWise control** on.
 | AC power sensors | — | Per room: the power sensors (smart plugs) of its ACs, for the energy and cost while heating. |
 | Valves copy the main thermostat | off | Per room: the valves follow the boiler thermostat instead of their own target. |
 | Boiler power sensor / Burner on above | — / 30 W | Burner on and runtime today from a smart plug. |
+| Flame sensor / Burner modulation / Hot water sensor | — | Instead of the plug: from OpenTherm, ems-esp, ebusd or the boiler's own integration. The flame sensor gives the burner time, the modulation (%) weighs the gas and the hot water sensor counts the tap water exactly. |
+| No plug and no flame sensor: use the thermostat | off | Last resort: the burner time is the time the main thermostat says it is heating. Rougher, and hot water cannot be told apart. |
 | Gas meter index | — | A sensor with the meter index in m³ (supplier integration, pulse counter…). Every new reading recalibrates the m³ per burner hour. |
 | Gas per burner hour | from the boiler power, else 1.5 m³/h | Starting value until it is learned from the meter. |
 | Count gas by the plug power | on | A burn at a higher plug power than usual counts proportionally more (between 0.5× and 1.6×). The meter readings correct the scale. |

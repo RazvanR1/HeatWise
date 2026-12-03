@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.9.3 - 2026-12-03
+
+- Gas use without a smart plug: a flame sensor (OpenTherm, ems-esp, ebusd or the boiler's own integration) for the burner time, a modulation sensor (%) to weigh the gas and a hot water sensor to count the tap water exactly. As a last resort the burner time can come from the main thermostat's "heating"
+- Safety when HeatWise is not in charge: on shutdown of Home Assistant, when control is switched off or when HeatWise is removed, the main thermostat can be set to a fixed temperature or to one of its presets (e.g. its own program), which is restored when HeatWise is back
+- The panel now reloads by itself whenever its file changes, even within the same version
+
 ## 0.9.2 - 2026-12-03
 
 - Run log in the panel: every run of the boiler and of each AC, with the exact start and stop of every burn, how long it ran, what for (heating, hot water, the rooms that asked), the gas or electricity and the cost. Pauses shorter than 10 minutes count as the same run; the last 500 runs are kept

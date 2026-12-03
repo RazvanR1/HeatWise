@@ -35,6 +35,16 @@ from .const import (
     CONF_BOILER_POWER_KW,
     CONF_BOILER_TYPE,
     CONF_BURNER_THRESHOLD,
+    CONF_FLAME_SENSOR,
+    CONF_MODULATION_SENSOR,
+    CONF_HOT_WATER_SENSOR,
+    CONF_BURNER_FROM_THERMOSTAT,
+    CONF_FALLBACK,
+    CONF_FALLBACK_TEMP,
+    CONF_FALLBACK_PRESET,
+    FALLBACK_KEEP,
+    FALLBACK_TEMP,
+    FALLBACK_PRESET,
     CONF_COMFORT,
     CONF_ECO,
     CONF_EL_PRICE,
@@ -170,6 +180,8 @@ DISTANCES = selector.EntitySelector(
     selector.EntitySelectorConfig(domain="sensor", device_class="distance", multiple=True)
 )
 GAS_METER = selector.EntitySelector(selector.EntitySelectorConfig(domain=["sensor", "input_number"]))
+BINARY = selector.EntitySelector(selector.EntitySelectorConfig(domain="binary_sensor"))
+PLAIN_SENSOR = selector.EntitySelector(selector.EntitySelectorConfig(domain="sensor"))
 
 
 def _opt(key: str, values: dict[str, Any], default: Any = None) -> vol.Optional:
@@ -192,6 +204,13 @@ def house_schema(values: dict[str, Any], with_name: bool) -> vol.Schema:
     fields.update(
         {
             _opt(CONF_BOILER, values): CLIMATE,
+            _req(CONF_FALLBACK, values, FALLBACK_KEEP): selector.SelectSelector(
+                selector.SelectSelectorConfig(
+                    options=[FALLBACK_KEEP, FALLBACK_TEMP, FALLBACK_PRESET], translation_key="fallback_mode"
+                )
+            ),
+            _opt(CONF_FALLBACK_TEMP, values): _temp(5, 25),
+            _opt(CONF_FALLBACK_PRESET, values): selector.TextSelector(),
             _opt(CONF_HOUSE_SENSOR, values): TEMP_SENSOR,
             _opt(CONF_HOUSE_HUMIDITY, values): HUMIDITY,
             _opt(CONF_OUTDOOR, values): OUTDOOR,
@@ -261,6 +280,12 @@ def power_schema(values: dict[str, Any]) -> vol.Schema:
         {
             _opt(CONF_BOILER_POWER, values): POWER,
             _req(CONF_BURNER_THRESHOLD, values, DEFAULT_BURNER_THRESHOLD): _number(1, 2000, 1),
+            _opt(CONF_FLAME_SENSOR, values): BINARY,
+            _opt(CONF_MODULATION_SENSOR, values): PLAIN_SENSOR,
+            _opt(CONF_HOT_WATER_SENSOR, values): BINARY,
+            vol.Required(
+                CONF_BURNER_FROM_THERMOSTAT, default=values.get(CONF_BURNER_FROM_THERMOSTAT, False)
+            ): selector.BooleanSelector(),
             _opt(CONF_GAS_METER, values): GAS_METER,
             _opt(CONF_GAS_RATE, values): _number(0.2, 6, 0.01),
             _req(CONF_GAS_KWH_PER_M3, values, DEFAULT_GAS_KWH_PER_M3): _number(8, 12, 0.01),

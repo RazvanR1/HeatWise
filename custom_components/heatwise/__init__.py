@@ -64,6 +64,10 @@ async def async_remove_entry(hass: HomeAssistant, entry: ConfigEntry) -> None:
 
     store = Store(hass, STORAGE_VERSION, f"{DOMAIN}.{entry.entry_id}")
     data = await store.async_load() or {}
+    # Leave the main thermostat where the user wanted it without HeatWise.
+    from .controller import apply_fallback, effective_config
+
+    await apply_fallback(hass, effective_config(entry))
     # Do not leave behind an air conditioner HeatWise switched on.
     for entity_id in data.get("ac_owned", []):
         state = hass.states.get(entity_id)

@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import hashlib
+
 from pathlib import Path
 from typing import Any
 
@@ -42,6 +44,11 @@ async def async_setup_panel(hass: HomeAssistant) -> None:
     if hass.data.get(_DATA_PANEL):
         return
     version = (await async_get_integration(hass, DOMAIN)).version
+    # the file's own fingerprint, so the browser and the app load a changed panel
+    # even when the version number stayed the same
+    js = Path(__file__).parent / "frontend" / "heatwise-panel.js"
+    digest = await hass.async_add_executor_job(lambda: hashlib.sha1(js.read_bytes()).hexdigest()[:10])
+    version = f"{version}-{digest}"
     await panel_custom.async_register_panel(
         hass,
         frontend_url_path=PANEL_URL,

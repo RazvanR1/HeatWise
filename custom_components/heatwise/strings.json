@@ -18,7 +18,10 @@
           "eco_temp": "Eco temperature",
           "away_temp": "Away temperature",
           "frost_temp": "Frost protection",
-          "language": "Language of HeatWise texts"
+          "language": "Language of HeatWise texts",
+          "fallback_mode": "When HeatWise is not in charge",
+          "fallback_temp": "Fallback temperature (°C)",
+          "fallback_preset": "Fallback preset"
         },
         "data_description": {
           "boiler_entity": "Optional. Leave empty for a house heated only by air conditioners.",
@@ -27,7 +30,10 @@
           "schedule_entity": "Optional. A Schedule helper works best. Without it: comfort while someone is home.",
           "language": "Automatic follows Home Assistant. The panel and the decision texts use this language.",
           "house_humidity_sensor": "Optional. With it HeatWise keeps the house warm against mould when the humidity stays high.",
-          "outdoor_humidity_sensor": "Optional. With it HeatWise tells you when opening the windows would dry the house."
+          "outdoor_humidity_sensor": "Optional. With it HeatWise tells you when opening the windows would dry the house.",
+          "fallback_mode": "What the main thermostat does when Home Assistant shuts down, when HeatWise control is switched off or when HeatWise is removed. Keep: it stays at the last temperature. A fixed temperature, or a preset of the thermostat such as its own program. A crash of Home Assistant cannot be caught: for that, the thermostat's own program is the safety net.",
+          "fallback_temp": "Used with \"a fixed temperature\".",
+          "fallback_preset": "Used with \"a preset of the thermostat\": its name exactly as Home Assistant shows it, e.g. program or eco. When HeatWise is back in charge it restores the preset the thermostat had before."
         }
       },
       "equipment": {
@@ -100,7 +106,10 @@
           "night_end": "Night ends at",
           "morning_temp": "Morning temperature (°C)",
           "morning_start": "Morning starts at",
-          "morning_end": "Morning ends at"
+          "morning_end": "Morning ends at",
+          "fallback_mode": "When HeatWise is not in charge",
+          "fallback_temp": "Fallback temperature (°C)",
+          "fallback_preset": "Fallback preset"
         },
         "data_description": {
           "boiler_entity": "Optional. Leave empty for a house heated only by air conditioners.",
@@ -115,7 +124,10 @@
           "outdoor_humidity_sensor": "Optional. With it HeatWise tells you when opening the windows would dry the house.",
           "valve_rooms_house_max": "When a room with a radiator valve is cold, HeatWise turns the main thermostat up so the boiler starts, and every radiator without a valve heats too. With a value here the main thermostat is never turned up above it: the valve room may stay a little cooler, the rest of the house does not get too warm. Empty: no limit.",
           "night_temp": "Optional. Between the two times below, eco is lowered to this. Empty: off.",
-          "morning_temp": "Optional. Between the two times below, comfort is capped at this, for a short morning before leaving. Empty: off."
+          "morning_temp": "Optional. Between the two times below, comfort is capped at this, for a short morning before leaving. Empty: off.",
+          "fallback_mode": "What the main thermostat does when Home Assistant shuts down, when HeatWise control is switched off or when HeatWise is removed. Keep: it stays at the last temperature. A fixed temperature, or a preset of the thermostat such as its own program. A crash of Home Assistant cannot be caught: for that, the thermostat's own program is the safety net.",
+          "fallback_temp": "Used with \"a fixed temperature\".",
+          "fallback_preset": "Used with \"a preset of the thermostat\": its name exactly as Home Assistant shows it, e.g. program or eco. When HeatWise is back in charge it restores the preset the thermostat had before."
         }
       },
       "hybrid": {
@@ -152,14 +164,22 @@
           "gas_rate": "Gas per burner hour (m³/h)",
           "gas_kwh_per_m3": "Energy in 1 m³ of gas (kWh)",
           "gas_by_power": "Count gas by the plug power (modulation)",
-          "split_hot_water": "Count hot water apart"
+          "split_hot_water": "Count hot water apart",
+          "flame_sensor": "Flame sensor (instead of the plug)",
+          "modulation_sensor": "Burner modulation (%)",
+          "hot_water_sensor": "Hot water sensor",
+          "burner_from_thermostat": "No plug and no flame sensor: use the thermostat"
         },
         "data_description": {
           "gas_meter_entity": "A sensor with the meter index in m³, e.g. from your gas supplier's integration or a pulse counter. HeatWise learns the real gas use per burner hour from every new reading. You can also type a reading in the HeatWise panel or in the Gas meter reading entity at any time.",
           "gas_rate": "Starting value until HeatWise learns it from the meter. A 24 kW boiler burns up to about 2.5 m³/h.",
           "gas_kwh_per_m3": "Written on the gas bill (calorific value); about 10.5 kWh in Romania.",
           "gas_by_power": "A modulating boiler's fan draws more power when it burns more gas, so a burn at a higher power counts more. Every meter reading corrects the scale.",
-          "split_hot_water": "For a combi boiler: burner time while the main thermostat is not calling for heat is hot water (shower, tap). Heating cost then leaves it out. Needs the main thermostat."
+          "split_hot_water": "For a combi boiler: burner time while the main thermostat is not calling for heat is hot water (shower, tap). Heating cost then leaves it out. Needs the main thermostat.",
+          "flame_sensor": "A binary sensor that is on while the burner burns, from OpenTherm, ems-esp, ebusd or the boiler's own integration. Used when there is no plug.",
+          "modulation_sensor": "Optional, from the same sources. A burn at 80 % counts more gas than a burn at 30 %.",
+          "hot_water_sensor": "Optional. A binary sensor that is on while the boiler heats tap water (OpenTherm, ems-esp, ebusd): the hot water is then counted exactly.",
+          "burner_from_thermostat": "Last resort. The burner time is taken from the time the main thermostat says it is heating. Rougher, and the hot water cannot be told apart."
         }
       },
       "add_zone": {
@@ -310,6 +330,13 @@
         "auto": "Automatic (Home Assistant)",
         "en": "English",
         "ro": "Română"
+      }
+    },
+    "fallback_mode": {
+      "options": {
+        "keep": "Keep the last temperature",
+        "temperature": "A fixed temperature",
+        "preset": "A preset of the thermostat"
       }
     }
   },

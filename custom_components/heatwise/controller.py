@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import asyncio
+
 import logging
 from datetime import datetime, timedelta
 from typing import Any
@@ -67,6 +69,19 @@ from .const import (
     CONF_BOILER,
     CONF_BOILER_POWER,
     CONF_BURNER_THRESHOLD,
+    CONF_FLAME_SENSOR,
+    CONF_MODULATION_SENSOR,
+    CONF_HOT_WATER_SENSOR,
+    CONF_BURNER_FROM_THERMOSTAT,
+    BURNER_PLUG,
+    BURNER_FLAME,
+    BURNER_THERMOSTAT,
+    CONF_FALLBACK,
+    CONF_FALLBACK_TEMP,
+    CONF_FALLBACK_PRESET,
+    FALLBACK_KEEP,
+    FALLBACK_TEMP,
+    FALLBACK_PRESET,
     CONF_COMFORT,
     CONF_ECO,
     CONF_EL_PRICE,
@@ -207,6 +222,33 @@ def effective_config(entry: ConfigEntry) -> dict[str, Any]:
     return dict(entry.data)
 
 
+async def apply_fallback(hass: HomeAssistant, config: dict[str, Any], remember=None) -> None:
+    """Set the main thermostat to what the user chose for when HeatWise is not in charge."""
+    mode = config.get(CONF_FALLBACK, FALLBACK_KEEP)
+    boiler = config.get(CONF_BOILER)
+    state = hass.states.get(boiler) if boiler else None
+    if mode == FALLBACK_KEEP or state is None or state.state in (STATE_UNAVAILABLE, STATE_UNKNOWN):
+        return
+    try:
+        async with asyncio.timeout(10):
+            if mode == FALLBACK_TEMP and config.get(CONF_FALLBACK_TEMP) is not None:
+                await hass.services.async_call(
+                    "climate", "set_temperature",
+                    {ATTR_ENTITY_ID: boiler, ATTR_TEMPERATURE: float(config[CONF_FALLBACK_TEMP])},
+                    blocking=True,
+                )
+            elif mode == FALLBACK_PRESET and config.get(CONF_FALLBACK_PRESET):
+                preset = config[CONF_FALLBACK_PRESET]
+                if preset in (state.attributes.get("preset_modes") or []):
+                    if remember is not None:
+                        remember(state.attributes.get("preset_mode"))
+                    await hass.services.async_call(
+                        "climate", "set_preset_mode", {ATTR_ENTITY_ID: boiler, "preset_mode": preset}, blocking=True
+                    )
+    except Exception as err:  # noqa: BLE001 - shutting down: do what can be done
+        _LOGGER.warning("HeatWise could not set the fallback on %s: %s", boiler, err)
+
+
 class HeatWiseController:
     """One controller per HeatWise house (config entry)."""
 
@@ -234,6 +276,8 @@ class HeatWiseController:
         self.power_ref: float | None = None
         self.heat_demand: bool | None = None
         self._demand_off_at: datetime | None = None
+        self._hot_water_on = False
+        self._fallback_preset_before: str | None = None  # thermostat preset to restore on return
         self.gas_total_m3 = 0.0
         self.period_keys: dict[str, str] = self._current_period_keys()
         self.period_values: dict[str, dict[str, float]] = {
@@ -300,7 +344,52 @@ class HeatWiseController:
 
     @property
     def has_power(self) -> bool:
-        return bool(self.config.get(CONF_BOILER_POWER))
+        """HeatWise can tell when the burner runs (plug, flame sensor or thermostat)."""
+        return self.burner_source is not None
+
+    @property
+    def burner_source(self) -> str | None:
+        c = self.config
+        if c.get(CONF_BOILER_POWER):
+            return BURNER_PLUG
+        if c.get(CONF_FLAME_SENSOR):
+            return BURNER_FLAME
+        if c.get(CONF_BURNER_FROM_THERMOSTAT) and c.get(CONF_BOILER):
+            return BURNER_THERMOSTAT
+        return None
+
+    def _burner_running(self, state: State | None) -> bool:
+        """Does this state of the burner source mean the flame is on?"""
+        source = self.burner_source
+        if state is None or state.state in (STATE_UNAVAILABLE, STATE_UNKNOWN):
+            return False
+        if source == BURNER_PLUG:
+            power = _float(state)
+            return power is not None and power > self._burner_threshold
+        if source == BURNER_FLAME:
+            return state.state == "on"
+        if source == BURNER_THERMOSTAT:
+            return state.attributes.get("hvac_action") == "heating"
+        return False
+
+    def _burner_weight_value(self, state: State | None) -> float | None:
+        """What the gas of a burn is weighed by: the modulation, else the plug power."""
+        mod = self.config.get(CONF_MODULATION_SENSOR)
+        if mod:
+            return _float(self._state(mod))
+        if self.burner_source == BURNER_PLUG:
+            return _float(state)
+        return None
+
+    def _burner_entity(self) -> str | None:
+        source = self.burner_source
+        if source == BURNER_PLUG:
+            return self.config[CONF_BOILER_POWER]
+        if source == BURNER_FLAME:
+            return self.config[CONF_FLAME_SENSOR]
+        if source == BURNER_THERMOSTAT:
+            return self.config[CONF_BOILER]
+        return None
 
     def _house_temps(self) -> engine.Temps:
         c = self.config
@@ -381,6 +470,7 @@ class HeatWiseController:
         self._vent_last = dt_util.parse_datetime(data.get("vent_last") or "")
         self._meter_reminded = dt_util.parse_datetime(data.get("meter_reminded") or "")
         self.runs = [r for r in data.get("runs", []) if isinstance(r, dict) and "device" in r]
+        self._fallback_preset_before = data.get("fallback_preset_before")
         for zid, until in data.get("ac_done", {}).items():
             when = dt_util.parse_datetime(until or "")
             if when is not None:
@@ -405,11 +495,14 @@ class HeatWiseController:
         # book the burner run in progress when Home Assistant stops (update, restart)
         self._unsubs.append(self.hass.bus.async_listen(EVENT_HOMEASSISTANT_STOP, self._on_stop))
         self.heat_demand = self._boiler_demand(self._state(self.config.get(CONF_BOILER)))
+        if self.config.get(CONF_HOT_WATER_SENSOR):
+            hw = self._state(self.config[CONF_HOT_WATER_SENSOR])
+            self._hot_water_on = hw is not None and hw.state == "on"
         if self.has_power:
-            power = _float(self.hass.states.get(self.config[CONF_BOILER_POWER]))
-            if power is not None and power > self._burner_threshold:
+            state = self.hass.states.get(self._burner_entity())
+            if self._burner_running(state):
                 self.burner_on_since = dt_util.utcnow()
-                self.burner_power = power
+                self.burner_power = self._burner_weight_value(state)
         if self.config.get(CONF_GAS_METER):
             self._gas_meter_update(self.hass.states.get(self.config[CONF_GAS_METER]))
         self.async_schedule_evaluate(delay=5)
@@ -427,7 +520,28 @@ class HeatWiseController:
     async def _on_stop(self, _event: Event) -> None:
         """Home Assistant is stopping: keep the gas of a burner run still in progress."""
         self._flush_burner(dt_util.utcnow())
+        if self.control_enabled:
+            await self.async_apply_fallback()
         await self.store.async_save(self._store_data())
+
+    async def async_apply_fallback(self) -> None:
+        """Leave the main thermostat safe while HeatWise is not in charge."""
+        await apply_fallback(self.hass, self.config, self._remember_preset)
+
+    def _remember_preset(self, preset: str | None) -> None:
+        self._fallback_preset_before = preset
+        self._save()
+
+    async def _restore_after_fallback(self) -> None:
+        """Back in charge: give the thermostat back the preset it had before the fallback."""
+        before, self._fallback_preset_before = self._fallback_preset_before, None
+        boiler = self.config.get(CONF_BOILER)
+        state = self._state(boiler)
+        if not before or state is None:
+            return
+        self._save()
+        if before in (state.attributes.get("preset_modes") or []) and state.attributes.get("preset_mode") != before:
+            await self._call("climate", "set_preset_mode", {ATTR_ENTITY_ID: boiler, "preset_mode": before})
 
     def _store_data(self) -> dict[str, Any]:
         return {
@@ -464,6 +578,7 @@ class HeatWiseController:
             "ac_done": {zid: when.isoformat() for zid, when in self._ac_done.items()},
             "meter_reminded": self._meter_reminded.isoformat() if self._meter_reminded else None,
             "runs": self.runs,
+            "fallback_preset_before": self._fallback_preset_before,
             "periods_version": 2,
             "gas": {
                 "total_m3": self.gas_total_live,
@@ -490,6 +605,9 @@ class HeatWiseController:
             CONF_GAS_PRICE_ENTITY,
             CONF_EL_PRICE_ENTITY,
             CONF_BOILER_POWER,
+            CONF_FLAME_SENSOR,
+            CONF_MODULATION_SENSOR,
+            CONF_HOT_WATER_SENSOR,
             CONF_GAS_METER,
         ):
             if c.get(key):
@@ -532,10 +650,17 @@ class HeatWiseController:
                 self._departed_at = dt_util.utcnow()
         if entity_id == c.get(CONF_GAS_METER):
             self._gas_meter_update(new)
-        if entity_id == c.get(CONF_BOILER_POWER):
+        if entity_id == c.get(CONF_HOT_WATER_SENSOR):
+            self._hot_water_changed(new)
+        if entity_id == c.get(CONF_MODULATION_SENSOR) and self.burner_on_since is not None:
+            self._flush_burner(dt_util.utcnow())
+            self.burner_power = _float(new)
+        if entity_id in (c.get(CONF_BOILER_POWER), c.get(CONF_FLAME_SENSOR)) and entity_id == self._burner_entity():
             self._track_burner(new)
         elif entity_id == c.get(CONF_BOILER):
             self._boiler_changed(new)
+            if self.burner_source == BURNER_THERMOSTAT:
+                self._track_burner(new)
             self._detect_manual(HOUSE_ZONE_ID, entity_id, old, new)
         elif entity_id == c.get(CONF_SCHEDULE):
             if old is not None and new is not None and old.state != new.state:
@@ -628,13 +753,29 @@ class HeatWiseController:
     # ------------------------------------------------------------- burner
     @property
     def split_hot_water(self) -> bool:
-        """Count hot water apart: needs the plug and the main thermostat's heat call."""
+        """Count hot water apart: a hot water sensor, or the burner plus the heat call."""
         c = self.config
-        return bool(c.get(CONF_SPLIT_HOT_WATER, True) and c.get(CONF_BOILER) and self.has_power)
+        if not c.get(CONF_SPLIT_HOT_WATER, True) or not self.has_power:
+            return False
+        if c.get(CONF_HOT_WATER_SENSOR):
+            return True
+        # with the thermostat as the burner every burn is heating: hot water is invisible
+        return bool(c.get(CONF_BOILER)) and self.burner_source != BURNER_THERMOSTAT
 
     @property
     def gas_by_power(self) -> bool:
+        if not (self.burner_source == BURNER_PLUG or self.config.get(CONF_MODULATION_SENSOR)):
+            return False
         return bool(self.config.get(CONF_GAS_BY_POWER, True))
+
+    @callback
+    def _hot_water_changed(self, new: State | None) -> None:
+        on = new is not None and new.state == "on"
+        if on == self._hot_water_on:
+            return
+        if self.burner_on_since is not None:
+            self._flush_burner(dt_util.utcnow())
+        self._hot_water_on = on
 
     @staticmethod
     def _boiler_demand(state: State | None) -> bool | None:
@@ -677,7 +818,9 @@ class HeatWiseController:
         start = self.burner_on_since
         seconds = max(0.0, (now - start).total_seconds())
         dhw = 0.0
-        if self.split_hot_water:
+        if self.split_hot_water and self.config.get(CONF_HOT_WATER_SENSOR):
+            dhw = seconds if self._hot_water_on else 0.0
+        elif self.split_hot_water:
             _heat, dhw = split_hot_water(
                 start, now, self.heat_demand is not False, self._demand_off_at, HOT_WATER_GRACE_SECONDS
             )
@@ -729,8 +872,8 @@ class HeatWiseController:
     @callback
     def _track_burner(self, new: State | None) -> None:
         self._roll_burner_day()
-        power = _float(new)
-        running = power is not None and power > self._burner_threshold
+        power = self._burner_weight_value(new)
+        running = self._burner_running(new)
         now = dt_util.utcnow()
         if running and self.burner_on_since is None:
             self.burner_on_since = now
@@ -1048,6 +1191,7 @@ class HeatWiseController:
             # Hand the house back as it was: an AC HeatWise switched on would
             # otherwise keep heating at its boosted setpoint with nobody in charge.
             self.hass.async_create_task(self.async_release_acs())
+            self.hass.async_create_task(self.async_apply_fallback())
         self.async_schedule_evaluate(delay=0)
 
     async def async_release_acs(self, only: set[str] | None = None) -> None:
@@ -1766,6 +1910,8 @@ class HeatWiseController:
     # ------------------------------------------------------------------ output
     async def _apply(self, plan: engine.Plan) -> None:
         c = self.config
+        if self._fallback_preset_before:
+            await self._restore_after_fallback()
         if c.get(CONF_BOILER):
             await self._set_temperature(c[CONF_BOILER], plan.boiler_target, turn_on=False)
         for zone in self.zones:

@@ -985,3 +985,74 @@ async def test_burner_runs_are_logged(hass: HomeAssistant, freezer) -> None:
     run = c.runs_view()[0]
     assert run["unit"] == "m³" and abs(run["amount"] - 1.0) < 0.05 and abs(run["cost"] - 3.0) < 0.2
     assert abs(run["on_s"] - 1800) < 5
+
+
+async def test_flame_and_hot_water_sensors_instead_of_a_plug(hass: HomeAssistant, freezer) -> None:
+    _thermostat(hass, BOILER, 21, 20.0)
+    hass.states.async_set("binary_sensor.flame", "off")
+    hass.states.async_set("binary_sensor.dhw", "off")
+    hass.states.async_set("sensor.modulation", "50", {"unit_of_measurement": "%"})
+    entry = await _setup(
+        hass,
+        {
+            **BASE, "boiler_entity": BOILER, "flame_sensor": "binary_sensor.flame",
+            "hot_water_sensor": "binary_sensor.dhw", "modulation_sensor": "sensor.modulation",
+            "gas_rate": 2.0, "gas_kwh_per_m3": 10.0, "gas_price": 0.3,
+        },
+    )
+    async_mock_service(hass, "climate", "set_temperature")
+    c = entry.runtime_data
+    assert c.has_power and c.split_hot_water and c.gas_by_power
+    hass.states.async_set("binary_sensor.flame", "on")
+    await hass.async_block_till_done()
+    freezer.tick(timedelta(minutes=20))
+    hass.states.async_set("binary_sensor.dhw", "on")  # a shower starts while it burns
+    await hass.async_block_till_done()
+    freezer.tick(timedelta(minutes=10))
+    hass.states.async_set("binary_sensor.flame", "off")
+    await hass.async_block_till_done()
+    assert abs(c.period_value("burner_h", "today") - 0.5) < 0.01
+    assert abs(c.period_value("dhw_h", "today") - 1 / 6) < 0.01
+    assert len(c.runs) == 1 and c.runs_view()[0]["kind"] == "mixed"
+
+
+async def test_thermostat_as_the_burner(hass: HomeAssistant, freezer) -> None:
+    hass.states.async_set(BOILER, "heat", {"temperature": 21, "current_temperature": 20, "hvac_action": "idle",
+                                           "min_temp": 5, "max_temp": 30, "target_temp_step": 0.5})
+    entry = await _setup(hass, {**BASE, "boiler_entity": BOILER, "burner_from_thermostat": True, "gas_rate": 2.0})
+    async_mock_service(hass, "climate", "set_temperature")
+    c = entry.runtime_data
+    assert c.has_power and not c.split_hot_water and not c.gas_by_power
+    hass.states.async_set(BOILER, "heat", {"temperature": 21, "current_temperature": 20, "hvac_action": "heating",
+                                           "min_temp": 5, "max_temp": 30, "target_temp_step": 0.5})
+    await hass.async_block_till_done()
+    freezer.tick(timedelta(minutes=30))
+    hass.states.async_set(BOILER, "heat", {"temperature": 21, "current_temperature": 21, "hvac_action": "idle",
+                                           "min_temp": 5, "max_temp": 30, "target_temp_step": 0.5})
+    await hass.async_block_till_done()
+    assert abs(c.period_value("burner_h", "today") - 0.5) < 0.01
+    assert abs(c.period_value("gas_m3", "today") - 1.0) < 0.02
+
+
+async def test_fallback_preset_and_restore(hass: HomeAssistant, freezer) -> None:
+    _thermostat(hass, BOILER, 21, 20.0, preset="manual")
+    entry = await _setup(hass, {**BASE, "boiler_entity": BOILER, "fallback_mode": "preset", "fallback_preset": "program"})
+    presets = async_mock_service(hass, "climate", "set_preset_mode")
+    async_mock_service(hass, "climate", "set_temperature")
+    c = entry.runtime_data
+    c.set_control(False)
+    await hass.async_block_till_done()
+    assert presets[-1].data["preset_mode"] == "program" and c._fallback_preset_before == "manual"
+    _thermostat(hass, BOILER, 21, 20.0, preset="program")
+    c.set_control(True)
+    await c.async_evaluate()
+    await hass.async_block_till_done()
+    assert presets[-1].data["preset_mode"] == "manual" and c._fallback_preset_before is None
+
+
+async def test_fallback_temperature_when_home_assistant_stops(hass: HomeAssistant) -> None:
+    _thermostat(hass, BOILER, 21, 20.0)
+    entry = await _setup(hass, {**BASE, "boiler_entity": BOILER, "fallback_mode": "temperature", "fallback_temp": 19})
+    temps = async_mock_service(hass, "climate", "set_temperature")
+    await entry.runtime_data._on_stop(None)
+    assert temps[-1].data["temperature"] == 19
