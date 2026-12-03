@@ -35,6 +35,11 @@ from .const import (
     CONF_AC_ONCE,
     CONF_METER_REMINDER,
     CONF_NIGHT_TEMP,
+    CONF_MORNING_TEMP,
+    CONF_MORNING_START,
+    CONF_MORNING_END,
+    DEFAULT_MORNING_START,
+    DEFAULT_MORNING_END,
     CONF_NIGHT_START,
     CONF_NIGHT_END,
     DEFAULT_NIGHT_START,
@@ -1602,13 +1607,13 @@ class HeatWiseController:
         await self.notify(notify_text("report_title", self.language), text)
 
     # -------------------------------------------------------------- evaluation
-    def _night_temp(self) -> float | None:
-        """The night temperature, while the night window is on (it may cross midnight)."""
-        temp = self.config.get(CONF_NIGHT_TEMP)
+    def _window_temp(self, key: str, start_key: str, end_key: str, start_def: str, end_def: str) -> float | None:
+        """A temperature set for a daily time window, while it is on (it may cross midnight)."""
+        temp = self.config.get(key)
         if temp is None:
             return None
-        start = dt_util.parse_time(str(self.config.get(CONF_NIGHT_START, DEFAULT_NIGHT_START)))
-        end = dt_util.parse_time(str(self.config.get(CONF_NIGHT_END, DEFAULT_NIGHT_END)))
+        start = dt_util.parse_time(str(self.config.get(start_key, start_def)))
+        end = dt_util.parse_time(str(self.config.get(end_key, end_def)))
         if start is None or end is None or start == end:
             return None
         now = dt_util.now().time()
@@ -1688,7 +1693,10 @@ class HeatWiseController:
             previous_source=self.previous_source,
             previous_warm_off=self.previous_warm_off,
             arriving=arriving,
-            night_temp=self._night_temp(),
+            night_temp=self._window_temp(CONF_NIGHT_TEMP, CONF_NIGHT_START, CONF_NIGHT_END,
+                                         DEFAULT_NIGHT_START, DEFAULT_NIGHT_END),
+            morning_temp=self._window_temp(CONF_MORNING_TEMP, CONF_MORNING_START, CONF_MORNING_END,
+                                           DEFAULT_MORNING_START, DEFAULT_MORNING_END),
         )
         for zid in states:
             self._learn_heat(zid)

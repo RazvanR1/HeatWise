@@ -129,6 +129,7 @@ dezactivează automatizările vechi de încălzire și pornește **Control HeatW
 | Sursa de căldură | Automat | Automat, doar centrala sau doar AC. |
 | Folosește AC-ul peste | 8 °C | Pragul de temperatură exterioară când prețurile nu sunt cunoscute. |
 | Nu folosi niciodată AC-ul sub | −15 °C | Sub această temperatură încălzește mereu centrala. |
+| Temperatura de dimineață / începe / se termină | oprit / 05:00 / 09:00 | Între cele două ore confortul nu trece de temperatura asta. |
 | Temperatura de noapte / începe / se termină | oprit / 00:00 / 06:00 | Între cele două ore eco coboară la temperatura asta. |
 | Temperatura maximă pentru restul casei când o cameră cu valvă cere căldură | fără limită | Caloriferele fără valvă încălzesc ori de câte ori centrala merge pentru o cameră cu valvă. Cu o valoare, termostatul principal nu e ridicat niciodată peste ea: camera cu valvă poate rămâne puțin mai rece. |
 | Restul casei cât încălzesc AC-urile | temperatura de plecat | Ce ține termostatul principal cât AC-urile încălzesc camerele lor. Niciodată peste ce cere programul casei. |

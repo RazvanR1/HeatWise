@@ -117,6 +117,7 @@ class HouseState:
     previous_warm_off: bool = False
     arriving: bool = False
     night_temp: float | None = None  # set during the night window: eco is lowered to it
+    morning_temp: float | None = None  # set during the morning window: comfort is capped at it
 
 
 @dataclass
@@ -208,6 +209,8 @@ def zone_target(
     target, reason = _zone_target(cfg, state, house, warm_off, house_schedule_on)
     if reason == "schedule_eco" and house.night_temp is not None and house.night_temp < target:
         target, reason = house.night_temp, "night"
+    elif reason == "schedule_comfort" and house.morning_temp is not None and house.morning_temp < target:
+        target, reason = house.morning_temp, "morning"
     if state.min_temp is not None and target < state.min_temp and reason not in _NO_FLOOR:
         return state.min_temp, "mould"
     return target, reason
@@ -349,6 +352,8 @@ def evaluate(
         if hybrid.valve_ceiling is not None:
             # the user would rather have the valve room a little cool than the whole house warm
             push = min(push, hybrid.valve_ceiling)
+        if house_reason == "morning":
+            push = min(push, max(house_target, wanted))  # a short morning: no warming above it
         boiler_target = max(boiler_target, push)
 
     for cfg in zones:
@@ -387,6 +392,7 @@ REASONS: dict[str, dict[str, str]] = {
         "schedule_comfort": "Schedule: comfort",
         "schedule_eco": "Schedule: eco",
         "night": "Night",
+        "morning": "Morning",
         "preheat": "Warming up before the schedule",
         "arriving": "Someone is on the way home",
         "no_ac": "No air conditioner configured",
@@ -415,6 +421,7 @@ REASONS: dict[str, dict[str, str]] = {
         "schedule_comfort": "Program: confort",
         "schedule_eco": "Program: eco",
         "night": "Noapte",
+        "morning": "Dimineață",
         "preheat": "Încălzește din timp pentru program",
         "arriving": "Cineva vine spre casă",
         "no_ac": "Niciun aer condiționat configurat",
