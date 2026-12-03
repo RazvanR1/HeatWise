@@ -54,6 +54,22 @@ const STR = {
     loading: "Loading…",
     no_history: "History appears after HeatWise has run for a while.",
     valve: "Valve",
+    runs: "Runs",
+    runs_hint: "Every run of the boiler and of the air conditioners. Pauses shorter than 10 minutes count as one run.",
+    run_start: "Started",
+    run_time: "Ran",
+    run_device: "Device",
+    run_for: "For",
+    run_use: "Use",
+    run_cost: "Cost",
+    run_heating: "Heating",
+    run_hot_water: "Hot water",
+    run_mixed: "Heating + hot water",
+    run_cycles: "starts",
+    run_more: "Show more",
+    run_less: "Show less",
+    run_now: "running",
+    no_runs: "Runs appear here from version 0.9.2.",
     presets: { schedule: "Schedule", comfort: "Comfort", eco: "Eco", away: "Away", boost: "Boost" },
   },
   ro: {
@@ -109,6 +125,22 @@ const STR = {
     loading: "Se încarcă…",
     no_history: "Istoricul apare după ce HeatWise rulează o vreme.",
     valve: "Cap termostatic",
+    runs: "Porniri",
+    runs_hint: "Fiecare pornire a centralei și a climelor. Pauzele mai scurte de 10 minute se numără la aceeași pornire.",
+    run_start: "A pornit",
+    run_time: "A mers",
+    run_device: "Aparat",
+    run_for: "Pentru",
+    run_use: "Consum",
+    run_cost: "Cost",
+    run_heating: "Încălzire",
+    run_hot_water: "Apă caldă",
+    run_mixed: "Încălzire + apă caldă",
+    run_cycles: "porniri",
+    run_more: "Arată mai multe",
+    run_less: "Arată mai puține",
+    run_now: "merge acum",
+    no_runs: "Pornirile apar aici de la versiunea 0.9.2.",
     presets: { schedule: "Program", comfort: "Confort", eco: "Eco", away: "Plecat", boost: "Boost" },
   },
 };
@@ -249,6 +281,9 @@ class HeatWisePanel extends HTMLElement {
       this._history = null;
       this._loadHistory();
       this._schedule(true);
+    } else if (act === "runs-more") {
+      this._allRuns = !this._allRuns;
+      this._schedule(true);
     } else if (act === "control") this._toggleControl(entity, value === "on");
     else if (act === "use_ac") this._call("switch", value === "on" ? "turn_on" : "turn_off", { entity_id: entity });
     else if (act === "meter") this._saveMeter(entity);
@@ -385,6 +420,7 @@ class HeatWisePanel extends HTMLElement {
       ${house ? this._renderHero(house, decision) : ""}
       ${this._renderStats(h, source)}
       ${this._renderUsage(h)}
+      ${this._renderRuns(h)}
       ${rooms.length ? `<h2>${t.zones}</h2><div class="grid">${rooms.map((z) => this._renderZone(z)).join("")}</div>` : ""}
       <h2>${t.chart}</h2>
       <div class="card chart-card">${this._renderChart()}</div>`;
@@ -529,6 +565,48 @@ class HeatWisePanel extends HTMLElement {
         <tbody>${rows.join("")}</tbody></table>
         <div class="note">${t.estimate_note}</div>
         ${this._renderMeter(h)}</div>`;
+  }
+
+  _renderRuns(h) {
+    const t = this._t;
+    const runs = h.runs || [];
+    const lang = (h.language && h.language !== "auto" ? h.language : this._hass?.language || "en").slice(0, 2);
+    if (!runs.length) return `<h2>${t.runs}</h2><div class="card"><div class="note">${t.no_runs}</div></div>`;
+    const shown = this._allRuns ? runs : runs.slice(0, 15);
+    const fmtStart = (iso) => {
+      const d = new Date(iso);
+      const today = new Date();
+      const sameDay = d.toDateString() === today.toDateString();
+      const time = d.toLocaleTimeString(lang, { hour: "2-digit", minute: "2-digit" });
+      return sameDay ? time : `${d.toLocaleDateString(lang, { day: "numeric", month: "short" })} ${time}`;
+    };
+    const fmtDur = (s) => {
+      const m = Math.round(s / 60);
+      return m >= 60 ? `${Math.floor(m / 60)} h ${m % 60} min` : `${Math.max(m, 1)} min`;
+    };
+    const now = Date.now();
+    const rows = shown.map((r) => {
+      const live = now - new Date(r.end).getTime() < 120000;
+      const device = r.is_ac ? `${t.ac} ${esc(r.device_name)}` : t.boiler;
+      const kind = r.is_ac ? t.run_heating : { heating: t.run_heating, hot_water: t.run_hot_water, mixed: t.run_mixed }[r.kind];
+      const why = r.kind === "hot_water" ? "" : [r.reason_text, ...(r.is_ac ? [] : r.zones || [])].filter(Boolean).map(esc).join(" · ");
+      const use = `${Number(r.amount).toFixed(r.unit === "m³" ? 3 : 2)} ${r.unit}`;
+      const cost = r.cost === null || r.cost === undefined ? "–" : `${Number(r.cost).toFixed(2)} ${esc(h.currency || "")}`;
+      const cycles = r.cycles > 1 ? `<div class="sub">${r.cycles} ${t.run_cycles}</div>` : "";
+      return `<tr>
+        <td>${fmtStart(r.start)}${live ? `<div class="sub live">${t.run_now}</div>` : ""}</td>
+        <td>${fmtDur(r.on_s)}${cycles}</td>
+        <td><ha-icon icon="${r.is_ac ? "mdi:air-conditioner" : r.kind === "hot_water" ? "mdi:water-boiler" : "mdi:fire"}"></ha-icon> ${device}</td>
+        <td>${kind}${why ? `<div class="sub">${why}</div>` : ""}</td>
+        <td>${use}</td>
+        <td><div class="amt">${cost}</div></td></tr>`;
+    });
+    const more = runs.length > 15 ? `<button class="more" data-act="runs-more">${this._allRuns ? t.run_less : t.run_more}</button>` : "";
+    return `<h2>${t.runs}</h2>
+      <div class="card usage runs"><table>
+        <thead><tr><th>${t.run_start}</th><th>${t.run_time}</th><th>${t.run_device}</th><th>${t.run_for}</th><th>${t.run_use}</th><th>${t.run_cost}</th></tr></thead>
+        <tbody>${rows.join("")}</tbody></table>
+        <div class="note">${t.runs_hint}</div>${more}</div>`;
   }
 
   _renderMeter(h) {
@@ -747,6 +825,13 @@ const CSS = `
   .usage tr.total th, .usage tr.total .amt { color:var(--hw-heat); }
   .usage tr:last-child th, .usage tr:last-child td { border-bottom:none; }
   .usage .note { font-size:12px; color:var(--secondary-text-color); margin-top:10px; }
+  .runs { overflow-x:auto; }
+  .runs th, .runs td { text-align:left; white-space:nowrap; vertical-align:top; }
+  .runs td:nth-child(4) { white-space:normal; min-width:140px; }
+  .runs td:nth-child(5), .runs td:nth-child(6), .runs th:nth-child(5), .runs th:nth-child(6) { text-align:right; }
+  .runs ha-icon { --mdc-icon-size:18px; color:var(--secondary-text-color); }
+  .runs .live { color:var(--warning-color, #e6a700); }
+  .runs .more { margin-top:10px; background:none; border:1px solid var(--divider-color); border-radius:8px; padding:6px 12px; color:var(--primary-color); cursor:pointer; font:inherit; }
   .usage tr.extra th, .usage tr.extra .amt { color:var(--secondary-text-color); font-weight:400; }
   .usage tr.total th, .usage tr.total td { border-bottom:1px solid var(--divider-color); }
   .meter { display:flex; flex-wrap:wrap; align-items:center; gap:8px; margin-top:14px; padding-top:12px; border-top:1px solid var(--divider-color); }

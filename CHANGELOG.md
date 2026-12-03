@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.9.2 - 2026-12-03
+
+- Run log in the panel: every run of the boiler and of each AC, with the start, how long it ran, what for (heating, hot water, the rooms that asked), the gas or electricity and the cost. Pauses shorter than 10 minutes count as the same run; the last 500 runs are kept
+
 ## 0.9.1 - 2026-12-01
 
 - Fix: at night (eco), with nobody home or with a window open, a cool room with a radiator valve no longer turns the main thermostat up above the house target. Before, a kitchen at 18.7 °C at night turned the house up to 20.5 °C

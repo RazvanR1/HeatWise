@@ -102,6 +102,8 @@ def _house_status(hass: HomeAssistant, entry) -> dict[str, Any]:
         "hot_water_split": controller.split_hot_water,
         "language": controller.language_setting,
         "outdoor": controller.config.get(CONF_OUTDOOR),
+        "currency": hass.config.currency,
+        "runs": controller.runs_view(200),
         "entities": {
             "control": _entity(reg, "switch", f"{eid}_{HOUSE_ZONE_ID}_control"),
             "use_ac": _entity(reg, "switch", f"{eid}_{HOUSE_ZONE_ID}_use_ac"),

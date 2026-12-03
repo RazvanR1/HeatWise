@@ -963,3 +963,25 @@ async def test_degree_days_efficiency_report_button_and_meter_reminder(hass: Hom
     await c._on_report_time(dt_util.utcnow() + timedelta(days=1))  # not again for 14 days
     await hass.async_block_till_done()
     assert not any("meter" in call.data["title"].lower() for call in sent[before:])
+
+
+async def test_burner_runs_are_logged(hass: HomeAssistant, freezer) -> None:
+    hass.states.async_set("sensor.boiler_power", "4", {"unit_of_measurement": "W", "device_class": "power"})
+    entry = await _setup(
+        hass,
+        {
+            "comfort_temp": 21, "eco_temp": 18, "away_temp": 16, "frost_temp": 7,
+            "boiler_power_sensor": "sensor.boiler_power", "burner_threshold": 30,
+            "gas_rate": 2.0, "gas_kwh_per_m3": 10.0, "gas_price": 0.3,
+        },
+    )
+    c = entry.runtime_data
+    hass.states.async_set("sensor.boiler_power", "65", {"unit_of_measurement": "W", "device_class": "power"})
+    await hass.async_block_till_done()
+    freezer.tick(timedelta(minutes=30))
+    hass.states.async_set("sensor.boiler_power", "5", {"unit_of_measurement": "W", "device_class": "power"})
+    await hass.async_block_till_done()
+    assert len(c.runs) == 1
+    run = c.runs_view()[0]
+    assert run["unit"] == "m³" and abs(run["amount"] - 1.0) < 0.05 and abs(run["cost"] - 3.0) < 0.2
+    assert abs(run["on_s"] - 1800) < 5

@@ -161,6 +161,7 @@ from .burner import (
 )
 from .equipment import Equipment
 from .equipment import resolve as resolve_equipment
+from .runlog import AC_PREFIX, DEVICE_BOILER, add_slice, run_kind
 from .smart import (
     ArrivalWatcher,
     WindowDetector,
@@ -247,6 +248,8 @@ class HeatWiseController:
         self._humid_since: dict[str, datetime] = {}
         self.mould_risk: dict[str, bool] = {}
         self.air_rooms: list[str] = []
+        self.runs: list[dict[str, Any]] = []
+        self._new_cycle = False
         self._hdd_at: datetime | None = None
         self._meter_reminded: datetime | None = None
         # zone id -> end of the schedule period in which its AC already reached the target
@@ -378,6 +381,7 @@ class HeatWiseController:
                 self.mould_risk[zid] = True
         self._vent_last = dt_util.parse_datetime(data.get("vent_last") or "")
         self._meter_reminded = dt_util.parse_datetime(data.get("meter_reminded") or "")
+        self.runs = [r for r in data.get("runs", []) if isinstance(r, dict) and "device" in r]
         for zid, until in data.get("ac_done", {}).items():
             when = dt_util.parse_datetime(until or "")
             if when is not None:
@@ -460,6 +464,7 @@ class HeatWiseController:
             "vent_last": self._vent_last.isoformat() if self._vent_last else None,
             "ac_done": {zid: when.isoformat() for zid, when in self._ac_done.items()},
             "meter_reminded": self._meter_reminded.isoformat() if self._meter_reminded else None,
+            "runs": self.runs,
             "periods_version": 2,
             "gas": {
                 "total_m3": self.gas_total_live,
@@ -702,6 +707,15 @@ class HeatWiseController:
             if dhw_s:
                 self._add_period("dhw_cost", dhw_gas * self.gas_kwh_per_m3 * price)
         self.power_ref = update_power_ref(self.power_ref, self.burner_power, seconds)
+        add_slice(
+            self.runs, DEVICE_BOILER, self.burner_on_since, now, gas,
+            gas * self.gas_kwh_per_m3 * price if price is not None else None,
+            hot_water=dhw_gas,
+            reason=self.plan.house_reason if self.plan else None,
+            zones=self._demand_zone_names(),
+            new_cycle=self._new_cycle,
+        )
+        self._new_cycle = False
         self.burner_on_since = now
 
     @callback
@@ -724,6 +738,7 @@ class HeatWiseController:
         if running and self.burner_on_since is None:
             self.burner_on_since = now
             self.burner_power = power
+            self._new_cycle = True
         elif running:
             # the fan speed changed: book the time at the old power first
             self._flush_burner(now)
@@ -911,6 +926,14 @@ class HeatWiseController:
         price = self.electricity_price_kwh
         if price is not None:
             self._add_period("ac_cost", kwh * price)
+        zid = zone[CONF_ZONE_ID]
+        zp = self.plan.zones.get(zid) if self.plan else None
+        add_slice(
+            self.runs, AC_PREFIX + zid, now - timedelta(seconds=seconds), now, kwh,
+            kwh * price if price is not None else None,
+            reason=zp.reason if zp else None,
+            zones=[zone.get(CONF_ZONE_NAME, zid)],
+        )
 
     @callback
     def _gas_meter_update(self, state: State | None) -> None:
@@ -1537,6 +1560,32 @@ class HeatWiseController:
             elif not down and eid in self._offline_notified:
                 self._offline_notified.discard(eid)
                 await self.notify(notify_text("offline_title", lang), notify_text("online", lang, device=name))
+
+    def _demand_zone_names(self) -> list[str]:
+        """Rooms whose valves asked for heat in the current plan."""
+        if not self.plan:
+            return []
+        return [self.zone_name(zid) for zid, zp in self.plan.zones.items() if getattr(zp, "demand", False)]
+
+    def runs_view(self, limit: int = 200) -> list[dict[str, Any]]:
+        """The newest runs first, ready for the panel."""
+        names = {z[CONF_ZONE_ID]: z.get(CONF_ZONE_NAME, z[CONF_ZONE_ID]) for z in self.zones}
+        reasons = engine.REASONS.get(self.language, engine.REASONS["en"])
+        out = []
+        for run in reversed(self.runs[-limit:]):
+            device = run["device"]
+            is_ac = device.startswith(AC_PREFIX)
+            out.append(
+                {
+                    **run,
+                    "kind": run_kind(run),
+                    "is_ac": is_ac,
+                    "device_name": names.get(device[len(AC_PREFIX):], device[len(AC_PREFIX):]) if is_ac else None,
+                    "unit": "kWh" if is_ac else "m³",
+                    "reason_text": reasons.get(run.get("reason") or "", run.get("reason")),
+                }
+            )
+        return out
 
     def efficiency(self, values: dict[str, float] | None = None) -> float | None:
         """Burner hours for heating per heating degree-day (lower is better)."""
