@@ -13,6 +13,8 @@ from homeassistant.util import dt as dt_util
 
 RUN_MERGE_SECONDS = 600  # a boiler that pauses for less than this is still one run
 RUN_LOG_MAX = 500
+SEGMENT_JOIN_SECONDS = 20  # slices this close are the same burn
+SEGMENTS_MAX = 60
 DEVICE_BOILER = "boiler"
 AC_PREFIX = "ac:"
 
@@ -36,7 +38,6 @@ def add_slice(
     hot_water: float = 0.0,
     reason: str | None = None,
     zones: list[str] | None = None,
-    new_cycle: bool = False,
 ) -> None:
     """Add a piece of running time to the run it belongs to, or start a new run."""
     seconds = (end - start).total_seconds()
@@ -51,8 +52,14 @@ def add_slice(
         last["hot_water"] = round(last.get("hot_water", 0.0) + hot_water, 4)
         if cost is not None:
             last["cost"] = round((last.get("cost") or 0.0) + cost, 4)
-        if new_cycle:
-            last["cycles"] = last.get("cycles", 1) + 1
+        segments = last.setdefault("segments", [[last["start"], last_end.isoformat()]])
+        seg_end = _parse(segments[-1][1])
+        if seg_end is not None and start <= seg_end + timedelta(seconds=SEGMENT_JOIN_SECONDS):
+            segments[-1][1] = max(seg_end, end).isoformat()
+        else:
+            segments.append([start.isoformat(), end.isoformat()])
+            del segments[:-SEGMENTS_MAX]
+        last["cycles"] = len(segments)
         for name in zones or []:
             if name not in last["zones"]:
                 last["zones"].append(name)
@@ -69,6 +76,7 @@ def add_slice(
             "reason": reason,
             "zones": list(zones or []),
             "cycles": 1,
+            "segments": [[start.isoformat(), end.isoformat()]],
         }
     )
     del runs[:-RUN_LOG_MAX]

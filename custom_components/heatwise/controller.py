@@ -249,7 +249,6 @@ class HeatWiseController:
         self.mould_risk: dict[str, bool] = {}
         self.air_rooms: list[str] = []
         self.runs: list[dict[str, Any]] = []
-        self._new_cycle = False
         self._hdd_at: datetime | None = None
         self._meter_reminded: datetime | None = None
         # zone id -> end of the schedule period in which its AC already reached the target
@@ -713,9 +712,7 @@ class HeatWiseController:
             hot_water=dhw_gas,
             reason=self.plan.house_reason if self.plan else None,
             zones=self._demand_zone_names(),
-            new_cycle=self._new_cycle,
         )
-        self._new_cycle = False
         self.burner_on_since = now
 
     @callback
@@ -738,7 +735,6 @@ class HeatWiseController:
         if running and self.burner_on_since is None:
             self.burner_on_since = now
             self.burner_power = power
-            self._new_cycle = True
         elif running:
             # the fan speed changed: book the time at the old power first
             self._flush_burner(now)

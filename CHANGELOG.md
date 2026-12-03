@@ -2,7 +2,7 @@
 
 ## 0.9.2 - 2026-12-03
 
-- Run log in the panel: every run of the boiler and of each AC, with the start, how long it ran, what for (heating, hot water, the rooms that asked), the gas or electricity and the cost. Pauses shorter than 10 minutes count as the same run; the last 500 runs are kept
+- Run log in the panel: every run of the boiler and of each AC, with the exact start and stop of every burn, how long it ran, what for (heating, hot water, the rooms that asked), the gas or electricity and the cost. Pauses shorter than 10 minutes count as the same run; the last 500 runs are kept
 
 ## 0.9.1 - 2026-12-01
 

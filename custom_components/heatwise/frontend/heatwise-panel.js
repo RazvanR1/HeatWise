@@ -56,8 +56,8 @@ const STR = {
     valve: "Valve",
     runs: "Runs",
     runs_hint: "Every run of the boiler and of the air conditioners. Pauses shorter than 10 minutes count as one run.",
-    run_start: "Started",
-    run_time: "Ran",
+    run_start: "From – to",
+    run_time: "Burned",
     run_device: "Device",
     run_for: "For",
     run_use: "Use",
@@ -66,6 +66,7 @@ const STR = {
     run_hot_water: "Hot water",
     run_mixed: "Heating + hot water",
     run_cycles: "starts",
+    run_details: "Tap for each start",
     run_more: "Show more",
     run_less: "Show less",
     run_now: "running",
@@ -127,8 +128,8 @@ const STR = {
     valve: "Cap termostatic",
     runs: "Porniri",
     runs_hint: "Fiecare pornire a centralei și a climelor. Pauzele mai scurte de 10 minute se numără la aceeași pornire.",
-    run_start: "A pornit",
-    run_time: "A mers",
+    run_start: "De la – până la",
+    run_time: "A ars",
     run_device: "Aparat",
     run_for: "Pentru",
     run_use: "Consum",
@@ -137,6 +138,7 @@ const STR = {
     run_hot_water: "Apă caldă",
     run_mixed: "Încălzire + apă caldă",
     run_cycles: "porniri",
+    run_details: "Atinge pentru fiecare pornire",
     run_more: "Arată mai multe",
     run_less: "Arată mai puține",
     run_now: "merge acum",
@@ -280,6 +282,11 @@ class HeatWisePanel extends HTMLElement {
       this._idx = parseInt(value, 10);
       this._history = null;
       this._loadHistory();
+      this._schedule(true);
+    } else if (act === "run-open") {
+      this._openRuns = this._openRuns || new Set();
+      if (this._openRuns.has(value)) this._openRuns.delete(value);
+      else this._openRuns.add(value);
       this._schedule(true);
     } else if (act === "runs-more") {
       this._allRuns = !this._allRuns;
@@ -573,33 +580,39 @@ class HeatWisePanel extends HTMLElement {
     const lang = (h.language && h.language !== "auto" ? h.language : this._hass?.language || "en").slice(0, 2);
     if (!runs.length) return `<h2>${t.runs}</h2><div class="card"><div class="note">${t.no_runs}</div></div>`;
     const shown = this._allRuns ? runs : runs.slice(0, 15);
-    const fmtStart = (iso) => {
-      const d = new Date(iso);
-      const today = new Date();
-      const sameDay = d.toDateString() === today.toDateString();
-      const time = d.toLocaleTimeString(lang, { hour: "2-digit", minute: "2-digit" });
-      return sameDay ? time : `${d.toLocaleDateString(lang, { day: "numeric", month: "short" })} ${time}`;
+    const hm = (iso) => new Date(iso).toLocaleTimeString(lang, { hour: "2-digit", minute: "2-digit" });
+    const fmtSpan = (a, b, live) => {
+      const d = new Date(a);
+      const sameDay = d.toDateString() === new Date().toDateString();
+      const day = sameDay ? "" : `${d.toLocaleDateString(lang, { day: "numeric", month: "short" })} `;
+      return `${day}${hm(a)} – ${live ? "…" : hm(b)}`;
     };
     const fmtDur = (s) => {
       const m = Math.round(s / 60);
       return m >= 60 ? `${Math.floor(m / 60)} h ${m % 60} min` : `${Math.max(m, 1)} min`;
     };
     const now = Date.now();
-    const rows = shown.map((r) => {
+    const rows = shown.map((r, i) => {
       const live = now - new Date(r.end).getTime() < 120000;
+      const segs = r.segments || [[r.start, r.end]];
+      const key = `${r.device}|${r.start}`;
+      const open = this._openRuns?.has(key);
       const device = r.is_ac ? `${t.ac} ${esc(r.device_name)}` : t.boiler;
       const kind = r.is_ac ? t.run_heating : { heating: t.run_heating, hot_water: t.run_hot_water, mixed: t.run_mixed }[r.kind];
       const why = r.kind === "hot_water" ? "" : [r.reason_text, ...(r.is_ac ? [] : r.zones || [])].filter(Boolean).map(esc).join(" · ");
       const use = `${Number(r.amount).toFixed(r.unit === "m³" ? 3 : 2)} ${r.unit}`;
       const cost = r.cost === null || r.cost === undefined ? "–" : `${Number(r.cost).toFixed(2)} ${esc(h.currency || "")}`;
-      const cycles = r.cycles > 1 ? `<div class="sub">${r.cycles} ${t.run_cycles}</div>` : "";
-      return `<tr>
-        <td>${fmtStart(r.start)}${live ? `<div class="sub live">${t.run_now}</div>` : ""}</td>
+      const cycles = segs.length > 1 ? `<div class="sub">${segs.length} ${t.run_cycles}</div>` : "";
+      const detail = segs.length > 1 && open
+        ? `<tr class="segs"><td colspan="6">${segs.map((s) => `<span>${hm(s[0])} – ${hm(s[1])} (${fmtDur((new Date(s[1]) - new Date(s[0])) / 1000)})</span>`).join("")}</td></tr>`
+        : "";
+      return `<tr class="${segs.length > 1 ? "clickable" : ""}" ${segs.length > 1 ? `data-act="run-open" data-value="${esc(key)}" title="${t.run_details}"` : ""}>
+        <td>${fmtSpan(r.start, r.end, live)}${live ? `<div class="sub live">${t.run_now}</div>` : ""}</td>
         <td>${fmtDur(r.on_s)}${cycles}</td>
         <td><ha-icon icon="${r.is_ac ? "mdi:air-conditioner" : r.kind === "hot_water" ? "mdi:water-boiler" : "mdi:fire"}"></ha-icon> ${device}</td>
         <td>${kind}${why ? `<div class="sub">${why}</div>` : ""}</td>
         <td>${use}</td>
-        <td><div class="amt">${cost}</div></td></tr>`;
+        <td><div class="amt">${cost}</div></td></tr>${detail}`;
     });
     const more = runs.length > 15 ? `<button class="more" data-act="runs-more">${this._allRuns ? t.run_less : t.run_more}</button>` : "";
     return `<h2>${t.runs}</h2>
@@ -830,6 +843,9 @@ const CSS = `
   .runs td:nth-child(4) { white-space:normal; min-width:140px; }
   .runs td:nth-child(5), .runs td:nth-child(6), .runs th:nth-child(5), .runs th:nth-child(6) { text-align:right; }
   .runs ha-icon { --mdc-icon-size:18px; color:var(--secondary-text-color); }
+  .runs tr.clickable { cursor:pointer; }
+  .runs tr.segs td { white-space:normal; background:var(--secondary-background-color); font-size:13px; }
+  .runs tr.segs span { display:inline-block; margin:2px 10px 2px 0; }
   .runs .live { color:var(--warning-color, #e6a700); }
   .runs .more { margin-top:10px; background:none; border:1px solid var(--divider-color); border-radius:8px; padding:6px 12px; color:var(--primary-color); cursor:pointer; font:inherit; }
   .usage tr.extra th, .usage tr.extra .amt { color:var(--secondary-text-color); font-weight:400; }
