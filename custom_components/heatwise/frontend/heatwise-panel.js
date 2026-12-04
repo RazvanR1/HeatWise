@@ -56,7 +56,7 @@ const STR = {
     no_history: "History appears after HeatWise has run for a while.",
     valve: "Valve",
     runs: "Runs",
-    runs_hint: "Every run of the boiler and of the air conditioners. Pauses shorter than 10 minutes count as one run. Sorted by time the runs are grouped by day (tap a day to open it); sorted by any other column all days are listed together. Tap a run with several starts to see each.",
+    runs_hint: "Every run of the boiler and of the air conditioners. Pauses shorter than 10 minutes count as one run. Filter by period, device and purpose; the last row adds up what is shown. Sorted by time the runs are grouped by day (tap a day to open it); sorted by any other column all days are listed together. Tap a run with several starts to see each.",
     run_start: "From – to",
     run_time: "Burned",
     run_device: "Device",
@@ -69,6 +69,12 @@ const STR = {
     run_cycles: "starts",
     run_details: "Tap for each start",
     run_all: "All",
+    run_period: "Period",
+    run_p_all: "Everything",
+    run_p_7: "Last 7 days",
+    run_p_30: "Last 30 days",
+    run_total: "Total",
+    run_none: "No runs for this filter.",
     run_more: "Show more",
     run_count: "runs",
     run_now: "running",
@@ -130,7 +136,7 @@ const STR = {
     no_history: "Istoricul apare după ce HeatWise rulează o vreme.",
     valve: "Cap termostatic",
     runs: "Porniri",
-    runs_hint: "Fiecare pornire a centralei și a climelor. Pauzele mai scurte de 10 minute se numără la aceeași pornire. Sortate după oră, pornirile sunt grupate pe zile (atinge o zi ca s-o deschizi); sortate după orice altă coloană, apar toate zilele împreună. Atinge o pornire cu mai multe aprinderi ca să le vezi.",
+    runs_hint: "Fiecare pornire a centralei și a climelor. Pauzele mai scurte de 10 minute se numără la aceeași pornire. Filtrează după perioadă, aparat și scop; ultimul rând adună ce e afișat. Sortate după oră, pornirile sunt grupate pe zile (atinge o zi ca s-o deschizi); sortate după orice altă coloană, apar toate zilele împreună. Atinge o pornire cu mai multe aprinderi ca să le vezi.",
     run_start: "De la – până la",
     run_time: "A ars",
     run_device: "Aparat",
@@ -143,6 +149,12 @@ const STR = {
     run_cycles: "porniri",
     run_details: "Atinge pentru fiecare pornire",
     run_all: "Toate",
+    run_period: "Perioada",
+    run_p_all: "Tot",
+    run_p_7: "Ultimele 7 zile",
+    run_p_30: "Ultimele 30 de zile",
+    run_total: "Total",
+    run_none: "Nicio pornire pentru filtrul ales.",
     run_more: "Arată mai multe",
     run_count: "porniri",
     run_now: "merge acum",
@@ -176,6 +188,16 @@ class HeatWisePanel extends HTMLElement {
     this._sig = "";
     this._raf = null;
     this.shadowRoot.addEventListener("click", (ev) => this._onClick(ev));
+    this.shadowRoot.addEventListener("change", (ev) => {
+      const el = ev.target.closest("select[data-act]");
+      if (!el) return;
+      const map = { "run-period": "_runPeriod", "run-device": "_runDevice", "run-kind": "_runKind" };
+      if (map[el.dataset.act]) {
+        this[map[el.dataset.act]] = el.value;
+        this._runLimit = 30;
+        this._schedule(true);
+      }
+    });
     this.shadowRoot.addEventListener("keydown", (ev) => {
       if (ev.key === "Enter" && ev.target?.id === "meter") this._saveMeter(ev.target.dataset.entity);
     });
@@ -609,7 +631,18 @@ class HeatWisePanel extends HTMLElement {
     const money = (v) => `${Number(v).toFixed(2)} ${esc(h.currency || "")}`;
     // device filter
     const devices = [...new Map(all.map((r) => [r.device, devLabel(r)])).entries()];
-    const runs = filter === "all" ? all : all.filter((r) => r.device === filter);
+    const period = this._runPeriod || "all";
+    const kindF = this._runKind || "all";
+    const startOfDay = (offset) => { const d = new Date(); d.setHours(0, 0, 0, 0); d.setDate(d.getDate() - offset); return d.getTime(); };
+    const from = { today: startOfDay(0), yesterday: startOfDay(1), d7: startOfDay(6), d30: startOfDay(29), all: 0 }[period] ?? 0;
+    const to = period === "yesterday" ? startOfDay(0) : Infinity;
+    const runs = all.filter((r) => {
+      const ms = new Date(r.start).getTime();
+      if (ms < from || ms >= to) return false;
+      if (filter !== "all" && r.device !== filter) return false;
+      if (kindF !== "all" && (r.is_ac ? "heating" : r.kind) !== kindF) return false;
+      return true;
+    });
     // sort inside each day
     const val = {
       start: (r) => new Date(r.start).getTime(),
@@ -693,14 +726,24 @@ class HeatWisePanel extends HTMLElement {
       const arrow = on ? (sort.dir === 1 ? " ▲" : " ▼") : "";
       return `<th class="sortable ${on ? "on" : ""}" data-act="run-sort" data-value="${key}">${label}${arrow}</th>`;
     };
-    const chips = devices.length > 1
-      ? `<div class="chips"><button class="chip ${filter === "all" ? "on" : ""}" data-act="run-device" data-value="all">${t.run_all}</button>${devices
-          .map(([id, name]) => `<button class="chip ${filter === id ? "on" : ""}" data-act="run-device" data-value="${esc(id)}">${esc(name)}</button>`).join("")}</div>`
-      : "";
+    const sel = (act, cur, opts, label) => `<label class="flt"><span>${label}</span><select data-act="${act}">${opts
+      .map(([v, n]) => `<option value="${esc(v)}" ${v === cur ? "selected" : ""}>${esc(n)}</option>`).join("")}</select></label>`;
+    const chips = `<div class="filters">
+      ${sel("run-period", period, [["all", t.run_p_all], ["today", t.today], ["yesterday", t.yesterday], ["d7", t.run_p_7], ["d30", t.run_p_30]], t.run_period)}
+      ${sel("run-device", filter, [["all", t.run_all], ...devices], t.run_device)}
+      ${sel("run-kind", kindF, [["all", t.run_all], ["heating", t.run_heating], ["hot_water", t.run_hot_water], ["mixed", t.run_mixed]], t.run_for)}
+    </div>`;
+    const tGas = runs.filter((r) => r.unit === "m³").reduce((a, r) => a + r.amount, 0);
+    const tKwh = runs.filter((r) => r.unit === "kWh").reduce((a, r) => a + r.amount, 0);
+    const tCost = runs.reduce((a, r) => a + (r.cost || 0), 0);
+    const tBurn = runs.reduce((a, r) => a + r.on_s, 0);
+    const tUse = [tGas ? `${tGas.toFixed(3)} m³` : "", tKwh ? `${tKwh.toFixed(2)} kWh` : ""].filter(Boolean).join("<br>") || "–";
+    const foot = `<tfoot><tr><td>${t.run_total} · ${runs.length} ${t.run_count}</td><td>${fmtDur(tBurn)}</td><td></td><td></td><td>${tUse}</td><td><div class="amt">${money(tCost)}</div></td></tr></tfoot>`;
+    if (!runs.length) body.push(`<tr><td colspan="6" class="sub">${t.run_none}</td></tr>`);
     return `<h2>${t.runs}</h2>
       <div class="card usage runs">${chips}<table>
         <thead><tr>${th("start", t.run_start)}${th("on_s", t.run_time)}${th("device", t.run_device)}${th("kind", t.run_for)}${th("amount", t.run_use)}${th("cost", t.run_cost)}</tr></thead>
-        <tbody>${body.join("")}</tbody></table>
+        <tbody>${body.join("")}</tbody>${foot}</table>
         ${flat && sortedAll.length > limit ? `<button class="more" data-act="run-more">${t.run_more} (${sortedAll.length - limit})</button>` : ""}
         <div class="note">${t.runs_hint}</div></div>`;
   }
@@ -933,6 +976,11 @@ const CSS = `
   .runs tr.day ha-icon { --mdc-icon-size:18px; }
   .runs th.sortable { cursor:pointer; user-select:none; }
   .runs th.sortable.on { color:var(--primary-color); }
+  .runs .filters { display:flex; flex-wrap:wrap; gap:10px; margin-bottom:10px; }
+  .runs .flt { display:flex; flex-direction:column; font-size:12px; color:var(--secondary-text-color); gap:2px; }
+  .runs .flt select { font:inherit; font-size:14px; padding:4px 8px; border-radius:8px; border:1px solid var(--divider-color); background:var(--card-background-color); color:var(--primary-text-color); }
+  .runs tfoot td { border-top:2px solid var(--divider-color); font-weight:600; white-space:nowrap; text-align:left; }
+  .runs tfoot td:nth-child(5), .runs tfoot td:nth-child(6) { text-align:right; }
   .runs .chips { display:flex; flex-wrap:wrap; gap:6px; margin-bottom:10px; }
   .runs .chip { background:none; border:1px solid var(--divider-color); border-radius:16px; padding:4px 12px; font:inherit; font-size:13px; color:var(--primary-text-color); cursor:pointer; }
   .runs .chip.on { background:var(--primary-color); border-color:var(--primary-color); color:var(--text-primary-color, #fff); }
