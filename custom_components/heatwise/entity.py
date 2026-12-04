@@ -30,20 +30,21 @@ class HeatWiseEntity(Entity):
                 model="House",
             )
         else:
-            info = DeviceInfo(
+            link: dict = {}
+            if "via_device_id" in getattr(DeviceInfo, "__annotations__", {}) or hasattr(DeviceInfo, "__dataclass_fields__"):
+                # Home Assistant 2026.11+: link to the house by its device id
+                # (passed when the info is made: newer versions do not allow setting it later)
+                if controller.house_device_id:
+                    link["via_device_id"] = controller.house_device_id
+            else:
+                link["via_device"] = (DOMAIN, f"{entry_id}_{HOUSE_ZONE_ID}")
+            self._attr_device_info = DeviceInfo(
                 identifiers={(DOMAIN, f"{entry_id}_{zone_id}")},
                 name=f"HeatWise {controller.zone_name(zone_id)}",
                 manufacturer="HeatWise",
                 model="Zone",
+                **link,
             )
-            house_key = (DOMAIN, f"{entry_id}_{HOUSE_ZONE_ID}")
-            if "via_device_id" in DeviceInfo.__annotations__:
-                # Home Assistant 2026.11+: link to the house by its device id.
-                if controller.house_device_id:
-                    info["via_device_id"] = controller.house_device_id
-            else:
-                info["via_device"] = house_key
-            self._attr_device_info = info
 
     async def async_added_to_hass(self) -> None:
         self.async_on_remove(
