@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.0.0 - 2026-12-04
+
+First stable release, after a heating season of daily use.
+
+- The repository now passes every Marketplace (HACS) check, including the brand icons shipped with the integration, ready for the default list
+- No changes to the integration itself since 0.9.5
+
 ## 0.9.5 - 2026-12-04
 
 - Run log like a spreadsheet: filters for the period (today, yesterday, 7 days, 30 days, everything), the device and what it ran for, and a total row (runs, burn time, gas, electricity, cost) for what the filters show
