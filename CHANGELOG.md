@@ -3,6 +3,7 @@
 ## 0.9.4 - 2026-12-04
 
 - Run log: sorting by any column other than the time lists the runs of all days together (with the date on each row), so the most expensive or longest runs can be found across days
+- Safety fallback: no longer applied on every shutdown by default, since a restart looks the same (new option to turn it on). When HeatWise finds the main thermostat in the fallback preset (e.g. its own program, set by hand or by a watchdog), it takes it back to manual
 
 ## 0.9.3 - 2026-12-03
 

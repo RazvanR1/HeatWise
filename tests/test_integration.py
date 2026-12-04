@@ -1055,4 +1055,17 @@ async def test_fallback_temperature_when_home_assistant_stops(hass: HomeAssistan
     entry = await _setup(hass, {**BASE, "boiler_entity": BOILER, "fallback_mode": "temperature", "fallback_temp": 19})
     temps = async_mock_service(hass, "climate", "set_temperature")
     await entry.runtime_data._on_stop(None)
+    assert not temps  # a stop may be a restart: off unless asked for
+    entry2 = await _setup(hass, {**BASE, "boiler_entity": BOILER, "fallback_mode": "temperature", "fallback_temp": 19,
+                                 "fallback_on_shutdown": True})
+    await entry2.runtime_data._on_stop(None)
     assert temps[-1].data["temperature"] == 19
+
+
+async def test_thermostat_found_in_its_program_is_taken_back(hass: HomeAssistant) -> None:
+    _thermostat(hass, BOILER, 21, 20.0, preset="program")
+    entry = await _setup(hass, {**BASE, "boiler_entity": BOILER, "fallback_mode": "preset", "fallback_preset": "program"})
+    presets = async_mock_service(hass, "climate", "set_preset_mode")
+    async_mock_service(hass, "climate", "set_temperature")
+    await entry.runtime_data.async_evaluate()
+    assert presets and presets[-1].data["preset_mode"] == "manual"

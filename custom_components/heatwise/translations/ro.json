@@ -21,7 +21,8 @@
           "language": "Limba textelor HeatWise",
           "fallback_mode": "Când HeatWise nu conduce",
           "fallback_temp": "Temperatura de siguranță (°C)",
-          "fallback_preset": "Presetul de siguranță"
+          "fallback_preset": "Presetul de siguranță",
+          "fallback_on_shutdown": "Și când se oprește Home Assistant"
         },
         "data_description": {
           "boiler_entity": "Opțional. Lasă gol pentru o casă încălzită doar cu aer condiționat.",
@@ -33,7 +34,8 @@
           "outdoor_humidity_sensor": "Opțional. Cu el HeatWise îți spune când deschiderea geamurilor ar usca aerul din casă.",
           "fallback_mode": "Ce face termostatul principal când Home Assistant se oprește, când e oprit controlul HeatWise sau când e șters HeatWise. Păstrează: rămâne la ultima temperatură. O temperatură fixă, sau un preset al termostatului, de exemplu programul lui propriu. O cădere bruscă a Home Assistant nu poate fi prinsă: pentru asta, plasa de siguranță e programul propriu al termostatului.",
           "fallback_temp": "Folosită la „o temperatură fixă”.",
-          "fallback_preset": "Folosit la „un preset al termostatului”: numele exact cum îl arată Home Assistant, de ex. program sau eco. Când HeatWise preia iar controlul, pune înapoi presetul de dinainte."
+          "fallback_preset": "Folosit la „un preset al termostatului”: numele exact cum îl arată Home Assistant, de ex. program sau eco. Când HeatWise preia iar controlul, pune înapoi presetul de dinainte.",
+          "fallback_on_shutdown": "Oprit: doar când oprești controlul sau ștergi HeatWise. Pornit: și la fiecare oprire, adică și la fiecare restart. În ambele cazuri, când HeatWise găsește termostatul pe presetul de siguranță, îl trece înapoi pe manual."
         }
       },
       "equipment": {
@@ -109,7 +111,8 @@
           "morning_end": "Dimineața se termină la",
           "fallback_mode": "Când HeatWise nu conduce",
           "fallback_temp": "Temperatura de siguranță (°C)",
-          "fallback_preset": "Presetul de siguranță"
+          "fallback_preset": "Presetul de siguranță",
+          "fallback_on_shutdown": "Și când se oprește Home Assistant"
         },
         "data_description": {
           "boiler_entity": "Opțional. Lasă gol pentru o casă încălzită doar cu aer condiționat.",
@@ -127,7 +130,8 @@
           "morning_temp": "Opțional. Între cele două ore de mai jos, confortul nu trece de atât, pentru dimineața scurtă dinainte de plecare. Gol: oprit.",
           "fallback_mode": "Ce face termostatul principal când Home Assistant se oprește, când e oprit controlul HeatWise sau când e șters HeatWise. Păstrează: rămâne la ultima temperatură. O temperatură fixă, sau un preset al termostatului, de exemplu programul lui propriu. O cădere bruscă a Home Assistant nu poate fi prinsă: pentru asta, plasa de siguranță e programul propriu al termostatului.",
           "fallback_temp": "Folosită la „o temperatură fixă”.",
-          "fallback_preset": "Folosit la „un preset al termostatului”: numele exact cum îl arată Home Assistant, de ex. program sau eco. Când HeatWise preia iar controlul, pune înapoi presetul de dinainte."
+          "fallback_preset": "Folosit la „un preset al termostatului”: numele exact cum îl arată Home Assistant, de ex. program sau eco. Când HeatWise preia iar controlul, pune înapoi presetul de dinainte.",
+          "fallback_on_shutdown": "Oprit: doar când oprești controlul sau ștergi HeatWise. Pornit: și la fiecare oprire, adică și la fiecare restart. În ambele cazuri, când HeatWise găsește termostatul pe presetul de siguranță, îl trece înapoi pe manual."
         }
       },
       "hybrid": {

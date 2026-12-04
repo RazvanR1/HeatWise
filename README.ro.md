@@ -109,7 +109,7 @@ dezactivează automatizările vechi de încălzire și pornește **Control HeatW
 | Opțiune | Implicit | Ce face |
 |---|---|---|
 | Termostatul principal | — | Termostatul centralei. Lasă gol pentru o casă încălzită doar cu AC. |
-| Când HeatWise nu conduce | păstrează | Ce face termostatul principal când Home Assistant se oprește, când e oprit controlul sau când e șters HeatWise: păstrează ultima temperatură, o temperatură fixă sau un preset al termostatului (de ex. programul lui propriu, pus înapoi când revine HeatWise). O cădere bruscă nu poate fi prinsă: pentru asta, plasa de siguranță e programul propriu al termostatului. |
+| Când HeatWise nu conduce | păstrează | Ce face termostatul principal când Home Assistant se oprește, când e oprit controlul sau când e șters HeatWise: păstrează ultima temperatură, o temperatură fixă sau un preset al termostatului (de ex. programul lui propriu, pus înapoi când revine HeatWise). La oprirea Home Assistant se aplică doar dacă pornești asta (un restart arată la fel). Când HeatWise găsește termostatul pe acel preset, îl trece înapoi pe manual. |
 | Persoane | — | Temperatura „plecat” când nu e nimeni acasă. Fără persoane, HeatWise consideră că e cineva acasă. |
 | Program | — | Pornit = confort, oprit = eco. Fără el: confort cât e cineva acasă. |
 | Confort / Eco / Plecat / Îngheț | 21 / 18 / 16 / 7 °C | Nivelurile de temperatură. Camerele pot avea confort, eco și plecat proprii. |

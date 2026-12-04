@@ -21,7 +21,8 @@
           "language": "Language of HeatWise texts",
           "fallback_mode": "When HeatWise is not in charge",
           "fallback_temp": "Fallback temperature (°C)",
-          "fallback_preset": "Fallback preset"
+          "fallback_preset": "Fallback preset",
+          "fallback_on_shutdown": "Also when Home Assistant shuts down"
         },
         "data_description": {
           "boiler_entity": "Optional. Leave empty for a house heated only by air conditioners.",
@@ -33,7 +34,8 @@
           "outdoor_humidity_sensor": "Optional. With it HeatWise tells you when opening the windows would dry the house.",
           "fallback_mode": "What the main thermostat does when Home Assistant shuts down, when HeatWise control is switched off or when HeatWise is removed. Keep: it stays at the last temperature. A fixed temperature, or a preset of the thermostat such as its own program. A crash of Home Assistant cannot be caught: for that, the thermostat's own program is the safety net.",
           "fallback_temp": "Used with \"a fixed temperature\".",
-          "fallback_preset": "Used with \"a preset of the thermostat\": its name exactly as Home Assistant shows it, e.g. program or eco. When HeatWise is back in charge it restores the preset the thermostat had before."
+          "fallback_preset": "Used with \"a preset of the thermostat\": its name exactly as Home Assistant shows it, e.g. program or eco. When HeatWise is back in charge it restores the preset the thermostat had before.",
+          "fallback_on_shutdown": "Off: only when control is switched off or HeatWise is removed. On: also on every shutdown, which includes every restart. Either way, when HeatWise finds the thermostat in the fallback preset it takes it back to manual."
         }
       },
       "equipment": {
@@ -109,7 +111,8 @@
           "morning_end": "Morning ends at",
           "fallback_mode": "When HeatWise is not in charge",
           "fallback_temp": "Fallback temperature (°C)",
-          "fallback_preset": "Fallback preset"
+          "fallback_preset": "Fallback preset",
+          "fallback_on_shutdown": "Also when Home Assistant shuts down"
         },
         "data_description": {
           "boiler_entity": "Optional. Leave empty for a house heated only by air conditioners.",
@@ -127,7 +130,8 @@
           "morning_temp": "Optional. Between the two times below, comfort is capped at this, for a short morning before leaving. Empty: off.",
           "fallback_mode": "What the main thermostat does when Home Assistant shuts down, when HeatWise control is switched off or when HeatWise is removed. Keep: it stays at the last temperature. A fixed temperature, or a preset of the thermostat such as its own program. A crash of Home Assistant cannot be caught: for that, the thermostat's own program is the safety net.",
           "fallback_temp": "Used with \"a fixed temperature\".",
-          "fallback_preset": "Used with \"a preset of the thermostat\": its name exactly as Home Assistant shows it, e.g. program or eco. When HeatWise is back in charge it restores the preset the thermostat had before."
+          "fallback_preset": "Used with \"a preset of the thermostat\": its name exactly as Home Assistant shows it, e.g. program or eco. When HeatWise is back in charge it restores the preset the thermostat had before.",
+          "fallback_on_shutdown": "Off: only when control is switched off or HeatWise is removed. On: also on every shutdown, which includes every restart. Either way, when HeatWise finds the thermostat in the fallback preset it takes it back to manual."
         }
       },
       "hybrid": {

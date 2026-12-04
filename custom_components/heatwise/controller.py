@@ -79,6 +79,7 @@ from .const import (
     CONF_FALLBACK,
     CONF_FALLBACK_TEMP,
     CONF_FALLBACK_PRESET,
+    CONF_FALLBACK_ON_STOP,
     FALLBACK_KEEP,
     FALLBACK_TEMP,
     FALLBACK_PRESET,
@@ -520,7 +521,9 @@ class HeatWiseController:
     async def _on_stop(self, _event: Event) -> None:
         """Home Assistant is stopping: keep the gas of a burner run still in progress."""
         self._flush_burner(dt_util.utcnow())
-        if self.control_enabled:
+        # A restart looks the same as a shutdown here, so this is off by default:
+        # the thermostat would be switched back and forth on every restart.
+        if self.control_enabled and self.config.get(CONF_FALLBACK_ON_STOP, False):
             await self.async_apply_fallback()
         await self.store.async_save(self._store_data())
 
@@ -532,16 +535,35 @@ class HeatWiseController:
         self._fallback_preset_before = preset
         self._save()
 
+    def _needs_restore(self) -> bool:
+        """The thermostat sits in the fallback preset (set by HeatWise, the user or a watchdog)."""
+        if self._fallback_preset_before:
+            return True
+        c = self.config
+        if c.get(CONF_FALLBACK) != FALLBACK_PRESET or not c.get(CONF_FALLBACK_PRESET):
+            return False
+        state = self._state(c.get(CONF_BOILER))
+        return state is not None and state.attributes.get("preset_mode") == c[CONF_FALLBACK_PRESET]
+
     async def _restore_after_fallback(self) -> None:
-        """Back in charge: give the thermostat back the preset it had before the fallback."""
+        """Back in charge: take the thermostat out of the fallback preset so it follows HeatWise."""
         before, self._fallback_preset_before = self._fallback_preset_before, None
-        boiler = self.config.get(CONF_BOILER)
-        state = self._state(boiler)
-        if not before or state is None:
-            return
         self._save()
-        if before in (state.attributes.get("preset_modes") or []) and state.attributes.get("preset_mode") != before:
-            await self._call("climate", "set_preset_mode", {ATTR_ENTITY_ID: boiler, "preset_mode": before})
+        c = self.config
+        boiler = c.get(CONF_BOILER)
+        state = self._state(boiler)
+        if state is None:
+            return
+        presets = state.attributes.get("preset_modes") or []
+        fallback = c.get(CONF_FALLBACK_PRESET)
+        target = before if before in presets and before != fallback else None
+        if target is None:
+            others = [p for p in presets if p != fallback]
+            target = "manual" if "manual" in others else (others[0] if others else None)
+        if target and state.attributes.get("preset_mode") != target:
+            await self._call("climate", "set_preset_mode", {ATTR_ENTITY_ID: boiler, "preset_mode": target})
+            # some thermostats drop a temperature sent right after a preset: send it again soon
+            self.async_schedule_evaluate(delay=5)
 
     def _store_data(self) -> dict[str, Any]:
         return {
@@ -1910,7 +1932,7 @@ class HeatWiseController:
     # ------------------------------------------------------------------ output
     async def _apply(self, plan: engine.Plan) -> None:
         c = self.config
-        if self._fallback_preset_before:
+        if self._needs_restore():
             await self._restore_after_fallback()
         if c.get(CONF_BOILER):
             await self._set_temperature(c[CONF_BOILER], plan.boiler_target, turn_on=False)

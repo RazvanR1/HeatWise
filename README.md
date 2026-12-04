@@ -108,7 +108,7 @@ two, then disable your old heating automations and turn **HeatWise control** on.
 | Option | Default | What it does |
 |---|---|---|
 | Main thermostat | — | The boiler thermostat. Leave empty for a house heated only by ACs. |
-| When HeatWise is not in charge | keep | What the main thermostat does when Home Assistant shuts down, control is switched off or HeatWise is removed: keep the last temperature, a fixed temperature, or a preset of the thermostat (e.g. its own program, restored when HeatWise is back). A crash cannot be caught: the thermostat's own program is the safety net for that. |
+| When HeatWise is not in charge | keep | What the main thermostat does when Home Assistant shuts down, control is switched off or HeatWise is removed: keep the last temperature, a fixed temperature, or a preset of the thermostat (e.g. its own program, restored when HeatWise is back). Applied on a shutdown only if you turn that on (a restart looks the same). When HeatWise finds the thermostat in that preset it takes it back to manual. |
 | People | — | Away level when nobody is home. Without people, HeatWise assumes someone is home. |
 | Schedule | — | On = comfort, off = eco. Without it: comfort while someone is home. |
 | Comfort / Eco / Away / Frost | 21 / 18 / 16 / 7 °C | The temperature levels. Rooms can override comfort, eco and away. |
