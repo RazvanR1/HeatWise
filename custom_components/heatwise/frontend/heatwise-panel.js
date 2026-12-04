@@ -56,7 +56,7 @@ const STR = {
     no_history: "History appears after HeatWise has run for a while.",
     valve: "Valve",
     runs: "Runs",
-    runs_hint: "Every run of the boiler and of the air conditioners. Pauses shorter than 10 minutes count as one run. Tap a day to open it, a column title to sort, a run with several starts to see each.",
+    runs_hint: "Every run of the boiler and of the air conditioners. Pauses shorter than 10 minutes count as one run. Sorted by time the runs are grouped by day (tap a day to open it); sorted by any other column all days are listed together. Tap a run with several starts to see each.",
     run_start: "From – to",
     run_time: "Burned",
     run_device: "Device",
@@ -69,6 +69,7 @@ const STR = {
     run_cycles: "starts",
     run_details: "Tap for each start",
     run_all: "All",
+    run_more: "Show more",
     run_count: "runs",
     run_now: "running",
     no_runs: "Runs appear here from version 0.9.2.",
@@ -129,7 +130,7 @@ const STR = {
     no_history: "Istoricul apare după ce HeatWise rulează o vreme.",
     valve: "Cap termostatic",
     runs: "Porniri",
-    runs_hint: "Fiecare pornire a centralei și a climelor. Pauzele mai scurte de 10 minute se numără la aceeași pornire. Atinge o zi ca s-o deschizi, titlul unei coloane ca să sortezi, o pornire cu mai multe aprinderi ca să le vezi.",
+    runs_hint: "Fiecare pornire a centralei și a climelor. Pauzele mai scurte de 10 minute se numără la aceeași pornire. Sortate după oră, pornirile sunt grupate pe zile (atinge o zi ca s-o deschizi); sortate după orice altă coloană, apar toate zilele împreună. Atinge o pornire cu mai multe aprinderi ca să le vezi.",
     run_start: "De la – până la",
     run_time: "A ars",
     run_device: "Aparat",
@@ -142,6 +143,7 @@ const STR = {
     run_cycles: "porniri",
     run_details: "Atinge pentru fiecare pornire",
     run_all: "Toate",
+    run_more: "Arată mai multe",
     run_count: "porniri",
     run_now: "merge acum",
     no_runs: "Pornirile apar aici de la versiunea 0.9.2.",
@@ -293,6 +295,10 @@ class HeatWisePanel extends HTMLElement {
     } else if (act === "run-sort") {
       const cur = this._runSort || { key: "start", dir: -1 };
       this._runSort = cur.key === value ? { key: value, dir: -cur.dir } : { key: value, dir: -1 };
+      this._runLimit = 30;
+      this._schedule(true);
+    } else if (act === "run-more") {
+      this._runLimit = (this._runLimit || 30) + 30;
       this._schedule(true);
     } else if (act === "run-day") {
       this._openDays = this._openDays || new Set();
@@ -631,6 +637,13 @@ class HeatWisePanel extends HTMLElement {
       groups.get(k).push(r);
     }
     const now = Date.now();
+    const flat = sort.key !== "start";
+    const dayShort = (iso) => {
+      const k = dayKey(iso);
+      if (k === today) return "";
+      if (k === yday) return `${t.yesterday} `;
+      return `${new Date(iso).toLocaleDateString(lang, { day: "numeric", month: "short" })} `;
+    };
     const row = (r) => {
       const live = now - new Date(r.end).getTime() < 120000;
       const segs = r.segments || [[r.start, r.end]];
@@ -645,7 +658,7 @@ class HeatWisePanel extends HTMLElement {
         : "";
       const icon = r.is_ac ? "mdi:air-conditioner" : r.kind === "hot_water" ? "mdi:water-boiler" : "mdi:fire";
       return `<tr class="${segs.length > 1 ? "clickable" : ""}" ${segs.length > 1 ? `data-act="run-open" data-value="${esc(key)}" title="${t.run_details}"` : ""}>
-        <td>${hm(r.start)} – ${live ? "…" : hm(r.end)}${live ? `<div class="sub live">${t.run_now}</div>` : ""}</td>
+        <td>${flat ? dayShort(r.start) : ""}${hm(r.start)} – ${live ? "…" : hm(r.end)}${live ? `<div class="sub live">${t.run_now}</div>` : ""}</td>
         <td>${fmtDur(r.on_s)}${cycles}</td>
         <td><ha-icon icon="${icon}"></ha-icon> ${esc(devLabel(r))}</td>
         <td>${kindLabel(r)}${why ? `<div class="sub">${why}</div>` : ""}</td>
@@ -653,8 +666,10 @@ class HeatWisePanel extends HTMLElement {
         <td><div class="amt">${cost}</div></td></tr>${detail}`;
     };
     const keys = [...groups.keys()].sort().reverse();
-    if (sort.key === "start" && sort.dir === 1) keys.reverse();
-    const body = keys.map((k) => {
+    if (sort.dir === 1) keys.reverse();
+    const limit = this._runLimit || 30;
+    const sortedAll = flat ? runs.slice().sort(cmp) : [];
+    const body = flat ? sortedAll.slice(0, limit).map(row) : keys.map((k) => {
       const list = groups.get(k).slice().sort(cmp);
       const isToday = k === today;
       const open = isToday ? !openDays.has(`-${k}`) : openDays.has(k);
@@ -686,6 +701,7 @@ class HeatWisePanel extends HTMLElement {
       <div class="card usage runs">${chips}<table>
         <thead><tr>${th("start", t.run_start)}${th("on_s", t.run_time)}${th("device", t.run_device)}${th("kind", t.run_for)}${th("amount", t.run_use)}${th("cost", t.run_cost)}</tr></thead>
         <tbody>${body.join("")}</tbody></table>
+        ${flat && sortedAll.length > limit ? `<button class="more" data-act="run-more">${t.run_more} (${sortedAll.length - limit})</button>` : ""}
         <div class="note">${t.runs_hint}</div></div>`;
   }
 

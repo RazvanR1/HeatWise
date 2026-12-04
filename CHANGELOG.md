@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.9.4 - 2026-12-04
+
+- Run log: sorting by any column other than the time lists the runs of all days together (with the date on each row), so the most expensive or longest runs can be found across days
+
 ## 0.9.3 - 2026-12-03
 
 - Gas use without a smart plug: a flame sensor (OpenTherm, ems-esp, ebusd or the boiler's own integration) for the burner time, a modulation sensor (%) to weigh the gas and a hot water sensor to count the tap water exactly. As a last resort the burner time can come from the main thermostat's "heating"
