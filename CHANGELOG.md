@@ -5,6 +5,7 @@
 - Gas use without a smart plug: a flame sensor (OpenTherm, ems-esp, ebusd or the boiler's own integration) for the burner time, a modulation sensor (%) to weigh the gas and a hot water sensor to count the tap water exactly. As a last resort the burner time can come from the main thermostat's "heating"
 - Safety when HeatWise is not in charge: on shutdown of Home Assistant, when control is switched off or when HeatWise is removed, the main thermostat can be set to a fixed temperature or to one of its presets (e.g. its own program), which is restored when HeatWise is back
 - The panel now reloads by itself whenever its file changes, even within the same version
+- Run log: today is shown open and every earlier day folded into one line with its totals (tap to open); sort by any column; filter by device
 
 ## 0.9.2 - 2026-12-03
 

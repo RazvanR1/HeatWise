@@ -21,6 +21,7 @@ const STR = {
     burner_today: "Burner today",
     usage: "Consumption and cost",
     today: "Today",
+    yesterday: "Yesterday",
     month: "This month",
     year: "This year",
     gas_row: "Gas",
@@ -55,7 +56,7 @@ const STR = {
     no_history: "History appears after HeatWise has run for a while.",
     valve: "Valve",
     runs: "Runs",
-    runs_hint: "Every run of the boiler and of the air conditioners. Pauses shorter than 10 minutes count as one run.",
+    runs_hint: "Every run of the boiler and of the air conditioners. Pauses shorter than 10 minutes count as one run. Tap a day to open it, a column title to sort, a run with several starts to see each.",
     run_start: "From – to",
     run_time: "Burned",
     run_device: "Device",
@@ -67,8 +68,8 @@ const STR = {
     run_mixed: "Heating + hot water",
     run_cycles: "starts",
     run_details: "Tap for each start",
-    run_more: "Show more",
-    run_less: "Show less",
+    run_all: "All",
+    run_count: "runs",
     run_now: "running",
     no_runs: "Runs appear here from version 0.9.2.",
     presets: { schedule: "Schedule", comfort: "Comfort", eco: "Eco", away: "Away", boost: "Boost" },
@@ -93,6 +94,7 @@ const STR = {
     burner_today: "Arzător azi",
     usage: "Consum și cost",
     today: "Azi",
+    yesterday: "Ieri",
     month: "Luna aceasta",
     year: "Anul acesta",
     gas_row: "Gaz",
@@ -127,7 +129,7 @@ const STR = {
     no_history: "Istoricul apare după ce HeatWise rulează o vreme.",
     valve: "Cap termostatic",
     runs: "Porniri",
-    runs_hint: "Fiecare pornire a centralei și a climelor. Pauzele mai scurte de 10 minute se numără la aceeași pornire.",
+    runs_hint: "Fiecare pornire a centralei și a climelor. Pauzele mai scurte de 10 minute se numără la aceeași pornire. Atinge o zi ca s-o deschizi, titlul unei coloane ca să sortezi, o pornire cu mai multe aprinderi ca să le vezi.",
     run_start: "De la – până la",
     run_time: "A ars",
     run_device: "Aparat",
@@ -139,8 +141,8 @@ const STR = {
     run_mixed: "Încălzire + apă caldă",
     run_cycles: "porniri",
     run_details: "Atinge pentru fiecare pornire",
-    run_more: "Arată mai multe",
-    run_less: "Arată mai puține",
+    run_all: "Toate",
+    run_count: "porniri",
     run_now: "merge acum",
     no_runs: "Pornirile apar aici de la versiunea 0.9.2.",
     presets: { schedule: "Program", comfort: "Confort", eco: "Eco", away: "Plecat", boost: "Boost" },
@@ -288,8 +290,17 @@ class HeatWisePanel extends HTMLElement {
       if (this._openRuns.has(value)) this._openRuns.delete(value);
       else this._openRuns.add(value);
       this._schedule(true);
-    } else if (act === "runs-more") {
-      this._allRuns = !this._allRuns;
+    } else if (act === "run-sort") {
+      const cur = this._runSort || { key: "start", dir: -1 };
+      this._runSort = cur.key === value ? { key: value, dir: -cur.dir } : { key: value, dir: -1 };
+      this._schedule(true);
+    } else if (act === "run-day") {
+      this._openDays = this._openDays || new Set();
+      if (this._openDays.has(value)) this._openDays.delete(value);
+      else this._openDays.add(value);
+      this._schedule(true);
+    } else if (act === "run-device") {
+      this._runDevice = value;
       this._schedule(true);
     } else if (act === "control") this._toggleControl(entity, value === "on");
     else if (act === "use_ac") this._call("switch", value === "on" ? "turn_on" : "turn_off", { entity_id: entity });
@@ -576,50 +587,106 @@ class HeatWisePanel extends HTMLElement {
 
   _renderRuns(h) {
     const t = this._t;
-    const runs = h.runs || [];
+    const all = h.runs || [];
     const lang = (h.language && h.language !== "auto" ? h.language : this._hass?.language || "en").slice(0, 2);
-    if (!runs.length) return `<h2>${t.runs}</h2><div class="card"><div class="note">${t.no_runs}</div></div>`;
-    const shown = this._allRuns ? runs : runs.slice(0, 15);
+    if (!all.length) return `<h2>${t.runs}</h2><div class="card"><div class="note">${t.no_runs}</div></div>`;
+    const sort = this._runSort || { key: "start", dir: -1 };
+    const filter = this._runDevice || "all";
+    const openDays = this._openDays || new Set();
     const hm = (iso) => new Date(iso).toLocaleTimeString(lang, { hour: "2-digit", minute: "2-digit" });
-    const fmtSpan = (a, b, live) => {
-      const d = new Date(a);
-      const sameDay = d.toDateString() === new Date().toDateString();
-      const day = sameDay ? "" : `${d.toLocaleDateString(lang, { day: "numeric", month: "short" })} `;
-      return `${day}${hm(a)} – ${live ? "…" : hm(b)}`;
-    };
     const fmtDur = (s) => {
       const m = Math.round(s / 60);
       return m >= 60 ? `${Math.floor(m / 60)} h ${m % 60} min` : `${Math.max(m, 1)} min`;
     };
+    const devLabel = (r) => (r.is_ac ? `${t.ac} ${r.device_name}` : t.boiler);
+    const kindLabel = (r) => (r.is_ac ? t.run_heating : { heating: t.run_heating, hot_water: t.run_hot_water, mixed: t.run_mixed }[r.kind]);
+    const money = (v) => `${Number(v).toFixed(2)} ${esc(h.currency || "")}`;
+    // device filter
+    const devices = [...new Map(all.map((r) => [r.device, devLabel(r)])).entries()];
+    const runs = filter === "all" ? all : all.filter((r) => r.device === filter);
+    // sort inside each day
+    const val = {
+      start: (r) => new Date(r.start).getTime(),
+      on_s: (r) => r.on_s,
+      device: (r) => devLabel(r),
+      kind: (r) => kindLabel(r),
+      amount: (r) => r.amount,
+      cost: (r) => r.cost ?? -1,
+    }[sort.key] || ((r) => new Date(r.start).getTime());
+    const cmp = (a, b) => {
+      const x = val(a), y = val(b);
+      return (typeof x === "string" ? x.localeCompare(y) : x - y) * sort.dir;
+    };
+    // group by day
+    const dayKey = (iso) => {
+      const d = new Date(iso);
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+    };
+    const today = dayKey(new Date().toISOString());
+    const yday = dayKey(new Date(Date.now() - 86400000).toISOString());
+    const groups = new Map();
+    for (const r of runs) {
+      const k = dayKey(r.start);
+      if (!groups.has(k)) groups.set(k, []);
+      groups.get(k).push(r);
+    }
     const now = Date.now();
-    const rows = shown.map((r, i) => {
+    const row = (r) => {
       const live = now - new Date(r.end).getTime() < 120000;
       const segs = r.segments || [[r.start, r.end]];
       const key = `${r.device}|${r.start}`;
       const open = this._openRuns?.has(key);
-      const device = r.is_ac ? `${t.ac} ${esc(r.device_name)}` : t.boiler;
-      const kind = r.is_ac ? t.run_heating : { heating: t.run_heating, hot_water: t.run_hot_water, mixed: t.run_mixed }[r.kind];
       const why = r.kind === "hot_water" ? "" : [r.reason_text, ...(r.is_ac ? [] : r.zones || [])].filter(Boolean).map(esc).join(" · ");
       const use = `${Number(r.amount).toFixed(r.unit === "m³" ? 3 : 2)} ${r.unit}`;
-      const cost = r.cost === null || r.cost === undefined ? "–" : `${Number(r.cost).toFixed(2)} ${esc(h.currency || "")}`;
+      const cost = r.cost === null || r.cost === undefined ? "–" : money(r.cost);
       const cycles = segs.length > 1 ? `<div class="sub">${segs.length} ${t.run_cycles}</div>` : "";
       const detail = segs.length > 1 && open
-        ? `<tr class="segs"><td colspan="6">${segs.map((s) => `<span>${hm(s[0])} – ${hm(s[1])} (${fmtDur((new Date(s[1]) - new Date(s[0])) / 1000)})</span>`).join("")}</td></tr>`
+        ? `<tr class="segs"><td colspan="6">${segs.map((x) => `<span>${hm(x[0])} – ${hm(x[1])} (${fmtDur((new Date(x[1]) - new Date(x[0])) / 1000)})</span>`).join("")}</td></tr>`
         : "";
+      const icon = r.is_ac ? "mdi:air-conditioner" : r.kind === "hot_water" ? "mdi:water-boiler" : "mdi:fire";
       return `<tr class="${segs.length > 1 ? "clickable" : ""}" ${segs.length > 1 ? `data-act="run-open" data-value="${esc(key)}" title="${t.run_details}"` : ""}>
-        <td>${fmtSpan(r.start, r.end, live)}${live ? `<div class="sub live">${t.run_now}</div>` : ""}</td>
+        <td>${hm(r.start)} – ${live ? "…" : hm(r.end)}${live ? `<div class="sub live">${t.run_now}</div>` : ""}</td>
         <td>${fmtDur(r.on_s)}${cycles}</td>
-        <td><ha-icon icon="${r.is_ac ? "mdi:air-conditioner" : r.kind === "hot_water" ? "mdi:water-boiler" : "mdi:fire"}"></ha-icon> ${device}</td>
-        <td>${kind}${why ? `<div class="sub">${why}</div>` : ""}</td>
+        <td><ha-icon icon="${icon}"></ha-icon> ${esc(devLabel(r))}</td>
+        <td>${kindLabel(r)}${why ? `<div class="sub">${why}</div>` : ""}</td>
         <td>${use}</td>
         <td><div class="amt">${cost}</div></td></tr>${detail}`;
+    };
+    const keys = [...groups.keys()].sort().reverse();
+    if (sort.key === "start" && sort.dir === 1) keys.reverse();
+    const body = keys.map((k) => {
+      const list = groups.get(k).slice().sort(cmp);
+      const isToday = k === today;
+      const open = isToday ? !openDays.has(`-${k}`) : openDays.has(k);
+      const d = new Date(`${k}T12:00:00`);
+      const label = isToday ? t.today : k === yday ? t.yesterday : d.toLocaleDateString(lang, { weekday: "short", day: "numeric", month: "short" });
+      const gas = list.filter((r) => r.unit === "m³").reduce((a, r) => a + r.amount, 0);
+      const kwh = list.filter((r) => r.unit === "kWh").reduce((a, r) => a + r.amount, 0);
+      const cost = list.reduce((a, r) => a + (r.cost || 0), 0);
+      const burn = list.filter((r) => !r.is_ac).reduce((a, r) => a + r.on_s, 0);
+      const parts = [`${list.length} ${t.run_count}`];
+      if (burn) parts.push(`${t.boiler} ${fmtDur(burn)}`);
+      if (gas) parts.push(`${gas.toFixed(2)} m³`);
+      if (kwh) parts.push(`${kwh.toFixed(2)} kWh`);
+      const head = `<tr class="day" data-act="run-day" data-value="${isToday ? `-${k}` : k}">
+        <td colspan="5"><ha-icon icon="${open ? "mdi:chevron-down" : "mdi:chevron-right"}"></ha-icon> <b>${label}</b> <span class="sub">${parts.join(" · ")}</span></td>
+        <td><div class="amt">${money(cost)}</div></td></tr>`;
+      return head + (open ? list.map(row).join("") : "");
     });
-    const more = runs.length > 15 ? `<button class="more" data-act="runs-more">${this._allRuns ? t.run_less : t.run_more}</button>` : "";
+    const th = (key, label) => {
+      const on = sort.key === key;
+      const arrow = on ? (sort.dir === 1 ? " ▲" : " ▼") : "";
+      return `<th class="sortable ${on ? "on" : ""}" data-act="run-sort" data-value="${key}">${label}${arrow}</th>`;
+    };
+    const chips = devices.length > 1
+      ? `<div class="chips"><button class="chip ${filter === "all" ? "on" : ""}" data-act="run-device" data-value="all">${t.run_all}</button>${devices
+          .map(([id, name]) => `<button class="chip ${filter === id ? "on" : ""}" data-act="run-device" data-value="${esc(id)}">${esc(name)}</button>`).join("")}</div>`
+      : "";
     return `<h2>${t.runs}</h2>
-      <div class="card usage runs"><table>
-        <thead><tr><th>${t.run_start}</th><th>${t.run_time}</th><th>${t.run_device}</th><th>${t.run_for}</th><th>${t.run_use}</th><th>${t.run_cost}</th></tr></thead>
-        <tbody>${rows.join("")}</tbody></table>
-        <div class="note">${t.runs_hint}</div>${more}</div>`;
+      <div class="card usage runs">${chips}<table>
+        <thead><tr>${th("start", t.run_start)}${th("on_s", t.run_time)}${th("device", t.run_device)}${th("kind", t.run_for)}${th("amount", t.run_use)}${th("cost", t.run_cost)}</tr></thead>
+        <tbody>${body.join("")}</tbody></table>
+        <div class="note">${t.runs_hint}</div></div>`;
   }
 
   _renderMeter(h) {
@@ -846,6 +913,13 @@ const CSS = `
   .runs tr.clickable { cursor:pointer; }
   .runs tr.segs td { white-space:normal; background:var(--secondary-background-color); font-size:13px; }
   .runs tr.segs span { display:inline-block; margin:2px 10px 2px 0; }
+  .runs tr.day td { background:var(--secondary-background-color); cursor:pointer; white-space:normal; }
+  .runs tr.day ha-icon { --mdc-icon-size:18px; }
+  .runs th.sortable { cursor:pointer; user-select:none; }
+  .runs th.sortable.on { color:var(--primary-color); }
+  .runs .chips { display:flex; flex-wrap:wrap; gap:6px; margin-bottom:10px; }
+  .runs .chip { background:none; border:1px solid var(--divider-color); border-radius:16px; padding:4px 12px; font:inherit; font-size:13px; color:var(--primary-text-color); cursor:pointer; }
+  .runs .chip.on { background:var(--primary-color); border-color:var(--primary-color); color:var(--text-primary-color, #fff); }
   .runs .live { color:var(--warning-color, #e6a700); }
   .runs .more { margin-top:10px; background:none; border:1px solid var(--divider-color); border-radius:8px; padding:6px 12px; color:var(--primary-color); cursor:pointer; font:inherit; }
   .usage tr.extra th, .usage tr.extra .amt { color:var(--secondary-text-color); font-weight:400; }
