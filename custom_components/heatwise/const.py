@@ -177,6 +177,22 @@ DEFAULT_HEAT_RATE = 1.5  # °C per hour until HeatWise learns the house
 HEAT_RATE_MIN = 0.2
 HEAT_RATE_MAX = 6.0
 HEAT_SESSION_MAX_HOURS = 6.0
+HEAT_SAMPLES_KEEP = 30  # warm-ups remembered per room, with the outdoor temperature
+HEAT_SAMPLES_MIN = 4  # warm-ups needed before the rate follows the outdoor temperature
+HEAT_SAMPLES_SPREAD = 3.0  # °C of outdoor range the warm-ups must cover
+HEAT_SLOPE_MAX = 0.3  # at most this much °C/h faster per °C warmer outside
+
+# Weather forecast
+CONF_WEATHER = "weather_entity"
+CONF_FORECAST_HOURS = "forecast_hours"
+DEFAULT_FORECAST_HOURS = 2
+FORECAST_REFRESH_MINUTES = 30
+
+# Long absence: a deeper setback after a day or more with nobody home
+CONF_LONG_AWAY_HOURS = "long_away_hours"
+CONF_LONG_AWAY_TEMP = "long_away_temp"
+DEFAULT_LONG_AWAY_HOURS = 0  # off
+DEFAULT_LONG_AWAY_TEMP = 14.0
 ARRIVAL_MIN_PROGRESS_KM = 1.0
 ARRIVAL_LATCH_MINUTES = 45
 OFFLINE_MINUTES = 15

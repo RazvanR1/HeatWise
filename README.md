@@ -1,7 +1,7 @@
 # 🌡️ HeatWise – smart hybrid heating for Home Assistant
 
 [![Open your Home Assistant instance and open this repository inside HACS.](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=RazvanR1&repository=HeatWise&category=integration)
-![Version](https://img.shields.io/badge/version-1.0.0-blue)
+![Version](https://img.shields.io/badge/version-1.1.0-blue)
 [![HACS Custom](https://img.shields.io/badge/HACS-Custom-41BDF5.svg)](https://hacs.xyz/)
 ![Local only](https://img.shields.io/badge/cloud-none-success)
 [![Tests](https://github.com/RazvanR1/HeatWise/actions/workflows/tests.yml/badge.svg)](https://github.com/RazvanR1/HeatWise/actions/workflows/tests.yml)
@@ -26,9 +26,10 @@ AC that Home Assistant can see, and everything runs locally.
 | 💸 **Picks the cheapest heat source** | Give it your gas and electricity prices (fixed numbers or any price sensor) and it compares gas against the AC's efficiency at the current outdoor temperature. No prices? It switches at an outdoor temperature you choose. |
 | ❄️ **Runs the ACs properly** | Regulates each AC on the **room** sensor, not on the AC's own thermometer, and only switches off the units it switched on. If someone turns an AC on or off by hand, HeatWise leaves it alone for a while. |
 | 🔥 **Keeps the boiler out of the way** | While the ACs heat, the main thermostat drops to the away level, so gas and electricity never heat the house at the same time. Rooms with radiator valves can call the boiler when they need heat, or simply copy the main thermostat. |
-| 🏠 **Knows who is home** | Comfort while someone is home, away level when the house is empty. The away delay starts only when someone actually leaves. |
+| 🏠 **Knows who is home** | Comfort while someone is home, away level when the house is empty. The away delay starts only when someone actually leaves. After a day or more away (optional) it lowers the house further, and still warms it up when you head home. |
 | 📅 **Follows your schedule** | Any Schedule helper (or input boolean): on = comfort, off = eco. Rooms can have their own schedule or follow the house. |
-| ⏰ **Warm on time** | Learns how fast every room warms up and starts heating early, so the room is already warm when the schedule turns to comfort – not an hour later. |
+| ⏰ **Warm on time** | Learns how fast every room warms up, and how much slower it is when it is cold outside, and starts heating early, so the room is already warm when the schedule turns to comfort – not an hour later. A room with an AC and a radiator valve is warmed early by the radiator only, so no AC runs at dawn. |
+| 🌦️ **Reads the forecast** (optional) | With a weather entity, the early start uses the temperature expected when the schedule turns on, the choice between boiler and AC looks at the next hours too, and with a stop-heating temperature the heating stops when the coming hours will be warm. |
 | 🚗 **Warms up when you head home** | With the distance sensors of Home Assistant's Proximity integration it raises the house from away to comfort while someone is driving home. |
 | ✋ **Respects manual changes** | Turn a thermostat by hand and the change is kept for the time you choose, or until the next schedule step. |
 | 🪟 **Windows and warm days** | An open window lowers that room to frost protection; above an outdoor temperature you choose, heating stops. |
@@ -114,6 +115,9 @@ two, then disable your old heating automations and turn **HeatWise control** on.
 | Comfort / Eco / Away / Frost | 21 / 18 / 16 / 7 °C | The temperature levels. Rooms can override comfort, eco and away. |
 | Stop heating above | — | Outdoor temperature above which heating stops (1 °C hysteresis). |
 | Away after | 10 min | How long after the last person leaves the house counts as empty. |
+| Long absence after / temperature | off / 14 °C | After that many hours with nobody home the house is lowered to this temperature. Warming up when someone heads home still works. 0 hours: off. |
+| Weather forecast | — | A weather entity with an hourly forecast (e.g. Met.no). Used for the early start, the boiler/AC choice and stopping the heating before a warm spell. |
+| Look ahead in the forecast | 2 h | How many coming hours the boiler/AC choice and the early stop look at. 0: only the early start uses the forecast. |
 | Keep manual changes for | 120 min | Or until the next schedule step. |
 | Language | Automatic | Language of the panel, the decision texts and the notifications; automatic follows Home Assistant. |
 | Start early before the schedule | on | Starts comfort ahead of the schedule using the warm-up speed HeatWise measured (1.5 °C/h until it has measured one). Needs a Schedule helper. |

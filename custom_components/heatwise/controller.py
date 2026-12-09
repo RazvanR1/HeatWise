@@ -114,6 +114,14 @@ from .const import (
     CONF_SCHEDULE,
     CONF_SPLIT_HOT_WATER,
     CONF_WARM_OFF,
+    CONF_WEATHER,
+    CONF_FORECAST_HOURS,
+    CONF_LONG_AWAY_HOURS,
+    CONF_LONG_AWAY_TEMP,
+    DEFAULT_FORECAST_HOURS,
+    DEFAULT_LONG_AWAY_HOURS,
+    DEFAULT_LONG_AWAY_TEMP,
+    FORECAST_REFRESH_MINUTES,
     CONF_WEEKLY_REPORT,
     CONF_WINDOW_DETECT,
     CONF_WINDOW_DROP,
@@ -181,7 +189,12 @@ from .runlog import AC_PREFIX, DEVICE_BOILER, add_slice, run_kind
 from .smart import (
     ArrivalWatcher,
     WindowDetector,
+    add_sample,
+    forecast_at,
+    forecast_window,
     learn_rate,
+    parse_forecast,
+    rate_for,
     notify_text,
     preheat_due,
     rooms_to_air,
@@ -286,6 +299,10 @@ class HeatWiseController:
         }
         self.last_week: dict[str, float] | None = None
         self.heat_rates: dict[str, float] = {}
+        self.heat_samples: dict[str, list[list[float]]] = {}
+        self.forecast: list[tuple[datetime, float]] = []
+        self._forecast_at: datetime | None = None
+        self._empty_since: datetime | None = None
         self._heat_sessions: dict[str, tuple[datetime, float, float]] = {}
         self.arrival = ArrivalWatcher()
         self.house_device_id: str | None = None
@@ -461,6 +478,11 @@ class HeatWiseController:
         self.last_manual_reading = tuple(manual) if manual else None
         self.last_week = stored.get("last_week")
         self.heat_rates = {k: float(v) for k, v in data.get("heat_rates", {}).items()}
+        self.heat_samples = {
+            k: [list(map(float, p)) for p in v if isinstance(p, list | tuple) and len(p) == 2]
+            for k, v in data.get("heat_samples", {}).items()
+        }
+        self._empty_since = dt_util.parse_datetime(data.get("empty_since") or "")
         # humidity counters survive a restart, so a reboot does not reset the 2 h wait
         for zid, item in data.get("mould", {}).items():
             since = dt_util.parse_datetime(item.get("since") or "")
@@ -589,6 +611,8 @@ class HeatWiseController:
                 "last_week": self.last_week,
             },
             "heat_rates": self.heat_rates,
+            "heat_samples": self.heat_samples,
+            "empty_since": self._empty_since.isoformat() if self._empty_since else None,
             "mould": {
                 zid: {
                     "since": self._humid_since[zid].isoformat() if zid in self._humid_since else None,
@@ -1527,8 +1551,12 @@ class HeatWiseController:
         return floor if self.mould_risk.get(zone_id) and not alert_only else None
 
     # ------------------------------------------------------------ smart start
-    def heat_rate(self, zone_id: str) -> float:
-        return self.heat_rates.get(zone_id) or self.heat_rates.get(HOUSE_ZONE_ID) or DEFAULT_HEAT_RATE
+    def heat_rate(self, zone_id: str, outdoor: float | None = None) -> float:
+        """How fast a zone warms up (°C/h), at ``outdoor`` °C when known."""
+        if zone_id not in self.heat_rates and HOUSE_ZONE_ID in self.heat_rates:
+            zone_id = HOUSE_ZONE_ID
+        base = self.heat_rates.get(zone_id) or DEFAULT_HEAT_RATE
+        return rate_for(self.heat_samples.get(zone_id), outdoor, base)
 
     def _preheat(
         self, zone_id: str, schedule: str | None, room: float | None, comfort: float | None
@@ -1537,9 +1565,10 @@ class HeatWiseController:
         if not self.config.get(CONF_PREHEAT, True) or comfort is None or room is None:
             return False
         zone = self._zone(zone_id) if zone_id != HOUSE_ZONE_ID else None
-        if zone and zone.get(CONF_ZONE_ACS):
+        if zone and zone.get(CONF_ZONE_ACS) and not zone.get(CONF_ZONE_TRVS):
             # Air conditioners warm a room in minutes and are loud: never start one
             # early (e.g. in a bedroom at 4 in the morning), only at the schedule.
+            # A room that also has a radiator valve is warmed early by the radiator.
             return False
         state = self._state(schedule)
         if state is None or state.state != "off":
@@ -1561,7 +1590,7 @@ class HeatWiseController:
             next_on,
             now,
             comfort - room,
-            self.heat_rate(zone_id),
+            self.heat_rate(zone_id, self._outdoor_at(next_on)),
             float(self.config.get(CONF_PREHEAT_MAX, DEFAULT_PREHEAT_MAX)),
         )
         if due:
@@ -1601,11 +1630,77 @@ class HeatWiseController:
             return
         if room >= session_target - 0.1:
             self._heat_sessions.pop(zone_id, None)
+            raw = learn_rate(None, room - start_temp, hours)
             rate = learn_rate(self.heat_rates.get(zone_id), room - start_temp, hours)
-            if rate is not None:
+            if rate is not None and raw is not None:
                 self.heat_rates[zone_id] = rate
+                self.heat_samples[zone_id] = add_sample(self.heat_samples.get(zone_id), self._outdoor(), raw)
                 _LOGGER.info("HeatWise learned %s warms up %.2f °C/h", self.zone_name(zone_id), rate)
                 self._save()
+
+    # ---------------------------------------------------------------- forecast
+    def _weather_entity(self) -> str | None:
+        eid = self.config.get(CONF_WEATHER)
+        if eid:
+            return eid
+        outdoor = self.config.get(CONF_OUTDOOR)
+        return outdoor if outdoor and outdoor.startswith("weather.") else None
+
+    async def _refresh_forecast(self) -> None:
+        """Fetch the hourly forecast every half hour (kept on failure for a while)."""
+        eid = self._weather_entity()
+        now = dt_util.utcnow()
+        if not eid:
+            self.forecast = []
+            return
+        if self._forecast_at is not None and now - self._forecast_at < timedelta(minutes=FORECAST_REFRESH_MINUTES):
+            return
+        self._forecast_at = now
+        try:
+            answer = await self.hass.services.async_call(
+                "weather",
+                "get_forecasts",
+                {"entity_id": eid, "type": "hourly"},
+                blocking=True,
+                return_response=True,
+            )
+        except Exception as err:  # noqa: BLE001 - a missing forecast must never stop the heating
+            # keep the last forecast: only its coming hours are ever used
+            _LOGGER.debug("HeatWise %s: no forecast from %s: %s", self.name, eid, err)
+            return
+        items = (answer or {}).get(eid, {}).get("forecast") if isinstance(answer, dict) else None
+        self.forecast = parse_forecast(items)
+
+    def _outdoor_at(self, when: datetime) -> float | None:
+        """Forecast temperature at a time, or the outdoor reading now."""
+        value = forecast_at(self.forecast, when) if self.forecast else None
+        return value if value is not None else self._outdoor()
+
+    def _outdoor_ahead(self) -> tuple[float | None, float | None]:
+        """Mean and lowest forecast temperature of the next hours."""
+        hours = float(self.config.get(CONF_FORECAST_HOURS, DEFAULT_FORECAST_HOURS))
+        if not self.forecast or hours <= 0:
+            return None, None
+        temps = forecast_window(self.forecast, dt_util.utcnow(), hours)
+        if not temps:
+            return None, None
+        return round(sum(temps) / len(temps), 1), min(temps)
+
+    def _long_away_temp(self) -> float | None:
+        """The deeper setback once nobody has been home for long (None: not yet / off)."""
+        now = dt_util.utcnow()
+        if self.anyone_home is not False:
+            if self._empty_since is not None:
+                self._empty_since = None
+                self._save()
+            return None
+        if self._empty_since is None:
+            self._empty_since = now
+            self._save()
+        hours = float(self.config.get(CONF_LONG_AWAY_HOURS, DEFAULT_LONG_AWAY_HOURS) or 0)
+        if hours <= 0 or now - self._empty_since < timedelta(hours=hours):
+            return None
+        return float(self.config.get(CONF_LONG_AWAY_TEMP, DEFAULT_LONG_AWAY_TEMP))
 
     def _arriving(self) -> bool:
         sensors = self.config.get(CONF_ARRIVAL_SENSORS, [])
@@ -1854,6 +1949,8 @@ class HeatWiseController:
         c = self.config
         self.anyone_home = self._presence()
         arriving = self._arriving()
+        await self._refresh_forecast()
+        ahead_mean, ahead_min = self._outdoor_ahead()
         house_temps = self._house_temps()
         house_cfg = engine.ZoneConfig(
             HOUSE_ZONE_ID, self.name, self._house_temps(), is_house=True
@@ -1908,6 +2005,9 @@ class HeatWiseController:
                                          DEFAULT_NIGHT_START, DEFAULT_NIGHT_END),
             morning_temp=self._window_temp(CONF_MORNING_TEMP, CONF_MORNING_START, CONF_MORNING_END,
                                            DEFAULT_MORNING_START, DEFAULT_MORNING_END),
+            outdoor_ahead_mean=ahead_mean,
+            outdoor_ahead_min=ahead_min,
+            long_away_temp=self._long_away_temp(),
         )
         for zid in states:
             self._learn_heat(zid)
@@ -2035,6 +2135,18 @@ class HeatWiseController:
             "burner_runtime_seconds": self.burner_runtime_seconds,
             "language": self.language,
             "heat_rates": self.heat_rates,
+            "heat_samples": self.heat_samples,
+            "heat_rate_now": {
+                zid: self.heat_rate(zid, self._outdoor())
+                for zid in [HOUSE_ZONE_ID, *(z[CONF_ZONE_ID] for z in self.zones)]
+            },
+            "forecast": {
+                "entity": self._weather_entity(),
+                "hours": len(self.forecast),
+                "ahead": self._outdoor_ahead(),
+                "fetched": self._forecast_at.isoformat() if self._forecast_at else None,
+            },
+            "empty_since": self._empty_since.isoformat() if self._empty_since else None,
             "heat_sessions": {k: [v[0].isoformat(), v[1], v[2]] for k, v in self._heat_sessions.items()},
             "preheating": self.preheating,
             "air_rooms": self.air_rooms,

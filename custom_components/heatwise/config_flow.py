@@ -92,6 +92,13 @@ from .const import (
     CONF_NOTIFY_OFFLINE,
     CONF_NOTIFY_WINDOW,
     CONF_OUTDOOR,
+    CONF_WEATHER,
+    CONF_FORECAST_HOURS,
+    CONF_LONG_AWAY_HOURS,
+    CONF_LONG_AWAY_TEMP,
+    DEFAULT_FORECAST_HOURS,
+    DEFAULT_LONG_AWAY_HOURS,
+    DEFAULT_LONG_AWAY_TEMP,
     CONF_OVERRIDE_MINUTES,
     CONF_PERSONS,
     CONF_PREHEAT,
@@ -167,6 +174,7 @@ HUMIDITY = selector.EntitySelector(
     selector.EntitySelectorConfig(domain="sensor", device_class="humidity")
 )
 OUTDOOR = selector.EntitySelector(selector.EntitySelectorConfig(domain=["sensor", "weather"]))
+WEATHER = selector.EntitySelector(selector.EntitySelectorConfig(domain="weather"))
 PERSONS = selector.EntitySelector(selector.EntitySelectorConfig(domain="person", multiple=True))
 SCHEDULE = selector.EntitySelector(
     selector.EntitySelectorConfig(domain=["schedule", "input_boolean", "binary_sensor"])
@@ -216,6 +224,7 @@ def house_schema(values: dict[str, Any], with_name: bool) -> vol.Schema:
             _opt(CONF_HOUSE_SENSOR, values): TEMP_SENSOR,
             _opt(CONF_HOUSE_HUMIDITY, values): HUMIDITY,
             _opt(CONF_OUTDOOR, values): OUTDOOR,
+            _opt(CONF_WEATHER, values): WEATHER,
             _opt(CONF_OUTDOOR_HUMIDITY, values): HUMIDITY,
             _opt(CONF_PERSONS, values): PERSONS,
             _opt(CONF_SCHEDULE, values): SCHEDULE,
@@ -231,6 +240,8 @@ def house_schema(values: dict[str, Any], with_name: bool) -> vol.Schema:
             {
                 _opt(CONF_WARM_OFF, values): _temp(10, 30),
                 _req(CONF_AWAY_DELAY, values, DEFAULT_AWAY_DELAY): _number(0, 240, 1),
+                _req(CONF_LONG_AWAY_HOURS, values, DEFAULT_LONG_AWAY_HOURS): _number(0, 720, 1),
+                _req(CONF_LONG_AWAY_TEMP, values, DEFAULT_LONG_AWAY_TEMP): _temp(5, 20),
                 _opt(CONF_NIGHT_TEMP, values): _temp(5, 25),
                 _req(CONF_NIGHT_START, values, DEFAULT_NIGHT_START): selector.TimeSelector(),
                 _req(CONF_NIGHT_END, values, DEFAULT_NIGHT_END): selector.TimeSelector(),
@@ -331,6 +342,7 @@ def smart_schema(values: dict[str, Any]) -> vol.Schema:
         {
             vol.Required(CONF_PREHEAT, default=values.get(CONF_PREHEAT, True)): selector.BooleanSelector(),
             _req(CONF_PREHEAT_MAX, values, DEFAULT_PREHEAT_MAX): _number(15, 360, 5),
+            _req(CONF_FORECAST_HOURS, values, DEFAULT_FORECAST_HOURS): _number(0, 12, 1),
             _opt(CONF_ARRIVAL_SENSORS, values): DISTANCES,
             _req(CONF_ARRIVAL_KM, values, DEFAULT_ARRIVAL_KM): _number(1, 200, 0.5),
             vol.Required(CONF_MOULD, default=values.get(CONF_MOULD, True)): selector.BooleanSelector(),

@@ -14,6 +14,10 @@ from .const import (
     ARRIVAL_MIN_PROGRESS_KM,
     HEAT_RATE_MAX,
     HEAT_RATE_MIN,
+    HEAT_SAMPLES_KEEP,
+    HEAT_SAMPLES_MIN,
+    HEAT_SAMPLES_SPREAD,
+    HEAT_SLOPE_MAX,
     WINDOW_CLOSED_RISE,
     WINDOW_MIN_OPEN_MINUTES,
 )
@@ -85,6 +89,82 @@ def learn_rate(previous: float | None, gain: float, hours: float) -> float | Non
     if previous:
         rate = 0.7 * previous + 0.3 * rate
     return round(rate, 2)
+
+
+def add_sample(
+    samples: list[list[float]] | None, outdoor: float | None, rate: float, keep: int = HEAT_SAMPLES_KEEP
+) -> list[list[float]]:
+    """Remember one warm-up as [outdoor °C, rate °C/h], keeping the newest ``keep``."""
+    samples = list(samples or [])
+    if outdoor is not None:
+        samples.append([round(outdoor, 1), round(rate, 2)])
+    return samples[-keep:]
+
+
+def rate_for(samples: list[list[float]] | None, outdoor: float | None, fallback: float) -> float:
+    """Heat-up rate expected at an outdoor temperature.
+
+    A house warms up slower when it is cold outside. With enough warm-ups over a
+    range of outdoor temperatures a straight line is fitted through them; until
+    then (or without an outdoor reading) the smoothed rate is used.
+    """
+    points = [(float(o), float(r)) for o, r in (samples or [])]
+    if outdoor is None or len(points) < HEAT_SAMPLES_MIN:
+        return fallback
+    xs = [o for o, _ in points]
+    if max(xs) - min(xs) < HEAT_SAMPLES_SPREAD:
+        return fallback
+    mean_x = sum(xs) / len(xs)
+    mean_y = sum(r for _, r in points) / len(points)
+    var = sum((x - mean_x) ** 2 for x in xs)
+    slope = sum((o - mean_x) * (r - mean_y) for o, r in points) / var
+    # colder outside never makes a house warm up faster; keep the line sane
+    slope = min(max(slope, 0.0), HEAT_SLOPE_MAX)
+    # do not reach far beyond the temperatures actually seen
+    x = min(max(outdoor, min(xs) - 5.0), max(xs) + 5.0)
+    rate = mean_y + slope * (x - mean_x)
+    return round(min(max(rate, HEAT_RATE_MIN), HEAT_RATE_MAX), 2)
+
+
+def parse_forecast(items: Any) -> list[tuple[datetime, float]]:
+    """(time, temperature) pairs from a weather.get_forecasts answer, oldest first."""
+    points: list[tuple[datetime, float]] = []
+    for item in items or []:
+        if not isinstance(item, dict):
+            continue
+        when = item.get("datetime")
+        if isinstance(when, str):
+            try:
+                when = datetime.fromisoformat(when)
+            except ValueError:
+                continue
+        if not isinstance(when, datetime) or when.tzinfo is None:
+            continue
+        try:
+            temp = float(item.get("temperature"))
+        except (TypeError, ValueError):
+            continue
+        points.append((when, temp))
+    points.sort(key=lambda p: p[0])
+    return points
+
+
+def forecast_at(points: list[tuple[datetime, float]], when: datetime) -> float | None:
+    """Forecast temperature for the hour around ``when`` (None outside the forecast)."""
+    best: tuple[float, float] | None = None
+    for start, temp in points:
+        gap = abs((start - when).total_seconds())
+        if gap <= 5400 and (best is None or gap < best[0]):
+            best = (gap, temp)
+    return best[1] if best else None
+
+
+def forecast_window(
+    points: list[tuple[datetime, float]], now: datetime, hours: float
+) -> list[float]:
+    """Forecast temperatures of the hours that start within the next ``hours``."""
+    end = now + timedelta(hours=hours)
+    return [t for start, t in points if now - timedelta(minutes=59) <= start <= end]
 
 
 class ArrivalWatcher:

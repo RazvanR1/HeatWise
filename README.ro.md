@@ -1,7 +1,7 @@
 # 🌡️ HeatWise – încălzire inteligentă și hibridă pentru Home Assistant
 
 [![Deschide Home Assistant și arată acest repository în HACS.](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=RazvanR1&repository=HeatWise&category=integration)
-![Version](https://img.shields.io/badge/version-1.0.0-blue)
+![Version](https://img.shields.io/badge/version-1.1.0-blue)
 [![HACS Custom](https://img.shields.io/badge/HACS-Custom-41BDF5.svg)](https://hacs.xyz/)
 ![Local only](https://img.shields.io/badge/cloud-none-success)
 [![Tests](https://github.com/RazvanR1/HeatWise/actions/workflows/tests.yml/badge.svg)](https://github.com/RazvanR1/HeatWise/actions/workflows/tests.yml)
@@ -26,9 +26,10 @@ sau AC pe care îl vede Home Assistant, și totul rulează local.
 | 💸 **Alege sursa cea mai ieftină** | Îi dai prețul la gaz și la curent (valori fixe sau orice senzor de preț) și compară gazul cu eficiența AC-ului la temperatura de afară. Fără prețuri, comută la un prag de temperatură ales de tine. |
 | ❄️ **Folosește AC-urile cum trebuie** | Reglează fiecare AC după senzorul din **cameră**, nu după termometrul AC-ului, și oprește doar aparatele pornite de el. Dacă cineva pornește sau oprește un AC de mână, HeatWise nu se atinge de el o vreme. |
 | 🔥 **Ține centrala deoparte** | Cât încălzesc AC-urile, termostatul principal coboară la temperatura „plecat”, ca gazul și curentul să nu încălzească casa în același timp. Camerele cu capete termostatice pot cere căldură de la centrală sau pot copia termostatul principal. |
-| 🏠 **Știe cine e acasă** | Confort cât e cineva acasă, temperatura „plecat” când casa e goală. Întârzierea pornește doar când cineva chiar pleacă. |
+| 🏠 **Știe cine e acasă** | Confort cât e cineva acasă, temperatura „plecat” când casa e goală. Întârzierea pornește doar când cineva chiar pleacă. După o zi sau mai mult de plecare (opțional) coboară casa și mai mult, și tot o încălzește când veniți spre casă. |
 | 📅 **Urmează programul tău** | Orice ajutor Program (Schedule) sau input boolean: pornit = confort, oprit = eco. Camerele pot avea program propriu sau urmează casa. |
-| ⏰ **Cald la timp** | Învață cât de repede se încălzește fiecare cameră și pornește din timp, ca în cameră să fie deja cald când programul trece pe confort – nu o oră mai târziu. |
+| ⏰ **Cald la timp** | Învață cât de repede se încălzește fiecare cameră, și cât de încet merge când e frig afară, și pornește din timp, ca în cameră să fie deja cald când programul trece pe confort – nu o oră mai târziu. O cameră cu AC și cap termostatic e încălzită din timp doar prin calorifer, ca să nu pornească AC-ul în zori. |
+| 🌦️ **Citește prognoza** (opțional) | Cu o entitate de vreme, pornirea din timp folosește temperatura prognozată pentru ora la care începe programul, alegerea între centrală și AC se uită și la orele următoare, iar cu o temperatură de oprire încălzirea se oprește când orele următoare vor fi calde. |
 | 🚗 **Încălzește când vii spre casă** | Cu senzorii de distanță din integrarea Proximity a Home Assistant ridică temperatura casei de la „plecat” la confort cât timp cineva conduce spre casă. |
 | 🌬️ **Sfat de aerisire** (opțional) | Cu un senzor de umiditate afară, HeatWise compară câtă apă are aerul înăuntru și afară și îți spune când câteva minute cu geamurile deschise chiar ar usca o cameră umedă. |
 | 🍄 **Contra mucegaiului** (opțional) | Cu un senzor de umiditate în cameră, după câteva ore de umiditate mare (implicit 65 %) primești un mesaj să aerisești, iar camera nu coboară sub un prag (implicit 19 °C), nici când nu e nimeni acasă. O cameră încălzită doar cu AC primește doar mesajul, ca să nu pornească clima noaptea. |
@@ -115,6 +116,9 @@ dezactivează automatizările vechi de încălzire și pornește **Control HeatW
 | Confort / Eco / Plecat / Îngheț | 21 / 18 / 16 / 7 °C | Nivelurile de temperatură. Camerele pot avea confort, eco și plecat proprii. |
 | Oprește încălzirea peste | — | Temperatura de afară peste care se oprește încălzirea (histerezis 1 °C). |
 | Plecat după | 10 min | Cât timp după plecarea ultimei persoane casa e considerată goală. |
+| Plecare lungă după / temperatură | oprit / 14 °C | După atâtea ore fără nimeni acasă, casa coboară la această temperatură. Încălzirea când veniți spre casă merge în continuare. 0 ore: oprit. |
+| Prognoza meteo | — | O entitate de vreme cu prognoză pe ore (de exemplu Met.no). Folosită la pornirea din timp, la alegerea centrală sau AC și la oprirea încălzirii înainte de zile calde. |
+| Câte ore înainte în prognoză | 2 h | Câte ore următoare privesc alegerea centrală sau AC și oprirea din timp. 0: doar pornirea din timp folosește prognoza. |
 | Păstrează modificările manuale | 120 min | Sau până la următorul pas din program. |
 | Limba | Automat | Limba panoului, a textelor de decizie și a notificărilor; automat urmează Home Assistant. |
 | Pornește din timp înainte de program | pornit | Pornește confortul înaintea programului după viteza de încălzire măsurată de HeatWise (1,5 °C/h până măsoară una). Are nevoie de un ajutor Program (Schedule). |

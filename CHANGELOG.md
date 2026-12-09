@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.1.0 - 2026-12-09
+
+- Smart start learns how the warm-up speed of every room depends on the outdoor temperature: after a few warm-ups on colder and milder days, a cold morning starts the heating earlier than a mild one
+- Weather forecast (optional, *House*): with a weather entity that has an hourly forecast, the early start uses the temperature expected when the schedule turns on, the choice between the boiler and the ACs looks at the next hours too (2 by default, *Smart start*), and with a stop-heating temperature the heating stops when every coming hour will be warm enough
+- Long absence (optional, *House*): after a number of hours with nobody home (off by default), the house is lowered further, e.g. to 14 °C. Warming up when someone heads home still works, and mould protection still applies
+- A room with both an AC and a radiator valve is now warmed early through the valve (the boiler runs for it); the AC still never starts before the schedule
+
 ## 1.0.0 - 2026-12-04
 
 First stable release, after a heating season of daily use.

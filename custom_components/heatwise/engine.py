@@ -31,7 +31,7 @@ BOOST_DELTA = 2.0
 DEMAND_MARGIN = 0.3
 # How far above its own reading the main thermostat is pushed so it really fires
 # when a valve room far from it needs heat; never more than this above that room.
-_SETBACK = {"schedule_eco", "night", "preset_eco", "preset_away", "away", "off", "warm_outside", "window_open", "window_drop"}
+_SETBACK = {"schedule_eco", "night", "preset_eco", "preset_away", "away", "long_away", "off", "warm_outside", "window_open", "window_drop"}
 DEMAND_BOOST = 0.5
 # A radiator valve opens only well below its setpoint (its own hysteresis): while the
 # room needs heat its setpoint is raised this much, so the valve really opens.
@@ -118,6 +118,10 @@ class HouseState:
     arriving: bool = False
     night_temp: float | None = None  # set during the night window: eco is lowered to it
     morning_temp: float | None = None  # set during the morning window: comfort is capped at it
+    # weather forecast for the next hours (None without a forecast)
+    outdoor_ahead_mean: float | None = None
+    outdoor_ahead_min: float | None = None
+    long_away_temp: float | None = None  # set once nobody has been home for long
 
 
 @dataclass
@@ -158,9 +162,17 @@ def decide_warm_off(house: HouseState) -> bool:
     thr = house.warm_off_threshold
     if thr is None or house.outdoor_temp is None:
         return False
+    # with a forecast, stop already when every coming hour will be warm enough
+    ahead = house.outdoor_ahead_min
     if house.previous_warm_off:
-        return house.outdoor_temp > thr - 1.0
-    return house.outdoor_temp > thr
+        return house.outdoor_temp > thr - 1.0 or (ahead is not None and ahead > thr - 1.0)
+    return house.outdoor_temp > thr or (ahead is not None and ahead > thr)
+
+
+def warm_soon(house: HouseState) -> bool:
+    """Heating stopped because of the forecast, while it is not yet warm outside."""
+    thr = house.warm_off_threshold
+    return thr is not None and house.outdoor_temp is not None and house.outdoor_temp <= thr
 
 
 def decide_source(
@@ -178,6 +190,10 @@ def decide_source(
         return SOURCE_BOILER, "no_outdoor", None, None, None
     if out < hybrid.ac_min_outdoor:
         return SOURCE_BOILER, "too_cold_for_ac", None, None, None
+    if house.outdoor_ahead_mean is not None:
+        # look at the next hours too, so a cold morning before a mild day (or the
+        # other way round) does not pick the source that is only cheaper right now
+        out = (out + house.outdoor_ahead_mean) / 2
 
     was_ac = house.previous_source == SOURCE_AC
     if hybrid.gas_price is not None and hybrid.electricity_price is not None:
@@ -245,6 +261,8 @@ def _zone_target(
         return t.comfort + BOOST_DELTA, "preset_boost"
     arriving = house.anyone_home is False and house.arriving
     if house.anyone_home is False and not arriving:
+        if house.long_away_temp is not None and house.long_away_temp < t.away:
+            return max(house.long_away_temp, t.frost), "long_away"
         return t.away, "away"
     schedule_on = state.schedule_on if state.schedule_on is not None else house_schedule_on
     if schedule_on is None:
@@ -264,10 +282,12 @@ def _ac_action(
     target: float,
     source: str,
     hybrid: HybridConfig,
+    reason: str = "",
 ) -> tuple[str, float | None]:
     if not cfg.has_ac or state.ac_user_controlled:
         return AC_NONE, None
-    if source != SOURCE_AC or target <= cfg.temps.frost:
+    # an early start is done by the radiator valve alone: an AC is loud at dawn
+    if source != SOURCE_AC or target <= cfg.temps.frost or reason == "preheat":
         return (AC_OFF if state.ac_ours_running else AC_NONE), None
     room = state.room_temp
     if room is None:
@@ -296,7 +316,7 @@ def evaluate(
     source, source_reason, cop, cost_gas, cost_ac = decide_source(house, hybrid, any_ac)
     if warm_off or not house_state.enabled:
         source = SOURCE_BOILER
-        source_reason = "warm_outside" if warm_off else "off"
+        source_reason = ("warm_soon" if warm_soon(house) else "warm_outside") if warm_off else "off"
 
     house_target, house_reason = zone_target(
         house_cfg, house_state, house, warm_off, None
@@ -321,7 +341,7 @@ def evaluate(
             st.room_temp < target - DEMAND_MARGIN or (st.prev_demand and st.room_temp < target)
         )
         zone_on_ac = source == SOURCE_AC and cfg.has_ac
-        ac_action, ac_setpoint = _ac_action(cfg, st, target, source, hybrid)
+        ac_action, ac_setpoint = _ac_action(cfg, st, target, source, hybrid, reason)
         plan = ZonePlan(
             zone_id=cfg.zone_id,
             target=target,
@@ -331,7 +351,7 @@ def evaluate(
             ac_setpoint=ac_setpoint,
         )
         if cfg.has_trv and not cfg.trv_follow_boiler:
-            if zone_on_ac:
+            if zone_on_ac and reason != "preheat":
                 plan.trv_target = min(target, cfg.temps.away)
             else:
                 plan.trv_target = target + TRV_BOOST if demand else target
@@ -388,6 +408,8 @@ REASONS: dict[str, dict[str, str]] = {
         "preset_away": "Away preset",
         "preset_boost": "Boost",
         "away": "Nobody home",
+        "long_away": "Nobody home for a long time: lowered further",
+        "warm_soon": "It will be warm soon (forecast): heating stopped",
         "home": "Someone is home",
         "schedule_comfort": "Schedule: comfort",
         "schedule_eco": "Schedule: eco",
@@ -417,6 +439,8 @@ REASONS: dict[str, dict[str, str]] = {
         "preset_away": "Mod plecat",
         "preset_boost": "Boost",
         "away": "Nu e nimeni acasă",
+        "long_away": "Nu e nimeni acasă de mult: temperatură mai joasă",
+        "warm_soon": "Se încălzește afară curând (prognoză): încălzirea e oprită",
         "home": "E cineva acasă",
         "schedule_comfort": "Program: confort",
         "schedule_eco": "Program: eco",
