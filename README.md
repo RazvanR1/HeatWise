@@ -82,6 +82,11 @@ COP(outdoor) = COP at 7 °C + 0.08 × (outdoor − 7), at least 1.5
 - *Optional:* an outdoor temperature sensor (or a weather entity), room temperature sensors, window
   sensors, a Schedule helper, gas and electricity prices, and for the gas use: a smart plug with power
   measurement on the boiler, or a flame sensor from OpenTherm / ems-esp / ebusd, or just the thermostat.
+- Celsius or Fahrenheit: HeatWise works in °C inside and converts at the edges with Home Assistant's
+  own unit conversion. In a home set to °F the settings are shown and typed in °F (the default levels
+  become 70 / 64 / 61 / 45 °F), sensor, thermostat and weather readings are converted from the unit
+  they report in, and the setpoints sent to thermostats are in °F. The temperatures in this README are
+  in °C. The burner hours per degree-day stay in °C.
 
 ## Installation
 
@@ -109,7 +114,7 @@ two, then disable your old heating automations and turn **HeatWise control** on.
 | Option | Default | What it does |
 |---|---|---|
 | Main thermostat | — | The boiler thermostat. Leave empty for a house heated only by ACs. |
-| When HeatWise is not in charge | keep | What the main thermostat does when Home Assistant shuts down, control is switched off or HeatWise is removed: keep the last temperature, a fixed temperature, or a preset of the thermostat (e.g. its own program, restored when HeatWise is back). Applied on a shutdown only if you turn that on (a restart looks the same). When HeatWise finds the thermostat in that preset it takes it back to manual. |
+| When HeatWise is not in charge | keep | What the main thermostat does when Home Assistant shuts down, control is switched off or HeatWise is removed: keep the last temperature, a fixed temperature, or a preset of the thermostat (e.g. its own program, restored when HeatWise is back). Applied on a shutdown only if you turn that on (a restart looks the same). When HeatWise is back in charge it restores only the preset the thermostat had before, or *manual* when the thermostat has one; otherwise it leaves the preset alone and sends you a notification. |
 | People | — | Away level when nobody is home. Without people, HeatWise assumes someone is home. |
 | Schedule | — | On = comfort, off = eco. Without it: comfort while someone is home. |
 | Comfort / Eco / Away / Frost | 21 / 18 / 16 / 7 °C | The temperature levels. Rooms can override comfort, eco and away. |
@@ -183,6 +188,8 @@ two, then disable your old heating automations and turn **HeatWise control** on.
 - No cloud, no telemetry. HeatWise only reads and controls entities in your own Home Assistant.
 - Its small state (presets, manual changes, burner time) is stored in Home Assistant's own `.storage`.
 - The panel talks only to Home Assistant, through Home Assistant's websocket API.
+- The diagnostics download leaves out the house name, people, notification targets, arrival sensors
+  and who is heading home, so it can be attached to a public issue.
 
 ## Current limitations
 

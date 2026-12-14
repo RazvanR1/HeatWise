@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.1.1 - 2026-12-14
+
+- Fahrenheit: HeatWise now works in homes set to °F. It still thinks in °C and converts at the edges with Home Assistant's own unit conversion: readings from sensors, thermostats and the weather come in from the unit they report in, setpoints go out to thermostats in °F, and the settings are shown and typed in °F (default levels 70 / 64 / 61 / 45 °F). Homes in °C see no change
+- Diagnostics leave out the house name, people, notification targets, arrival sensors and who is heading home, so the file can be attached to a public issue
+- Taking the main thermostat back from the fallback preset restores only the preset it had before, or *manual* when the thermostat has one. Otherwise HeatWise leaves the preset alone and sends a notification, instead of picking the first other preset (which could be *away* or *boost*)
+
 ## 1.1.0 - 2026-12-09
 
 - Smart start learns how the warm-up speed of every room depends on the outdoor temperature: after a few warm-ups on colder and milder days, a cold morning starts the heating earlier than a mild one

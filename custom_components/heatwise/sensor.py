@@ -136,9 +136,8 @@ class BoilerTargetSensor(HeatWiseEntity, SensorEntity):
 
     def __init__(self, controller) -> None:
         super().__init__(controller, HOUSE_ZONE_ID, "boiler_target")
-        self._attr_native_unit_of_measurement = (
-            controller.hass.config.units.temperature_unit or UnitOfTemperature.CELSIUS
-        )
+        # in °C: Home Assistant shows it in the unit set there
+        self._attr_native_unit_of_measurement = UnitOfTemperature.CELSIUS
 
     @property
     def native_value(self) -> float | None:
