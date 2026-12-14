@@ -14,6 +14,8 @@
           "outdoor_humidity_sensor": "Outdoor humidity sensor",
           "persons": "People",
           "schedule_entity": "Schedule (on = comfort, off = eco)",
+          "workday_sensor": "Workday sensor (Workday integration)",
+          "schedule_offday": "Schedule on weekends and holidays",
           "window_sensors": "Window sensors",
           "comfort_temp": "Comfort temperature",
           "eco_temp": "Eco temperature",
@@ -30,6 +32,8 @@
           "house_temp_sensor": "Optional. Without it the thermostat's own reading is used.",
           "persons": "Optional. Without people HeatWise assumes someone is home.",
           "schedule_entity": "Optional. A Schedule helper works best. Without it: comfort while someone is home.",
+          "workday_sensor": "A binary sensor that is on for working days, e.g. binary_sensor.workday_sensor from the Workday integration, which knows the public holidays of your country.",
+          "schedule_offday": "Optional, with the workday sensor. When the workday sensor is off (a weekend day or a holiday) this schedule is used instead.",
           "language": "Automatic follows Home Assistant. The panel and the decision texts use this language.",
           "house_humidity_sensor": "Optional. With it HeatWise keeps the house warm against mould when the humidity stays high.",
           "outdoor_humidity_sensor": "Optional. With it HeatWise tells you when opening the windows would dry the house.",
@@ -92,6 +96,8 @@
           "outdoor_humidity_sensor": "Outdoor humidity sensor",
           "persons": "People",
           "schedule_entity": "Schedule (on = comfort, off = eco)",
+          "workday_sensor": "Workday sensor (Workday integration)",
+          "schedule_offday": "Schedule on weekends and holidays",
           "window_sensors": "Window sensors",
           "comfort_temp": "Comfort temperature",
           "eco_temp": "Eco temperature",
@@ -124,6 +130,8 @@
           "house_temp_sensor": "Optional. Without it the thermostat's own reading is used.",
           "persons": "Optional. Without people HeatWise assumes someone is home.",
           "schedule_entity": "Optional. A Schedule helper works best. Without it: comfort while someone is home.",
+          "workday_sensor": "A binary sensor that is on for working days, e.g. binary_sensor.workday_sensor from the Workday integration, which knows the public holidays of your country.",
+          "schedule_offday": "Optional, with the workday sensor. When the workday sensor is off (a weekend day or a holiday) this schedule is used instead.",
           "language": "Automatic follows Home Assistant. The panel and the decision texts use this language.",
           "window_detect": "Works without window sensors. Uses room sensors and the wall thermostat only, never the reading of a valve or an AC.",
           "window_drop": "A heated room rarely cools more than 0.3–0.5 °C in 10 minutes; cold air from an open window does much more.",
@@ -203,6 +211,7 @@
           "acs": "Air conditioners",
           "window_sensors": "Window sensors",
           "schedule_entity": "Own schedule (empty = follow the house)",
+          "schedule_offday": "Own schedule on weekends and holidays",
           "comfort_temp": "Comfort (empty = house)",
           "eco_temp": "Eco (empty = house)",
           "away_temp": "Away (empty = house)",
@@ -214,7 +223,8 @@
         "data_description": {
           "ac_power_sensors": "Smart plugs or meters with the power of the ACs in this room. HeatWise counts their energy and cost while they heat.",
           "trv_calibrate": "With a room temperature sensor: a valve on the radiator reads warmer than the room and closes too early. HeatWise moves its setpoint by the difference (at most 3 °C), so the room reaches the target. Turn it off for a valve that already uses the room sensor (external sensor mode).",
-          "trv_exercise": "Mondays at 10:00 for 5 minutes, so the valve pins do not get stuck, also in summer."
+          "trv_exercise": "Mondays at 10:00 for 5 minutes, so the valve pins do not get stuck, also in summer.",
+          "schedule_offday": "Optional, with the workday sensor. When the workday sensor is off (a weekend day or a holiday) this schedule is used instead."
         }
       },
       "zone": {
@@ -228,6 +238,7 @@
           "acs": "Air conditioners",
           "window_sensors": "Window sensors",
           "schedule_entity": "Own schedule (empty = follow the house)",
+          "schedule_offday": "Own schedule on weekends and holidays",
           "comfort_temp": "Comfort (empty = house)",
           "eco_temp": "Eco (empty = house)",
           "away_temp": "Away (empty = house)",
@@ -240,7 +251,8 @@
           "ac_power_sensors": "Smart plugs or meters with the power of the ACs in this room. HeatWise counts their energy and cost while they heat.",
           "humidity_sensor": "Optional. With it HeatWise keeps this room warm against mould when the humidity stays high.",
           "trv_calibrate": "With a room temperature sensor: a valve on the radiator reads warmer than the room and closes too early. HeatWise moves its setpoint by the difference (at most 3 °C), so the room reaches the target. Turn it off for a valve that already uses the room sensor (external sensor mode).",
-          "trv_exercise": "Mondays at 10:00 for 5 minutes, so the valve pins do not get stuck, also in summer."
+          "trv_exercise": "Mondays at 10:00 for 5 minutes, so the valve pins do not get stuck, also in summer.",
+          "schedule_offday": "Optional, with the workday sensor. When the workday sensor is off (a weekend day or a holiday) this schedule is used instead."
         }
       },
       "edit_zone": {
@@ -289,6 +301,7 @@
           "forecast_hours": "Look this many hours ahead in the forecast",
           "arrival_sensors": "Distance to home (Proximity sensors)",
           "arrival_km": "Warm up when someone heading home is closer than (km)",
+          "nearby_km": "Nobody home but someone closer than (km): eco instead of away",
           "mould_protection": "Protect against mould",
           "mould_humidity": "High humidity from (%)",
           "mould_hours": "For at least (hours)",
@@ -301,7 +314,8 @@
           "forecast_hours": "Needs a weather forecast (House page). 0: the forecast is not used for the boiler or AC choice or to stop the heating early.",
           "arrival_sensors": "One per person, e.g. sensor.home_alex_distance. The direction-of-travel sensor of the same Proximity entry is used when present.",
           "mould_protection": "Needs humidity sensors on the house or the rooms. After hours of high humidity HeatWise sends a message to air the room and does not let it drop below the temperature you choose, even when nobody is home. It ends when the humidity is 3 % lower.",
-          "ventilation_advice": "Needs the outdoor humidity sensor. When a room is above 60 % and the outside air holds clearly less water, you get a message (at most every 6 hours, 8:00–22:00, when someone is home)."
+          "ventilation_advice": "Needs the outdoor humidity sensor. When a room is above 60 % and the outside air holds clearly less water, you get a message (at most every 6 hours, 8:00–22:00, when someone is home).",
+          "nearby_km": "Uses the distance sensors above. 0: off. E.g. 5 km for \"somewhere in town\": the house stays at eco and is warm sooner when you come back."
         }
       },
       "notify": {

@@ -1,6 +1,16 @@
 # Changelog
 
-## 1.3.0 - unreleased
+## 1.4.0 - unreleased
+
+Versions 1.2 and 1.3 were not released on their own: everything below comes in 1.4.0.
+
+### Nearby and schedules for days off
+
+- Nearby: with the distance sensors of the Proximity integration and a "nearby" limit (Smart start, e.g. 5 km), a house with nobody home but someone closer than that stays at eco instead of away (reason "Nobody home, but someone is close by"). Heading home still warms it to comfort. Off by default (0 km)
+- Weekends and holidays: with a workday sensor (the Workday integration knows your country's public holidays) the house, and every zone, can have a second schedule that is used while the sensor is off. Like any schedule step, switching to it ends manual changes
+- Decision sensor: `nearby`, `schedule_in_use`
+
+### Device care
 
 - Valve calibration: in a zone with a room temperature sensor, each radiator valve's setpoint is moved by how much warmer the valve reads than the room (smoothed over about 10 minutes, at most 3 °C), so the room reaches the target. A closed valve (frost level) is not moved. Per zone, on by default; turn it off for a valve in external sensor mode
 - Weekly valve exercise: Mondays at 10:00 local time the valves open fully for 5 minutes, also in summer. Per zone, on by default
@@ -8,7 +18,7 @@
 - Low battery: battery sensors (below 20 %, again after a new battery above 30 %) and battery binary sensors of the devices HeatWise uses (thermostats, valves, ACs, room, humidity and window sensors) send one notification. New option in Notifications, on by default
 - Decision sensor: `valve_offset`, `valve_exercise`, `low_battery`
 
-## 1.2.0 - unreleased
+### Optimal stop
 
 - Optimal stop: HeatWise learns how fast every room cools down while nothing heats it (Newton's law, one constant per room, from about a day of normal use, starting from the peak so the heat left in the radiators does not count). When comfort ends within an hour and the room will still be within half a degree of comfort at the end, the room goes to eco early (reason "Stays warm until comfort ends"). If the room cools faster than expected it heats again until comfort ends. On by default, does nothing until a room has learned; options in Smart start
 - The decision sensor shows the rooms that stopped early (`stopped_early`) and the learned cooling constants (`cooling_rate`, per hour)

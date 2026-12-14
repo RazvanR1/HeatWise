@@ -123,6 +123,10 @@ from .const import (
     CONF_COAST_MARGIN,
     CONF_COAST_MAX,
     CONF_SCHEDULE,
+    CONF_SCHEDULE_OFFDAY,
+    CONF_WORKDAY,
+    CONF_NEARBY_KM,
+    DEFAULT_NEARBY_KM,
     CONF_SPLIT_HOT_WATER,
     CONF_WARM_OFF,
     CONF_WEATHER,
@@ -721,6 +725,8 @@ class HeatWiseController:
             CONF_HOUSE_HUMIDITY,
             CONF_OUTDOOR,
             CONF_SCHEDULE,
+            CONF_SCHEDULE_OFFDAY,
+            CONF_WORKDAY,
             CONF_GAS_PRICE_ENTITY,
             CONF_EL_PRICE_ENTITY,
             CONF_BOILER_POWER,
@@ -737,7 +743,7 @@ class HeatWiseController:
             ids.append(ArrivalWatcher.direction_entity(eid))
         ids.extend(c.get(CONF_WINDOWS, []))
         for zone in self.zones:
-            for key in (CONF_ZONE_SENSOR, CONF_ZONE_HUMIDITY, CONF_SCHEDULE):
+            for key in (CONF_ZONE_SENSOR, CONF_ZONE_HUMIDITY, CONF_SCHEDULE, CONF_SCHEDULE_OFFDAY):
                 if zone.get(key):
                     ids.append(zone[key])
             for key in (CONF_ZONE_TRVS, CONF_ZONE_ACS, CONF_WINDOWS, CONF_ZONE_AC_POWER):
@@ -782,9 +788,13 @@ class HeatWiseController:
             if self.burner_source == BURNER_THERMOSTAT:
                 self._track_burner(new)
             self._detect_manual(HOUSE_ZONE_ID, entity_id, old, new)
-        elif entity_id == c.get(CONF_SCHEDULE):
+        elif entity_id in (c.get(CONF_SCHEDULE), c.get(CONF_SCHEDULE_OFFDAY), c.get(CONF_WORKDAY)):
             if old is not None and new is not None and old.state != new.state:
                 self._schedule_changed(None)
+                if entity_id == c.get(CONF_WORKDAY):
+                    for zone in self.zones:
+                        if zone.get(CONF_SCHEDULE_OFFDAY):
+                            self._schedule_changed(zone[CONF_ZONE_ID])
         for zone in self.zones:
             zid = zone[CONF_ZONE_ID]
             if entity_id in zone.get(CONF_ZONE_TRVS, []):
@@ -794,7 +804,7 @@ class HeatWiseController:
                 self._ac_power_last[entity_id] = (_float(new) or 0.0, dt_util.utcnow())
             elif entity_id in zone.get(CONF_ZONE_ACS, []):
                 self._detect_ac_change(entity_id, old, new)
-            elif entity_id == zone.get(CONF_SCHEDULE):
+            elif entity_id in (zone.get(CONF_SCHEDULE), zone.get(CONF_SCHEDULE_OFFDAY)):
                 if old is not None and new is not None and old.state != new.state:
                     self._schedule_changed(zid)
         self.async_schedule_evaluate()
@@ -853,7 +863,7 @@ class HeatWiseController:
         affected = [HOUSE_ZONE_ID] if zone_id is None else [zone_id]
         if zone_id is None:
             affected += [
-                z[CONF_ZONE_ID] for z in self.zones if not z.get(CONF_SCHEDULE)
+                z[CONF_ZONE_ID] for z in self.zones if not self.zone_schedule(z)
             ]
         changed = False
         for zid in affected:
@@ -1369,6 +1379,38 @@ class HeatWiseController:
             value = float(self.config[value_key])
         return value
 
+    def _offday(self) -> bool:
+        """The workday sensor says today is a weekend day or a holiday."""
+        state = self._state(self.config.get(CONF_WORKDAY))
+        return state is not None and state.state == "off"
+
+    def house_schedule(self) -> str | None:
+        """The house schedule in use today: the day-off one on weekends and holidays."""
+        c = self.config
+        if c.get(CONF_SCHEDULE_OFFDAY) and self._offday():
+            return c[CONF_SCHEDULE_OFFDAY]
+        return c.get(CONF_SCHEDULE)
+
+    def zone_schedule(self, zone: dict[str, Any]) -> str | None:
+        """A zone's own schedule in use today (None: it follows the house)."""
+        if zone.get(CONF_SCHEDULE_OFFDAY) and self._offday():
+            return zone[CONF_SCHEDULE_OFFDAY]
+        return zone.get(CONF_SCHEDULE)
+
+    def _nearby(self) -> bool:
+        """Nobody home, but someone's distance to home is within the nearby limit."""
+        limit = float(self.config.get(CONF_NEARBY_KM, DEFAULT_NEARBY_KM) or 0)
+        if limit <= 0 or self.anyone_home is not False:
+            return False
+        for eid in self.config.get(CONF_ARRIVAL_SENSORS, []):
+            state = self._state(eid)
+            if state is None or state.state in (STATE_UNAVAILABLE, STATE_UNKNOWN):
+                continue
+            km = ArrivalWatcher.to_km(state.state, state.attributes.get("unit_of_measurement"))
+            if km is not None and km <= limit:
+                return True
+        return False
+
     def _schedule_on(self, entity_id: str | None) -> bool | None:
         state = self._state(entity_id)
         if state is None or state.state in (STATE_UNAVAILABLE, STATE_UNKNOWN):
@@ -1567,7 +1609,7 @@ class HeatWiseController:
                 continue
             reached = st.room_temp is not None and st.room_temp >= zp.target
             if st.ac_ours_running and zp.ac_action == engine.AC_OFF and reached and plan.source == engine.SOURCE_AC:
-                self._ac_done[zid] = self._period_end(zone.get(CONF_SCHEDULE) or self.config.get(CONF_SCHEDULE))
+                self._ac_done[zid] = self._period_end(self.zone_schedule(zone) or self.house_schedule())
                 self._save()
 
     def _comfort_ending(self, schedule: str | None) -> bool:
@@ -2140,7 +2182,7 @@ class HeatWiseController:
         states = {
             HOUSE_ZONE_ID: self._zone_state(
                 HOUSE_ZONE_ID,
-                c.get(CONF_SCHEDULE),
+                self.house_schedule(),
                 c.get(CONF_WINDOWS, []),
                 comfort=house_temps.comfort,
                 humidity=c.get(CONF_HOUSE_HUMIDITY),
@@ -2161,14 +2203,14 @@ class HeatWiseController:
             )
             st = self._zone_state(
                 zid,
-                zone.get(CONF_SCHEDULE),
+                self.zone_schedule(zone),
                 zone.get(CONF_WINDOWS, []),
-                preheat_schedule=zone.get(CONF_SCHEDULE) or c.get(CONF_SCHEDULE),
+                preheat_schedule=self.zone_schedule(zone) or self.house_schedule(),
                 comfort=self._zone_temps(zone).comfort,
                 humidity=zone.get(CONF_ZONE_HUMIDITY),
             )
             st.ac_ours_running, st.ac_user_controlled = self._ac_flags(zone)
-            st.comfort_ending = self._comfort_ending(zone.get(CONF_SCHEDULE) or c.get(CONF_SCHEDULE))
+            st.comfort_ending = self._comfort_ending(self.zone_schedule(zone) or self.house_schedule())
             st.ac_done = self._ac_done_now(zid)
             previous = self.plan.zones.get(zid) if self.plan else None
             st.prev_demand = bool(previous and previous.demand)
@@ -2183,6 +2225,7 @@ class HeatWiseController:
             previous_source=self.previous_source,
             previous_warm_off=self.previous_warm_off,
             arriving=arriving,
+            nearby=self._nearby(),
             night_temp=self._window_temp(CONF_NIGHT_TEMP, CONF_NIGHT_START, CONF_NIGHT_END,
                                          DEFAULT_NIGHT_START, DEFAULT_NIGHT_END),
             morning_temp=self._window_temp(CONF_MORNING_TEMP, CONF_MORNING_START, CONF_MORNING_END,
