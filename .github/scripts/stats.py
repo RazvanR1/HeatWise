@@ -11,6 +11,7 @@ HeatWise însuși nu trimite nimic nicăieri.
 import json
 import os
 import sys
+import urllib.error
 import urllib.request
 from datetime import datetime, timezone
 from pathlib import Path
@@ -72,6 +73,11 @@ def main():
             traffic["referrers"] = get(f"https://api.github.com/repos/{REPO}/traffic/popular/referrers", token)
             traffic["updated"] = today
             save("traffic.json", traffic)
+        except urllib.error.HTTPError as err:
+            body = err.read().decode("utf-8", "replace")[:300]
+            print(f"traffic skipped: {err} {body}")
+            print(f"token scopes: {err.headers.get('X-OAuth-Scopes')!r}, "
+                  f"accepted permissions: {err.headers.get('X-Accepted-GitHub-Permissions')!r}")
         except Exception as err:  # noqa: BLE001
             print(f"traffic skipped: {err}")
     else:
