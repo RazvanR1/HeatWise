@@ -275,6 +275,9 @@
         "data": {
           "preheat": "Start early before the schedule",
           "preheat_max_minutes": "Start at most this early (minutes)",
+          "optimal_stop": "Stop early before comfort ends",
+          "optimal_stop_max_minutes": "Stop at most this early (minutes)",
+          "optimal_stop_margin": "The room may be this much below comfort when it ends",
           "forecast_hours": "Look this many hours ahead in the forecast",
           "arrival_sensors": "Distance to home (Proximity sensors)",
           "arrival_km": "Warm up when someone heading home is closer than (km)",
@@ -286,6 +289,7 @@
         },
         "data_description": {
           "preheat": "Needs a Schedule helper. Until HeatWise has measured a warm-up it assumes 1.5 °C per hour; after a few warm-ups on colder and milder days it knows how much slower the room warms up when it is cold outside. A room with an AC is started early only through its radiator valve, never with the AC.",
+          "optimal_stop": "Needs a Schedule helper and an outdoor temperature. HeatWise learns how fast every room cools down while nothing heats it (about a day of normal use) and only then starts doing this: when the room will still be warm enough at the end of comfort, it goes to eco earlier. If the room cools faster than expected it heats again.",
           "forecast_hours": "Needs a weather forecast (House page). 0: the forecast is not used for the boiler or AC choice or to stop the heating early.",
           "arrival_sensors": "One per person, e.g. sensor.home_alex_distance. The direction-of-travel sensor of the same Proximity entry is used when present.",
           "mould_protection": "Needs humidity sensors on the house or the rooms. After hours of high humidity HeatWise sends a message to air the room and does not let it drop below the temperature you choose, even when nobody is home. It ends when the humidity is 3 % lower.",

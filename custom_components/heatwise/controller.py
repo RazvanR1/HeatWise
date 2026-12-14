@@ -111,6 +111,9 @@ from .const import (
     CONF_PERSONS,
     CONF_PREHEAT,
     CONF_PREHEAT_MAX,
+    CONF_COAST,
+    CONF_COAST_MARGIN,
+    CONF_COAST_MAX,
     CONF_SCHEDULE,
     CONF_SPLIT_HOT_WATER,
     CONF_WARM_OFF,
@@ -155,6 +158,10 @@ from .const import (
     DEFAULT_MOULD_TEMP,
     DEFAULT_OVERRIDE_MINUTES,
     DEFAULT_PREHEAT_MAX,
+    DEFAULT_COAST_MARGIN,
+    DEFAULT_COAST_MAX,
+    COOL_COMFORT_SLACK,
+    COOL_MAX_HOURS,
     DEFAULT_WINDOW_DROP,
     DEFAULT_WINDOW_DROP_MINUTES,
     DEFAULT_WINDOW_HOLD,
@@ -193,6 +200,8 @@ from .smart import (
     forecast_at,
     forecast_window,
     learn_rate,
+    coast_due,
+    cool_rate,
     parse_forecast,
     rate_for,
     notify_text,
@@ -323,6 +332,13 @@ class HeatWiseController:
         self._forecast_at: datetime | None = None
         self._empty_since: datetime | None = None
         self._heat_sessions: dict[str, tuple[datetime, float, float]] = {}
+        self.cool_rates: dict[str, float] = {}
+        # zone id -> (start, room at start, sum of outdoor readings, number of readings,
+        #             last idle reading time, room at that reading)
+        self._cool_sessions: dict[str, tuple[datetime, float, float, int, datetime, float]] = {}
+        self._coast_until: dict[str, datetime] = {}
+        self._coast_cancelled: dict[str, datetime] = {}
+        self.coasting: dict[str, bool] = {}
         self.arrival = ArrivalWatcher()
         self.house_device_id: str | None = None
         self._preheat_until: dict[str, datetime] = {}
@@ -501,6 +517,7 @@ class HeatWiseController:
             k: [list(map(float, p)) for p in v if isinstance(p, list | tuple) and len(p) == 2]
             for k, v in data.get("heat_samples", {}).items()
         }
+        self.cool_rates = {k: float(v) for k, v in data.get("cool_rates", {}).items()}
         self._empty_since = dt_util.parse_datetime(data.get("empty_since") or "")
         # humidity counters survive a restart, so a reboot does not reset the 2 h wait
         for zid, item in data.get("mould", {}).items():
@@ -649,6 +666,7 @@ class HeatWiseController:
             },
             "heat_rates": self.heat_rates,
             "heat_samples": self.heat_samples,
+            "cool_rates": self.cool_rates,
             "empty_since": self._empty_since.isoformat() if self._empty_since else None,
             "mould": {
                 zid: {
@@ -1478,6 +1496,8 @@ class HeatWiseController:
         room = self.room_temperature(zone_id)
         preheat = self._preheat(zone_id, preheat_schedule or schedule, room, comfort)
         self.preheating[zone_id] = preheat
+        coast = self._coast(zone_id, preheat_schedule or schedule, room, comfort)
+        self.coasting[zone_id] = coast
         detected = self._window_detected(zone_id)
         self.windows_detected[zone_id] = detected
         return engine.ZoneState(
@@ -1489,6 +1509,7 @@ class HeatWiseController:
             override_temp=override[0] if override else None,
             enabled=self.enabled.get(zone_id, True),
             preheat=preheat,
+            coast=coast,
             min_temp=self._mould_floor(zone_id, humidity),
         )
 
@@ -1636,6 +1657,101 @@ class HeatWiseController:
         if due:
             self._preheat_until[zone_id] = next_on
         return due
+
+    def _coast(
+        self, zone_id: str, schedule: str | None, room: float | None, comfort: float | None
+    ) -> bool:
+        """Stop heating before comfort ends when the room will stay warm enough anyway."""
+        if not self.config.get(CONF_COAST, True) or comfort is None or room is None:
+            self._coast_until.pop(zone_id, None)
+            return False
+        state = self._state(schedule)
+        if state is None or state.state != "on":
+            self._coast_until.pop(zone_id, None)
+            self._coast_cancelled.pop(zone_id, None)
+            return False
+        next_event = state.attributes.get("next_event")
+        if isinstance(next_event, str):
+            next_event = dt_util.parse_datetime(next_event)
+        if not isinstance(next_event, datetime):
+            return False
+        comfort_end = dt_util.as_utc(next_event)
+        now = dt_util.utcnow()
+        margin = float(self.config.get(CONF_COAST_MARGIN, DEFAULT_COAST_MARGIN))
+        if self._coast_cancelled.get(zone_id) == comfort_end:
+            return False
+        if self._coast_until.get(zone_id) == comfort_end and now < comfort_end:
+            # Keep coasting (no comfort/eco flapping), unless the room cools faster
+            # than expected: then heat again until the end of this period.
+            if room >= comfort - margin - COOL_COMFORT_SLACK:
+                return True
+            self._coast_until.pop(zone_id, None)
+            self._coast_cancelled[zone_id] = comfort_end
+            _LOGGER.info("HeatWise %s cooled faster than expected: heating again", self.zone_name(zone_id))
+            return False
+        self._coast_until.pop(zone_id, None)
+        due = coast_due(
+            comfort_end,
+            now,
+            room,
+            comfort,
+            self._outdoor_at(comfort_end),
+            self.cool_rate(zone_id),
+            float(self.config.get(CONF_COAST_MAX, DEFAULT_COAST_MAX)),
+            margin,
+        )
+        if due:
+            self._coast_until[zone_id] = comfort_end
+        return due
+
+    def cool_rate(self, zone_id: str) -> float | None:
+        """Learned cooling constant (per hour) of a zone, or of the house."""
+        return self.cool_rates.get(zone_id) or self.cool_rates.get(HOUSE_ZONE_ID)
+
+    @callback
+    def _learn_cool(self, zone_id: str, state: engine.ZoneState) -> None:
+        """Measure how fast a zone cools down while nothing heats it."""
+        driver = self._state(self._heat_driver(zone_id))
+        room = state.room_temp
+        outdoor = self._outdoor()
+        target = self._temp(driver, ATTR_TEMPERATURE)
+        zone = self._zone(zone_id) if zone_id != HOUSE_ZONE_ID else None
+        ac_on = any(
+            (s := self._state(eid)) is not None and s.state not in ("off", "unavailable", "unknown")
+            for eid in (zone or {}).get(CONF_ZONE_ACS, [])
+        )
+        idle = (
+            driver is not None
+            and room is not None
+            and outdoor is not None
+            and not state.window_open
+            and not state.window_detected
+            and not ac_on
+            and (driver.state == "off" or (target is not None and target <= room - 0.5))
+        )
+        now = dt_util.utcnow()
+        session = self._cool_sessions.get(zone_id)
+        if session is not None:
+            started, start_temp, out_sum, out_n, last_at, last_room = session
+            if idle and room > start_temp:
+                # still warming from the radiators after the heat stopped: start from the peak
+                self._cool_sessions[zone_id] = (now, room, outdoor, 1, now, room)
+                return
+            if idle and (now - started).total_seconds() / 3600 < COOL_MAX_HOURS:
+                self._cool_sessions[zone_id] = (started, start_temp, out_sum + outdoor, out_n + 1, now, room)
+                return
+            self._cool_sessions.pop(zone_id, None)
+            # measured up to the last idle reading: a window or the heating that ended
+            # the cool-down must not count in it
+            hours = (last_at - started).total_seconds() / 3600
+            k = cool_rate(self.cool_rates.get(zone_id), start_temp, last_room, out_sum / out_n, hours)
+            if k is not None:
+                self.cool_rates[zone_id] = k
+                _LOGGER.info("HeatWise learned %s cools with k=%.4f/h", self.zone_name(zone_id), k)
+                self._save()
+            return
+        if idle:
+            self._cool_sessions[zone_id] = (now, room, outdoor, 1, now, room)
 
     def _heat_driver(self, zone_id: str) -> str | None:
         """The device whose target drives the heating of a zone (for learning)."""
@@ -2058,6 +2174,7 @@ class HeatWiseController:
         )
         for zid in states:
             self._learn_heat(zid)
+            self._learn_cool(zid, states[zid])
         self._check_windows(states)
         self._check_ventilation(states)
         plan = engine.evaluate(house_cfg, zone_cfgs, states, house, self._hybrid())
@@ -2186,6 +2303,7 @@ class HeatWiseController:
             "language": self.language,
             "heat_rates": self.heat_rates,
             "heat_samples": self.heat_samples,
+            "cool_rates": self.cool_rates,
             "heat_rate_now": {
                 zid: self.heat_rate(zid, self._outdoor())
                 for zid in [HOUSE_ZONE_ID, *(z[CONF_ZONE_ID] for z in self.zones)]
@@ -2199,6 +2317,11 @@ class HeatWiseController:
             "empty_since": self._empty_since.isoformat() if self._empty_since else None,
             "heat_sessions": {k: [v[0].isoformat(), v[1], v[2]] for k, v in self._heat_sessions.items()},
             "preheating": self.preheating,
+            "coasting": self.coasting,
+            "cool_sessions": {
+                k: [v[0].isoformat(), v[1], round(v[2] / v[3], 1) if v[3] else None]
+                for k, v in self._cool_sessions.items()
+            },
             "air_rooms": self.air_rooms,
             "arrival": {
                 "until": self.arrival.until.isoformat() if self.arrival.until else None,

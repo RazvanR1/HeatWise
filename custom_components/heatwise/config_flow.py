@@ -104,6 +104,9 @@ from .const import (
     CONF_PERSONS,
     CONF_PREHEAT,
     CONF_PREHEAT_MAX,
+    CONF_COAST,
+    CONF_COAST_MARGIN,
+    CONF_COAST_MAX,
     CONF_SCHEDULE,
     CONF_SPLIT_HOT_WATER,
     CONF_WARM_OFF,
@@ -138,6 +141,8 @@ from .const import (
     DEFAULT_MOULD_RH,
     DEFAULT_MOULD_TEMP,
     DEFAULT_PREHEAT_MAX,
+    DEFAULT_COAST_MARGIN,
+    DEFAULT_COAST_MAX,
     DEFAULT_WINDOW_DROP,
     DEFAULT_WINDOW_DROP_MINUTES,
     DEFAULT_WINDOW_HOLD,
@@ -180,7 +185,9 @@ TEMP_KEYS = (
     CONF_MOULD_TEMP,
 )
 # temperature differences: converted without the 32 °F offset
-INTERVAL_KEYS = (CONF_WINDOW_DROP, CONF_AC_OFFSET, CONF_AC_START_BELOW, CONF_AC_STOP_ABOVE)
+INTERVAL_KEYS = (
+    CONF_WINDOW_DROP, CONF_AC_OFFSET, CONF_AC_START_BELOW, CONF_AC_STOP_ABOVE, CONF_COAST_MARGIN
+)
 
 
 def _temp(min_c: float = 5, max_c: float = 30, unit: str = CELSIUS) -> selector.NumberSelector:
@@ -428,6 +435,9 @@ def smart_schema(values: dict[str, Any], unit: str = CELSIUS) -> vol.Schema:
         {
             vol.Required(CONF_PREHEAT, default=values.get(CONF_PREHEAT, True)): selector.BooleanSelector(),
             _req(CONF_PREHEAT_MAX, values, DEFAULT_PREHEAT_MAX): _number(15, 360, 5),
+            vol.Required(CONF_COAST, default=values.get(CONF_COAST, True)): selector.BooleanSelector(),
+            _req(CONF_COAST_MAX, values, DEFAULT_COAST_MAX): _number(10, 180, 5),
+            _req(CONF_COAST_MARGIN, values, _default_interval(DEFAULT_COAST_MARGIN, unit)): _interval(0.1, 2, 0.1, unit),
             _req(CONF_FORECAST_HOURS, values, DEFAULT_FORECAST_HOURS): _number(0, 12, 1),
             _opt(CONF_ARRIVAL_SENSORS, values): DISTANCES,
             _req(CONF_ARRIVAL_KM, values, DEFAULT_ARRIVAL_KM): _number(1, 200, 0.5),
