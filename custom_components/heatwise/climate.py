@@ -58,12 +58,13 @@ class HeatWiseClimate(HeatWiseEntity, ClimateEntity):
         unit = UnitOfTemperature.CELSIUS
         # the step is not converted: whole degrees in °F, half degrees in °C
         step = 1.0 if ha_unit(controller.hass) == UnitOfTemperature.FAHRENHEIT else 0.5
+        # only the temperatures and the unit moved to native_* in 2026.11:
+        # the limits and the step keep their plain names on every version
+        self._attr_target_temperature_step = step
         if _NATIVE:
             self._attr_native_temperature_unit = unit
-            self._attr_native_target_temperature_step = step
         else:
             self._attr_temperature_unit = unit
-            self._attr_target_temperature_step = step
 
     @property
     def native_current_temperature(self) -> float | None:
@@ -145,15 +146,14 @@ class HeatWiseClimate(HeatWiseEntity, ClimateEntity):
         self.controller.set_enabled(self.zone_id, hvac_mode != HVACMode.OFF)
 
 
-# Home Assistant 2026.11 moved climate temperatures to native_* properties.
-# Older versions read the plain names, so map them there.
-if _NATIVE:
-    HeatWiseClimate._attr_native_target_temperature_step = 0.5
-    HeatWiseClimate._attr_native_min_temp = 5
-    HeatWiseClimate._attr_native_max_temp = 30
-else:
+# Limits and step keep their plain names on every version, in °C (the entity's
+# own unit): Home Assistant converts the limits for display.
+HeatWiseClimate._attr_min_temp = 5
+HeatWiseClimate._attr_max_temp = 30
+HeatWiseClimate._attr_target_temperature_step = 0.5
+
+# Home Assistant 2026.11 moved the climate temperatures (and only those) to
+# native_* properties. Older versions read the plain names, so map them there.
+if not _NATIVE:
     HeatWiseClimate.current_temperature = HeatWiseClimate.native_current_temperature
     HeatWiseClimate.target_temperature = HeatWiseClimate.native_target_temperature
-    HeatWiseClimate._attr_target_temperature_step = 0.5
-    HeatWiseClimate._attr_min_temp = 5
-    HeatWiseClimate._attr_max_temp = 30

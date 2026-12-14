@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.1.3 - 2026-12-14
+
+- HeatWise is now in the HACS default list
+- Home Assistant 2026.11 and newer: the HeatWise thermostats again use their own limits (5–30 °C, 41–86 °F) and step instead of Home Assistant's defaults (7–35 °C). Only the temperatures and the unit moved to the new native names in 2026.11, so the limits and the step are set under their usual names on every version
+- The tests now also run on Python 3.14, which installs the current Home Assistant
+
 ## 1.1.2 - 2026-12-14
 
 - Fahrenheit in the panel: the + and − buttons take the limits and the step from the HeatWise thermostat (41–86 °F, whole degrees in °F; 5–30 °C, half degrees in °C) instead of a fixed 5–30, so they work in homes set to °F. Without a target they start from the room temperature. The "room is behind" mark uses 0.5 °F in °F homes
