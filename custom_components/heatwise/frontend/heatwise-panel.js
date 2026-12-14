@@ -374,10 +374,17 @@ class HeatWisePanel extends HTMLElement {
     this._schedule(true);
   }
 
-  _nudge(entity, delta) {
-    const st = this._st(entity);
-    const base = this._pending[entity]?.value ?? num(st?.attributes?.temperature) ?? 20;
-    const value = Math.min(30, Math.max(5, Math.round((base + delta) * 2) / 2));
+  _nudge(entity, direction) {
+    // Everything in the unit Home Assistant shows (°C or °F): the climate entity
+    // gives its own limits and step, already converted.
+    const a = this._st(entity)?.attributes || {};
+    const min = num(a.min_temp) ?? (this._fahrenheit ? 41 : 5);
+    const max = num(a.max_temp) ?? (this._fahrenheit ? 86 : 30);
+    const step = num(a.target_temp_step) || (this._fahrenheit ? 1 : 0.5);
+    const base =
+      this._pending[entity]?.value ?? num(a.temperature) ?? num(a.current_temperature) ?? (min + max) / 2;
+    const raw = Math.round((base + Math.sign(direction) * step) / step) * step;
+    const value = Math.min(max, Math.max(min, Number(raw.toFixed(2))));
     clearTimeout(this._pending[entity]?.timer);
     const timer = setTimeout(() => {
       delete this._pending[entity];
@@ -479,6 +486,10 @@ class HeatWisePanel extends HTMLElement {
       <span class="knob"></span>${esc(label)}</button>`;
   }
 
+  get _fahrenheit() {
+    return this._hass?.config?.unit_system?.temperature === "°F";
+  }
+
   _targetOf(zone) {
     const st = this._st(zone.climate);
     return this._pending[zone.climate]?.value ?? num(st?.attributes?.temperature);
@@ -510,9 +521,9 @@ class HeatWisePanel extends HTMLElement {
   _tempControl(zone, big = false) {
     const target = this._targetOf(zone);
     return `<div class="tempctl ${big ? "big" : ""}">
-      <button class="round" data-act="temp" data-entity="${zone.climate}" data-value="-0.5" aria-label="-">−</button>
+      <button class="round" data-act="temp" data-entity="${zone.climate}" data-value="-1" aria-label="-">−</button>
       <div class="target"><span class="label">${this._t.target}</span><span class="val">${fmtT(target)}</span></div>
-      <button class="round" data-act="temp" data-entity="${zone.climate}" data-value="0.5" aria-label="+">+</button>
+      <button class="round" data-act="temp" data-entity="${zone.climate}" data-value="1" aria-label="+">+</button>
     </div>`;
   }
 
@@ -773,7 +784,7 @@ class HeatWisePanel extends HTMLElement {
     const a = st?.attributes || {};
     const cur = num(a.current_temperature);
     const target = this._targetOf(zone);
-    const behind = cur !== null && target !== null && cur < target - 0.3;
+    const behind = cur !== null && target !== null && cur < target - (this._fahrenheit ? 0.5 : 0.3);
     return `<div class="card zone ${behind ? "cold" : ""}">
       <div class="zone-head">
         <ha-icon icon="${ICONS[zone.kind] || ICONS.trv}"></ha-icon>
