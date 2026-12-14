@@ -1,7 +1,7 @@
 # 🌡️ HeatWise – smart hybrid heating for Home Assistant
 
 [![Open your Home Assistant instance and open this repository inside HACS.](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=RazvanR1&repository=HeatWise&category=integration)
-![Version](https://img.shields.io/badge/version-1.2.0-blue)
+![Version](https://img.shields.io/badge/version-1.3.0-blue)
 [![HACS Default](https://img.shields.io/badge/HACS-Default-41BDF5.svg)](https://hacs.xyz/)
 ![Local only](https://img.shields.io/badge/cloud-none-success)
 [![Tests](https://github.com/RazvanR1/HeatWise/actions/workflows/tests.yml/badge.svg)](https://github.com/RazvanR1/HeatWise/actions/workflows/tests.yml)
@@ -31,6 +31,7 @@ AC that Home Assistant can see, and everything runs locally.
 | 📅 **Follows your schedule** | Any Schedule helper (or input boolean): on = comfort, off = eco. Rooms can have their own schedule or follow the house. |
 | ⏰ **Warm on time** | Learns how fast every room warms up, and how much slower it is when it is cold outside, and starts heating early, so the room is already warm when the schedule turns to comfort – not an hour later. A room with an AC and a radiator valve is warmed early by the radiator only, so no AC runs at dawn. |
 | 🛑 **Stops early** | Also learns how fast every room cools down when nothing heats it. When comfort ends soon and the room will still be warm enough at the end (half a degree below comfort by default), it goes to eco earlier instead of heating the last half hour for nothing. If the room cools faster than expected, it heats again. |
+| 🔩 **Takes care of the valves** | With a room sensor, a radiator valve's setpoint is corrected by how much warmer the valve reads than the room, so the room – not the valve – reaches the target. Every Monday at 10:00 the valves open fully for 5 minutes so they do not get stuck over the summer. A setpoint a device does not take after 5 tries is reported, and so is a low battery on any valve, sensor or thermostat HeatWise uses. |
 | 🌦️ **Reads the forecast** (optional) | With a weather entity, the early start uses the temperature expected when the schedule turns on, the choice between boiler and AC looks at the next hours too, and with a stop-heating temperature the heating stops when the coming hours will be warm. |
 | 🚗 **Warms up when you head home** | With the distance sensors of Home Assistant's Proximity integration it raises the house from away to comfort while someone is driving home. |
 | ✋ **Respects manual changes** | Turn a thermostat by hand and the change is kept for the time you choose, or until the next schedule step. |

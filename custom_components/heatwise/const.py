@@ -82,6 +82,7 @@ CONF_NOTIFY = "notify_targets"
 CONF_NOTIFY_WINDOW_TARGETS = "notify_window_targets"
 CONF_NOTIFY_WINDOW = "notify_window"
 CONF_NOTIFY_OFFLINE = "notify_offline"
+CONF_NOTIFY_BATTERY = "notify_battery"
 CONF_WEEKLY_REPORT = "weekly_report"
 
 # Hybrid / prices
@@ -138,6 +139,8 @@ CONF_ZONE_TRVS = "trvs"
 CONF_ZONE_ACS = "acs"
 CONF_ZONE_FOLLOW_BOILER = "trv_follow_boiler"
 CONF_ZONE_AC_POWER = "ac_power_sensors"
+CONF_ZONE_TRV_CALIBRATE = "trv_calibrate"
+CONF_ZONE_TRV_EXERCISE = "trv_exercise"
 
 # Consumption periods
 PERIODS = ("today", "month", "year")
@@ -211,6 +214,17 @@ DEFAULT_LONG_AWAY_TEMP = 14.0
 ARRIVAL_MIN_PROGRESS_KM = 1.0
 ARRIVAL_LATCH_MINUTES = 45
 OFFLINE_MINUTES = 15
+
+# Device care
+TRV_OFFSET_MAX = 3.0  # °C a valve setpoint is moved at most to match the room sensor
+TRV_OFFSET_SMOOTHING = 0.1  # per evaluation (a minute): follows a change in about 10 minutes
+DELIVERY_ATTEMPTS = 5  # a setpoint not shown after this many sends...
+DELIVERY_MINUTES = 5  # ...over at least this long is reported
+EXERCISE_WEEKDAY = 0  # Monday
+EXERCISE_HOUR = 10  # local time
+EXERCISE_MINUTES = 5  # the valves stay fully open this long
+BATTERY_LOW = 20  # %
+BATTERY_OK = 30  # % (a new battery)
 REPORT_WEEKDAY = 6  # Sunday
 REPORT_HOUR = 19
 STARTUP_GRACE_SECONDS = 120  # wait this long for sensors after Home Assistant starts

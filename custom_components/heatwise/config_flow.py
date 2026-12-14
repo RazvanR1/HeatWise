@@ -91,6 +91,9 @@ from .const import (
     CONF_NOTIFY,
     CONF_NOTIFY_WINDOW_TARGETS,
     CONF_NOTIFY_OFFLINE,
+    CONF_NOTIFY_BATTERY,
+    CONF_ZONE_TRV_CALIBRATE,
+    CONF_ZONE_TRV_EXERCISE,
     CONF_NOTIFY_WINDOW,
     CONF_OUTDOOR,
     CONF_WEATHER,
@@ -466,6 +469,7 @@ def notify_schema(values: dict[str, Any], services: list[str]) -> vol.Schema:
             _opt(CONF_NOTIFY_WINDOW_TARGETS, values): targets,
             vol.Required(CONF_NOTIFY_WINDOW, default=values.get(CONF_NOTIFY_WINDOW, True)): selector.BooleanSelector(),
             vol.Required(CONF_NOTIFY_OFFLINE, default=values.get(CONF_NOTIFY_OFFLINE, True)): selector.BooleanSelector(),
+            vol.Required(CONF_NOTIFY_BATTERY, default=values.get(CONF_NOTIFY_BATTERY, True)): selector.BooleanSelector(),
             vol.Required(CONF_WEEKLY_REPORT, default=values.get(CONF_WEEKLY_REPORT, True)): selector.BooleanSelector(),
             _req(CONF_METER_REMINDER, values, DEFAULT_METER_REMINDER): _number(0, 90, 1),
         }
@@ -488,6 +492,12 @@ def zone_schema(values: dict[str, Any], unit: str = CELSIUS) -> vol.Schema:
             _opt(CONF_AWAY, values): _temp(unit=unit),
             vol.Required(
                 CONF_ZONE_FOLLOW_BOILER, default=values.get(CONF_ZONE_FOLLOW_BOILER, False)
+            ): selector.BooleanSelector(),
+            vol.Required(
+                CONF_ZONE_TRV_CALIBRATE, default=values.get(CONF_ZONE_TRV_CALIBRATE, True)
+            ): selector.BooleanSelector(),
+            vol.Required(
+                CONF_ZONE_TRV_EXERCISE, default=values.get(CONF_ZONE_TRV_EXERCISE, True)
             ): selector.BooleanSelector(),
         }
     )

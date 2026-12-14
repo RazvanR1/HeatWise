@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.3.0 - unreleased
+
+- Valve calibration: in a zone with a room temperature sensor, each radiator valve's setpoint is moved by how much warmer the valve reads than the room (smoothed over about 10 minutes, at most 3 °C), so the room reaches the target. A closed valve (frost level) is not moved. Per zone, on by default; turn it off for a valve in external sensor mode
+- Weekly valve exercise: Mondays at 10:00 local time the valves open fully for 5 minutes, also in summer. Per zone, on by default
+- Commands that do not arrive: HeatWise already sends a setpoint again every minute until the device shows it; after 5 tries over 5 minutes it now tells you (with the "stops responding" notification)
+- Low battery: battery sensors (below 20 %, again after a new battery above 30 %) and battery binary sensors of the devices HeatWise uses (thermostats, valves, ACs, room, humidity and window sensors) send one notification. New option in Notifications, on by default
+- Decision sensor: `valve_offset`, `valve_exercise`, `low_battery`
+
 ## 1.2.0 - unreleased
 
 - Optimal stop: HeatWise learns how fast every room cools down while nothing heats it (Newton's law, one constant per room, from about a day of normal use, starting from the peak so the heat left in the radiators does not count). When comfort ends within an hour and the room will still be within half a degree of comfort at the end, the room goes to eco early (reason "Stays warm until comfort ends"). If the room cools faster than expected it heats again until comfort ends. On by default, does nothing until a room has learned; options in Smart start
