@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.2.0 - unreleased
+
+- Optimal stop: HeatWise learns how fast every room cools down while nothing heats it (Newton's law, one constant per room, from about a day of normal use, starting from the peak so the heat left in the radiators does not count). When comfort ends within an hour and the room will still be within half a degree of comfort at the end, the room goes to eco early (reason "Stays warm until comfort ends"). If the room cools faster than expected it heats again until comfort ends. On by default, does nothing until a room has learned; options in Smart start
+- The decision sensor shows the rooms that stopped early (`stopped_early`) and the learned cooling constants (`cooling_rate`, per hour)
+- README badges: version and HACS default
+
 ## 1.1.3 - 2026-12-14
 
 - HeatWise is now in the HACS default list

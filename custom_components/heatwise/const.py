@@ -71,6 +71,9 @@ LANGUAGES = (LANG_AUTO, "en", "ro")
 # Smart start: preheat before the schedule, warm up when someone heads home
 CONF_PREHEAT = "preheat"
 CONF_PREHEAT_MAX = "preheat_max_minutes"
+CONF_COAST = "optimal_stop"
+CONF_COAST_MAX = "optimal_stop_max_minutes"
+CONF_COAST_MARGIN = "optimal_stop_margin"
 CONF_ARRIVAL_SENSORS = "arrival_sensors"
 CONF_ARRIVAL_KM = "arrival_km"
 
@@ -181,6 +184,18 @@ HEAT_SAMPLES_KEEP = 30  # warm-ups remembered per room, with the outdoor tempera
 HEAT_SAMPLES_MIN = 4  # warm-ups needed before the rate follows the outdoor temperature
 HEAT_SAMPLES_SPREAD = 3.0  # °C of outdoor range the warm-ups must cover
 HEAT_SLOPE_MAX = 0.3  # at most this much °C/h faster per °C warmer outside
+
+# Optimal stop: a room that will stay warm until comfort ends stops heating early.
+# Cooling follows Newton's law, dT/dt = -k (room - outdoor); k (per hour) is learned.
+DEFAULT_COAST_MAX = 60  # minutes before the end of comfort, at most
+DEFAULT_COAST_MARGIN = 0.5  # °C the room may lose below comfort by the end
+COOL_K_MIN = 0.005
+COOL_K_MAX = 0.5
+COOL_MIN_HOURS = 1.0  # a cool-down shorter than this teaches nothing
+COOL_MAX_HOURS = 8.0
+COOL_MIN_DROP = 0.3  # °C
+COOL_MIN_DIFF = 5.0  # °C between room and outdoor, else the drop is mostly noise
+COOL_COMFORT_SLACK = 0.2  # the room must be this close to comfort to stop early
 
 # Weather forecast
 CONF_WEATHER = "weather_entity"

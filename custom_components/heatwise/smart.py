@@ -12,6 +12,12 @@ from typing import Any
 from .const import (
     ARRIVAL_LATCH_MINUTES,
     ARRIVAL_MIN_PROGRESS_KM,
+    COOL_COMFORT_SLACK,
+    COOL_K_MAX,
+    COOL_K_MIN,
+    COOL_MIN_DIFF,
+    COOL_MIN_DROP,
+    COOL_MIN_HOURS,
     HEAT_RATE_MAX,
     HEAT_RATE_MIN,
     HEAT_SAMPLES_KEEP,
@@ -45,6 +51,54 @@ def preheat_due(
     rate = min(max(rate, HEAT_RATE_MIN), HEAT_RATE_MAX)
     lead = min(gap / rate * 60, max_minutes)
     return minutes_left <= lead
+
+
+def cool_rate(
+    previous: float | None, start: float, end: float, outdoor: float, hours: float
+) -> float | None:
+    """New cooling constant k (per hour) from one cool-down, smoothed with the previous one.
+
+    With heating off a room loses heat in proportion to how much warmer it is than
+    outside: room(t) = outdoor + (start - outdoor) * exp(-k t).
+    """
+    if hours < COOL_MIN_HOURS or start - end < COOL_MIN_DROP:
+        return None
+    if start - outdoor < COOL_MIN_DIFF or end - outdoor <= 0:
+        return None
+    k = math.log((start - outdoor) / (end - outdoor)) / hours
+    if not COOL_K_MIN <= k <= COOL_K_MAX:
+        return None
+    if previous:
+        k = 0.7 * previous + 0.3 * k
+    return round(k, 4)
+
+
+def predict_cooling(room: float, outdoor: float, k: float, hours: float) -> float:
+    """Room temperature after ``hours`` with the heating off."""
+    if room <= outdoor:
+        return room
+    return outdoor + (room - outdoor) * math.exp(-k * max(hours, 0.0))
+
+
+def coast_due(
+    comfort_end: datetime | None,
+    now: datetime,
+    room: float | None,
+    comfort: float | None,
+    outdoor: float | None,
+    k: float | None,
+    max_minutes: float,
+    margin: float,
+) -> bool:
+    """True when the heating can stop now and the room still be warm enough at ``comfort_end``."""
+    if None in (comfort_end, room, comfort, outdoor) or not k:
+        return False
+    minutes_left = (comfort_end - now).total_seconds() / 60
+    if minutes_left <= 0 or minutes_left > max_minutes:
+        return False
+    if room < comfort - COOL_COMFORT_SLACK:
+        return False
+    return predict_cooling(room, outdoor, k, minutes_left / 60) >= comfort - margin
 
 
 def absolute_humidity(temp: float, rh: float) -> float:

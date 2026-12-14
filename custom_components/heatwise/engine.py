@@ -31,7 +31,7 @@ BOOST_DELTA = 2.0
 DEMAND_MARGIN = 0.3
 # How far above its own reading the main thermostat is pushed so it really fires
 # when a valve room far from it needs heat; never more than this above that room.
-_SETBACK = {"schedule_eco", "night", "preset_eco", "preset_away", "away", "long_away", "off", "warm_outside", "window_open", "window_drop"}
+_SETBACK = {"schedule_eco", "coast", "night", "preset_eco", "preset_away", "away", "long_away", "off", "warm_outside", "window_open", "window_drop"}
 DEMAND_BOOST = 0.5
 # A radiator valve opens only well below its setpoint (its own hysteresis): while the
 # room needs heat its setpoint is raised this much, so the valve really opens.
@@ -76,6 +76,7 @@ class ZoneState:
     ac_ours_running: bool = False
     ac_user_controlled: bool = False
     preheat: bool = False
+    coast: bool = False  # comfort ends soon and the room stays warm without heating
     min_temp: float | None = None  # floor against mould while humidity stays high
     prev_demand: bool = False  # the room was asking for heat at the last evaluation
     comfort_ending: bool = False  # the schedule leaves comfort within a few minutes
@@ -267,6 +268,8 @@ def _zone_target(
     schedule_on = state.schedule_on if state.schedule_on is not None else house_schedule_on
     if schedule_on is None:
         target, reason = t.comfort, "home"
+    elif schedule_on and state.coast:
+        target, reason = t.eco, "coast"
     elif schedule_on:
         target, reason = t.comfort, "schedule_comfort"
     elif state.preheat:
@@ -416,6 +419,7 @@ REASONS: dict[str, dict[str, str]] = {
         "night": "Night",
         "morning": "Morning",
         "preheat": "Warming up before the schedule",
+        "coast": "Stays warm until comfort ends: heating stopped early",
         "arriving": "Someone is on the way home",
         "no_ac": "No air conditioner configured",
         "forced_boiler": "Boiler only (set by you)",
@@ -447,6 +451,7 @@ REASONS: dict[str, dict[str, str]] = {
         "night": "Noapte",
         "morning": "Dimineață",
         "preheat": "Încălzește din timp pentru program",
+        "coast": "Rămâne cald până se termină confortul: încălzirea s-a oprit mai devreme",
         "arriving": "Cineva vine spre casă",
         "no_ac": "Niciun aer condiționat configurat",
         "forced_boiler": "Doar centrala (setat de tine)",

@@ -1,8 +1,8 @@
 # 🌡️ HeatWise – smart hybrid heating for Home Assistant
 
 [![Open your Home Assistant instance and open this repository inside HACS.](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=RazvanR1&repository=HeatWise&category=integration)
-![Version](https://img.shields.io/badge/version-1.1.0-blue)
-[![HACS Custom](https://img.shields.io/badge/HACS-Custom-41BDF5.svg)](https://hacs.xyz/)
+![Version](https://img.shields.io/badge/version-1.2.0-blue)
+[![HACS Default](https://img.shields.io/badge/HACS-Default-41BDF5.svg)](https://hacs.xyz/)
 ![Local only](https://img.shields.io/badge/cloud-none-success)
 [![Tests](https://github.com/RazvanR1/HeatWise/actions/workflows/tests.yml/badge.svg)](https://github.com/RazvanR1/HeatWise/actions/workflows/tests.yml)
 [![Installs](https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2FRazvanR1%2FHeatWise%2Fstats%2Fbadge-installs.json)](https://analytics.home-assistant.io/custom_integrations.json)
@@ -30,6 +30,7 @@ AC that Home Assistant can see, and everything runs locally.
 | 🏠 **Knows who is home** | Comfort while someone is home, away level when the house is empty. The away delay starts only when someone actually leaves. After a day or more away (optional) it lowers the house further, and still warms it up when you head home. |
 | 📅 **Follows your schedule** | Any Schedule helper (or input boolean): on = comfort, off = eco. Rooms can have their own schedule or follow the house. |
 | ⏰ **Warm on time** | Learns how fast every room warms up, and how much slower it is when it is cold outside, and starts heating early, so the room is already warm when the schedule turns to comfort – not an hour later. A room with an AC and a radiator valve is warmed early by the radiator only, so no AC runs at dawn. |
+| 🛑 **Stops early** | Also learns how fast every room cools down when nothing heats it. When comfort ends soon and the room will still be warm enough at the end (half a degree below comfort by default), it goes to eco earlier instead of heating the last half hour for nothing. If the room cools faster than expected, it heats again. |
 | 🌦️ **Reads the forecast** (optional) | With a weather entity, the early start uses the temperature expected when the schedule turns on, the choice between boiler and AC looks at the next hours too, and with a stop-heating temperature the heating stops when the coming hours will be warm. |
 | 🚗 **Warms up when you head home** | With the distance sensors of Home Assistant's Proximity integration it raises the house from away to comfort while someone is driving home. |
 | ✋ **Respects manual changes** | Turn a thermostat by hand and the change is kept for the time you choose, or until the next schedule step. |
@@ -238,7 +239,7 @@ HeatWise is free and open source, built in my spare time. If it helps your home,
 - **Alege cu ce încălzește.** Compară prețul gazului cu cel al curentului, ținând cont de eficiența aerului condiționat la temperatura de afară, sau folosește un prag de temperatură. În zilele blânde încălzește cu AC-urile, iar centrala stă.
 - **Conduce totul ca un singur sistem:** centrala, capetele termostatice și AC-urile, după senzorii din camere, programul tău și cine e acasă. Respectă modificările făcute de mână.
 - **Arată cât gaz consumă centrala și cât costă**, estimat din timpul și puterea arzătorului, cu apa caldă separat, și corectat după indexul contorului – din integrarea furnizorului sau scris de tine în panou.
-- **E cald la timp:** învață cât de repede se încălzește casa, pornește din timp înainte de program și încălzește când vii spre casă.
+- **E cald la timp:** învață cât de repede se încălzește casa, pornește din timp înainte de program, se oprește mai devreme când camera rămâne caldă oricum până la finalul programului și încălzește când vii spre casă.
 - **Simte ferestrele deschise** și fără senzori, din scăderea bruscă a temperaturii, și te anunță de ferestre lăsate deschise, de aparate care nu mai răspund și îți trimite un raport săptămânal cu consumul și costul.
 - **Se explică.** Panoul din bara laterală și senzorul *Decizie* spun pe înțelesul tuturor de ce casa are temperatura pe care o are.
 - **Poate doar să observe**, ca să-l încerci lângă ce ai acum fără să atingă vreun aparat.

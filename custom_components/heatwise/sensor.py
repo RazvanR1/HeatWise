@@ -88,6 +88,12 @@ class DecisionSensor(HeatWiseEntity, SensorEntity):
             "preheating": [
                 self.controller.zone_name(zid) for zid, on in self.controller.preheating.items() if on
             ],
+            "stopped_early": [
+                self.controller.zone_name(zid) for zid, on in self.controller.coasting.items() if on
+            ],
+            "cooling_rate": {
+                self.controller.zone_name(zid): k for zid, k in self.controller.cool_rates.items()
+            },
             "heat_up_rate": {
                 self.controller.zone_name(zid): rate for zid, rate in self.controller.heat_rates.items()
             },

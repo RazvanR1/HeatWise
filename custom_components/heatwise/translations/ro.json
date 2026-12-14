@@ -275,6 +275,9 @@
         "data": {
           "preheat": "Pornește din timp înainte de program",
           "preheat_max_minutes": "Pornește cu cel mult atâtea minute înainte",
+          "optimal_stop": "Oprește mai devreme înainte de finalul confortului",
+          "optimal_stop_max_minutes": "Oprește cu cel mult atâtea minute înainte",
+          "optimal_stop_margin": "Camera poate fi cu atât sub confort la final",
           "forecast_hours": "Câte ore înainte se uită în prognoză",
           "arrival_sensors": "Distanța până acasă (senzori Proximity)",
           "arrival_km": "Încălzește când cine vine spre casă e mai aproape de (km)",
@@ -286,6 +289,7 @@
         },
         "data_description": {
           "preheat": "Are nevoie de un helper Program (Schedule). Până măsoară o încălzire, HeatWise presupune 1,5 °C pe oră; după câteva încălziri în zile mai reci și mai blânde știe cât de încet se încălzește camera când e frig afară. O cameră cu AC e încălzită din timp doar prin capul termostatic de pe calorifer, niciodată cu AC-ul.",
+          "optimal_stop": "Are nevoie de un helper Program (Schedule) și de temperatura de afară. HeatWise învață cât de repede se răcește fiecare cameră când nimic nu o încălzește (cam o zi de folosire normală) și abia apoi începe: când camera va fi încă destul de caldă la finalul confortului, trece pe eco mai devreme. Dacă se răcește mai repede decât se aștepta, încălzește din nou.",
           "forecast_hours": "Are nevoie de prognoza meteo (pagina Casa). 0: prognoza nu e folosită pentru alegerea centrală sau AC și nici pentru oprirea din timp.",
           "arrival_sensors": "Câte unul pentru fiecare persoană, de ex. sensor.home_alex_distance. Dacă există, se folosește și senzorul de direcție din aceeași intrare Proximity.",
           "mould_protection": "Are nevoie de senzori de umiditate pe casă sau pe camere. După câteva ore de umiditate mare, HeatWise îți trimite un mesaj să aerisești și nu lasă camera să coboare sub temperatura aleasă, nici când nu e nimeni acasă. Se oprește când umiditatea scade cu 3 %.",
