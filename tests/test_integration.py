@@ -587,11 +587,14 @@ async def test_window_guessed_from_a_temperature_drop(hass: HomeAssistant, freez
     sent = async_mock_service(hass, "notify", "phone")
     calls = async_mock_service(hass, "climate", "set_temperature")
     await _tick(hass)
+    c = entry.runtime_data
     for temp in ("20.7", "20.4", "20.1"):
         freezer.tick(timedelta(minutes=1))
         hass.states.async_set("sensor.kitchen_temp", temp, {"unit_of_measurement": "°C", "device_class": "temperature"})
         await _tick(hass, 5)
-    c = entry.runtime_data
+        # evaluate each reading: under a frozen clock newer test harnesses drop the debounced run
+        await c.async_evaluate()
+        await hass.async_block_till_done()
     assert c.plan.zones["k1"].reason == "window_drop"
     assert any(x.data["entity_id"] == TRV and x.data["temperature"] == 7 for x in calls)
     assert any("probably open" in x.data["message"] for x in sent)

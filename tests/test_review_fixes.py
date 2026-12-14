@@ -159,6 +159,7 @@ async def test_fahrenheit_forms_show_and_take_fahrenheit(fahrenheit: HomeAssista
          "window_drop": 1.8},
     )
     assert result["type"] is FlowResultType.CREATE_ENTRY
+    await hass.async_block_till_done()  # the house reloads with the new options
     assert entry.options["comfort_temp"] == pytest.approx(21.11)
     assert entry.options["eco_temp"] == pytest.approx(18.0)
     assert entry.options["window_drop"] == pytest.approx(1.0)
@@ -184,10 +185,13 @@ async def test_celsius_forms_are_unchanged(hass: HomeAssistant) -> None:
     result = await hass.config_entries.options.async_configure(result["flow_id"], {"next_step_id": "house"})
     fields = {str(k): k for k in result["data_schema"].schema}
     assert fields["comfort_temp"].default() == 21
-    assert hass.states.get("climate.heatwise_home").attributes["target_temp_step"] == 0.5
+    house = hass.states.get("climate.heatwise_home").attributes
+    assert house["target_temp_step"] == 0.5
+    assert house["min_temp"] == 5 and house["max_temp"] == 30
     result = await hass.config_entries.options.async_configure(
         result["flow_id"], {"boiler_entity": BOILER, "comfort_temp": 20.5}
     )
+    await hass.async_block_till_done()
     assert entry.options["comfort_temp"] == 20.5
 
 
