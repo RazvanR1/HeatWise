@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.1.2 - 2026-12-14
+
+- Fahrenheit in the panel: the + and − buttons take the limits and the step from the HeatWise thermostat (41–86 °F, whole degrees in °F; 5–30 °C, half degrees in °C) instead of a fixed 5–30, so they work in homes set to °F. Without a target they start from the room temperature. The "room is behind" mark uses 0.5 °F in °F homes
+
 ## 1.1.1 - 2026-12-14
 
 - Fahrenheit: HeatWise now works in homes set to °F. It still thinks in °C and converts at the edges with Home Assistant's own unit conversion: readings from sensors, thermostats and the weather come in from the unit they report in, setpoints go out to thermostats in °F, and the settings are shown and typed in °F (default levels 70 / 64 / 61 / 45 °F). Homes in °C see no change

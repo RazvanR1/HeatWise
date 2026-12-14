@@ -23,6 +23,7 @@ from .const import (
     HOUSE_ZONE_ID,
 )
 from .entity import HeatWiseEntity
+from .units import ha_unit
 
 _NATIVE = hasattr(ClimateEntity, "native_target_temperature")
 
@@ -55,10 +56,14 @@ class HeatWiseClimate(HeatWiseEntity, ClimateEntity):
         # HeatWise works in °C: Home Assistant shows it in the unit set there
         # and converts what is typed in back to °C.
         unit = UnitOfTemperature.CELSIUS
+        # the step is not converted: whole degrees in °F, half degrees in °C
+        step = 1.0 if ha_unit(controller.hass) == UnitOfTemperature.FAHRENHEIT else 0.5
         if _NATIVE:
             self._attr_native_temperature_unit = unit
+            self._attr_native_target_temperature_step = step
         else:
             self._attr_temperature_unit = unit
+            self._attr_target_temperature_step = step
 
     @property
     def native_current_temperature(self) -> float | None:

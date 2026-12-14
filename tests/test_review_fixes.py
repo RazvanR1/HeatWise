@@ -94,6 +94,7 @@ async def test_fahrenheit_setpoints_go_out_in_fahrenheit(fahrenheit: HomeAssista
     house = hass.states.get("climate.heatwise_home")
     assert house.attributes["temperature"] == 70  # shown in whole °F
     assert house.attributes["min_temp"] == 41 and house.attributes["max_temp"] == 86
+    assert house.attributes["target_temp_step"] == 1  # whole °F for the panel's + and -
 
 
 async def test_fahrenheit_readings_come_in_as_celsius(fahrenheit: HomeAssistant) -> None:
@@ -183,6 +184,7 @@ async def test_celsius_forms_are_unchanged(hass: HomeAssistant) -> None:
     result = await hass.config_entries.options.async_configure(result["flow_id"], {"next_step_id": "house"})
     fields = {str(k): k for k in result["data_schema"].schema}
     assert fields["comfort_temp"].default() == 21
+    assert hass.states.get("climate.heatwise_home").attributes["target_temp_step"] == 0.5
     result = await hass.config_entries.options.async_configure(
         result["flow_id"], {"boiler_entity": BOILER, "comfort_temp": 20.5}
     )
