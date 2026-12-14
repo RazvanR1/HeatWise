@@ -14,6 +14,8 @@
           "outdoor_humidity_sensor": "Senzor de umiditate afară",
           "persons": "Persoane",
           "schedule_entity": "Program (pornit = confort, oprit = eco)",
+          "workday_sensor": "Senzor zi lucrătoare (integrarea Workday)",
+          "schedule_offday": "Program în weekend și de sărbători",
           "window_sensors": "Senzori de fereastră",
           "comfort_temp": "Temperatura confort",
           "eco_temp": "Temperatura eco",
@@ -30,6 +32,8 @@
           "house_temp_sensor": "Opțional. Fără el se folosește temperatura citită de termostat.",
           "persons": "Opțional. Fără persoane, HeatWise consideră că e cineva acasă.",
           "schedule_entity": "Opțional. Merge cel mai bine un ajutor Program (Schedule). Fără el: confort cât e cineva acasă.",
+          "workday_sensor": "Un senzor binar pornit în zilele lucrătoare, de ex. binary_sensor.workday_sensor din integrarea Workday, care știe sărbătorile legale din țara ta.",
+          "schedule_offday": "Opțional, împreună cu senzorul de zi lucrătoare. Când senzorul e oprit (weekend sau sărbătoare legală) se folosește acest program.",
           "language": "Automat urmează limba Home Assistant. Panoul și textele de decizie folosesc limba aleasă.",
           "house_humidity_sensor": "Opțional. Cu el HeatWise ține casa caldă contra mucegaiului când umiditatea stă mare.",
           "outdoor_humidity_sensor": "Opțional. Cu el HeatWise îți spune când deschiderea geamurilor ar usca aerul din casă.",
@@ -92,6 +96,8 @@
           "outdoor_humidity_sensor": "Senzor de umiditate afară",
           "persons": "Persoane",
           "schedule_entity": "Program (pornit = confort, oprit = eco)",
+          "workday_sensor": "Senzor zi lucrătoare (integrarea Workday)",
+          "schedule_offday": "Program în weekend și de sărbători",
           "window_sensors": "Senzori de fereastră",
           "comfort_temp": "Temperatura confort",
           "eco_temp": "Temperatura eco",
@@ -124,6 +130,8 @@
           "house_temp_sensor": "Opțional. Fără el se folosește temperatura citită de termostat.",
           "persons": "Opțional. Fără persoane, HeatWise consideră că e cineva acasă.",
           "schedule_entity": "Opțional. Merge cel mai bine un ajutor Program (Schedule). Fără el: confort cât e cineva acasă.",
+          "workday_sensor": "Un senzor binar pornit în zilele lucrătoare, de ex. binary_sensor.workday_sensor din integrarea Workday, care știe sărbătorile legale din țara ta.",
+          "schedule_offday": "Opțional, împreună cu senzorul de zi lucrătoare. Când senzorul e oprit (weekend sau sărbătoare legală) se folosește acest program.",
           "language": "Automat urmează limba Home Assistant. Panoul și textele de decizie folosesc limba aleasă.",
           "window_detect": "Merge și fără senzori de fereastră. Folosește doar senzorii de cameră și termostatul de perete, niciodată citirea unui cap termostatic sau a unui AC.",
           "window_drop": "O cameră încălzită se răcește rar cu mai mult de 0,3–0,5 °C în 10 minute; aerul rece de la o fereastră deschisă o face mult mai repede.",
@@ -203,6 +211,7 @@
           "acs": "Aere condiționate",
           "window_sensors": "Senzori de fereastră",
           "schedule_entity": "Program propriu (gol = urmează casa)",
+          "schedule_offday": "Program propriu în weekend și de sărbători",
           "comfort_temp": "Confort (gol = ca la casă)",
           "eco_temp": "Eco (gol = ca la casă)",
           "away_temp": "Plecat (gol = ca la casă)",
@@ -214,7 +223,8 @@
         "data_description": {
           "ac_power_sensors": "Prize inteligente sau contoare cu puterea AC-urilor din cameră. HeatWise numără energia și costul cât încălzesc.",
           "trv_calibrate": "Cu un senzor de temperatură în cameră: capul de pe calorifer măsoară mai cald decât camera și se închide prea devreme. HeatWise îi mută temperatura setată cu diferența (cel mult 3 °C), ca să ajungă camera la țintă. Oprește-o pentru un cap care folosește deja senzorul camerei (mod senzor extern).",
-          "trv_exercise": "Lunea la 10:00, 5 minute, ca să nu se blocheze pinii robinetelor, și vara."
+          "trv_exercise": "Lunea la 10:00, 5 minute, ca să nu se blocheze pinii robinetelor, și vara.",
+          "schedule_offday": "Opțional, împreună cu senzorul de zi lucrătoare. Când senzorul e oprit (weekend sau sărbătoare legală) se folosește acest program."
         }
       },
       "zone": {
@@ -228,6 +238,7 @@
           "acs": "Aere condiționate",
           "window_sensors": "Senzori de fereastră",
           "schedule_entity": "Program propriu (gol = urmează casa)",
+          "schedule_offday": "Program propriu în weekend și de sărbători",
           "comfort_temp": "Confort (gol = ca la casă)",
           "eco_temp": "Eco (gol = ca la casă)",
           "away_temp": "Plecat (gol = ca la casă)",
@@ -240,7 +251,8 @@
           "ac_power_sensors": "Prize inteligente sau contoare cu puterea AC-urilor din cameră. HeatWise numără energia și costul cât încălzesc.",
           "humidity_sensor": "Opțional. Cu el HeatWise ține camera caldă contra mucegaiului când umiditatea stă mare.",
           "trv_calibrate": "Cu un senzor de temperatură în cameră: capul de pe calorifer măsoară mai cald decât camera și se închide prea devreme. HeatWise îi mută temperatura setată cu diferența (cel mult 3 °C), ca să ajungă camera la țintă. Oprește-o pentru un cap care folosește deja senzorul camerei (mod senzor extern).",
-          "trv_exercise": "Lunea la 10:00, 5 minute, ca să nu se blocheze pinii robinetelor, și vara."
+          "trv_exercise": "Lunea la 10:00, 5 minute, ca să nu se blocheze pinii robinetelor, și vara.",
+          "schedule_offday": "Opțional, împreună cu senzorul de zi lucrătoare. Când senzorul e oprit (weekend sau sărbătoare legală) se folosește acest program."
         }
       },
       "edit_zone": {
@@ -289,6 +301,7 @@
           "forecast_hours": "Câte ore înainte se uită în prognoză",
           "arrival_sensors": "Distanța până acasă (senzori Proximity)",
           "arrival_km": "Încălzește când cine vine spre casă e mai aproape de (km)",
+          "nearby_km": "Nimeni acasă, dar cineva mai aproape de (km): eco în loc de plecat",
           "mould_protection": "Protecție contra mucegaiului",
           "mould_humidity": "Umiditate mare de la (%)",
           "mould_hours": "Timp de cel puțin (ore)",
@@ -301,7 +314,8 @@
           "forecast_hours": "Are nevoie de prognoza meteo (pagina Casa). 0: prognoza nu e folosită pentru alegerea centrală sau AC și nici pentru oprirea din timp.",
           "arrival_sensors": "Câte unul pentru fiecare persoană, de ex. sensor.home_alex_distance. Dacă există, se folosește și senzorul de direcție din aceeași intrare Proximity.",
           "mould_protection": "Are nevoie de senzori de umiditate pe casă sau pe camere. După câteva ore de umiditate mare, HeatWise îți trimite un mesaj să aerisești și nu lasă camera să coboare sub temperatura aleasă, nici când nu e nimeni acasă. Se oprește când umiditatea scade cu 3 %.",
-          "ventilation_advice": "Are nevoie de senzorul de umiditate de afară. Când o cameră e peste 60 % și aerul de afară are clar mai puțină apă, primești un mesaj (cel mult o dată la 6 ore, între 8:00 și 22:00, când e cineva acasă)."
+          "ventilation_advice": "Are nevoie de senzorul de umiditate de afară. Când o cameră e peste 60 % și aerul de afară are clar mai puțină apă, primești un mesaj (cel mult o dată la 6 ore, între 8:00 și 22:00, când e cineva acasă).",
+          "nearby_km": "Folosește senzorii de distanță de mai sus. 0: oprit. De ex. 5 km pentru „undeva prin oraș”: casa rămâne pe eco și e caldă mai repede când te întorci."
         }
       },
       "notify": {

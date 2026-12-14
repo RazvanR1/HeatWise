@@ -1,7 +1,7 @@
 # 🌡️ HeatWise – smart hybrid heating for Home Assistant
 
 [![Open your Home Assistant instance and open this repository inside HACS.](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=RazvanR1&repository=HeatWise&category=integration)
-![Version](https://img.shields.io/badge/version-1.3.0-blue)
+![Version](https://img.shields.io/badge/version-1.4.0-blue)
 [![HACS Default](https://img.shields.io/badge/HACS-Default-41BDF5.svg)](https://hacs.xyz/)
 ![Local only](https://img.shields.io/badge/cloud-none-success)
 [![Tests](https://github.com/RazvanR1/HeatWise/actions/workflows/tests.yml/badge.svg)](https://github.com/RazvanR1/HeatWise/actions/workflows/tests.yml)
@@ -27,8 +27,8 @@ AC that Home Assistant can see, and everything runs locally.
 | 💸 **Picks the cheapest heat source** | Give it your gas and electricity prices (fixed numbers or any price sensor) and it compares gas against the AC's efficiency at the current outdoor temperature. No prices? It switches at an outdoor temperature you choose. |
 | ❄️ **Runs the ACs properly** | Regulates each AC on the **room** sensor, not on the AC's own thermometer, and only switches off the units it switched on. If someone turns an AC on or off by hand, HeatWise leaves it alone for a while. |
 | 🔥 **Keeps the boiler out of the way** | While the ACs heat, the main thermostat drops to the away level, so gas and electricity never heat the house at the same time. Rooms with radiator valves can call the boiler when they need heat, or simply copy the main thermostat. |
-| 🏠 **Knows who is home** | Comfort while someone is home, away level when the house is empty. The away delay starts only when someone actually leaves. After a day or more away (optional) it lowers the house further, and still warms it up when you head home. |
-| 📅 **Follows your schedule** | Any Schedule helper (or input boolean): on = comfort, off = eco. Rooms can have their own schedule or follow the house. |
+| 🏠 **Knows who is home** | Comfort while someone is home, away level when the house is empty. The away delay starts only when someone actually leaves. After a day or more away (optional) it lowers the house further, and still warms it up when you head home. Optionally, while nobody is home but someone is close by (e.g. in town, from the Proximity distance), the house stays at eco instead of away. |
+| 📅 **Follows your schedule** | Any Schedule helper (or input boolean): on = comfort, off = eco. Rooms can have their own schedule or follow the house. With a workday sensor (Workday integration, public holidays included), the house and each room can use another schedule on weekends and holidays. |
 | ⏰ **Warm on time** | Learns how fast every room warms up, and how much slower it is when it is cold outside, and starts heating early, so the room is already warm when the schedule turns to comfort – not an hour later. A room with an AC and a radiator valve is warmed early by the radiator only, so no AC runs at dawn. |
 | 🛑 **Stops early** | Also learns how fast every room cools down when nothing heats it. When comfort ends soon and the room will still be warm enough at the end (half a degree below comfort by default), it goes to eco earlier instead of heating the last half hour for nothing. If the room cools faster than expected, it heats again. |
 | 🔩 **Takes care of the valves** | With a room sensor, a radiator valve's setpoint is corrected by how much warmer the valve reads than the room, so the room – not the valve – reaches the target. Every Monday at 10:00 the valves open fully for 5 minutes so they do not get stuck over the summer. A setpoint a device does not take after 5 tries is reported, and so is a low battery on any valve, sensor or thermostat HeatWise uses. |

@@ -78,6 +78,8 @@ class DecisionSensor(HeatWiseEntity, SensorEntity):
             "anyone_home": self.controller.anyone_home,
             "observing_only": not self.controller.control_enabled,
             "on_the_way_home": self.controller.arrival.until is not None,
+            "nearby": bool(self.controller.plan and self.controller.plan.house_reason == "nearby"),
+            "schedule_in_use": self.controller.house_schedule(),
             "window_suspected": [
                 self.controller.zone_name(zid) for zid, on in self.controller.windows_detected.items() if on
             ],

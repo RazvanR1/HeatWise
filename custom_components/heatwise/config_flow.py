@@ -111,6 +111,10 @@ from .const import (
     CONF_COAST_MARGIN,
     CONF_COAST_MAX,
     CONF_SCHEDULE,
+    CONF_SCHEDULE_OFFDAY,
+    CONF_WORKDAY,
+    CONF_NEARBY_KM,
+    DEFAULT_NEARBY_KM,
     CONF_SPLIT_HOT_WATER,
     CONF_WARM_OFF,
     CONF_WEEKLY_REPORT,
@@ -264,6 +268,7 @@ HUMIDITY = selector.EntitySelector(
 )
 OUTDOOR = selector.EntitySelector(selector.EntitySelectorConfig(domain=["sensor", "weather"]))
 WEATHER = selector.EntitySelector(selector.EntitySelectorConfig(domain="weather"))
+WORKDAY = selector.EntitySelector(selector.EntitySelectorConfig(domain="binary_sensor"))
 PERSONS = selector.EntitySelector(selector.EntitySelectorConfig(domain="person", multiple=True))
 SCHEDULE = selector.EntitySelector(
     selector.EntitySelectorConfig(domain=["schedule", "input_boolean", "binary_sensor"])
@@ -318,6 +323,8 @@ def house_schema(values: dict[str, Any], with_name: bool, unit: str = CELSIUS) -
             _opt(CONF_OUTDOOR_HUMIDITY, values): HUMIDITY,
             _opt(CONF_PERSONS, values): PERSONS,
             _opt(CONF_SCHEDULE, values): SCHEDULE,
+            _opt(CONF_WORKDAY, values): WORKDAY,
+            _opt(CONF_SCHEDULE_OFFDAY, values): SCHEDULE,
             _opt(CONF_WINDOWS, values): WINDOWS,
             _req(CONF_COMFORT, values, _default_temp(DEFAULT_COMFORT, unit)): _temp(unit=unit),
             _req(CONF_ECO, values, _default_temp(DEFAULT_ECO, unit)): _temp(unit=unit),
@@ -444,6 +451,7 @@ def smart_schema(values: dict[str, Any], unit: str = CELSIUS) -> vol.Schema:
             _req(CONF_FORECAST_HOURS, values, DEFAULT_FORECAST_HOURS): _number(0, 12, 1),
             _opt(CONF_ARRIVAL_SENSORS, values): DISTANCES,
             _req(CONF_ARRIVAL_KM, values, DEFAULT_ARRIVAL_KM): _number(1, 200, 0.5),
+            _req(CONF_NEARBY_KM, values, DEFAULT_NEARBY_KM): _number(0, 100, 0.5),
             vol.Required(CONF_MOULD, default=values.get(CONF_MOULD, True)): selector.BooleanSelector(),
             _req(CONF_MOULD_RH, values, DEFAULT_MOULD_RH): _number(50, 90, 1),
             _req(CONF_MOULD_HOURS, values, DEFAULT_MOULD_HOURS): _number(0.5, 24, 0.5),
@@ -487,6 +495,7 @@ def zone_schema(values: dict[str, Any], unit: str = CELSIUS) -> vol.Schema:
             _opt(CONF_ZONE_AC_POWER, values): POWER_MULTI,
             _opt(CONF_WINDOWS, values): WINDOWS,
             _opt(CONF_SCHEDULE, values): SCHEDULE,
+            _opt(CONF_SCHEDULE_OFFDAY, values): SCHEDULE,
             _opt(CONF_COMFORT, values): _temp(unit=unit),
             _opt(CONF_ECO, values): _temp(unit=unit),
             _opt(CONF_AWAY, values): _temp(unit=unit),

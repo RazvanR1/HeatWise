@@ -76,6 +76,9 @@ CONF_COAST_MAX = "optimal_stop_max_minutes"
 CONF_COAST_MARGIN = "optimal_stop_margin"
 CONF_ARRIVAL_SENSORS = "arrival_sensors"
 CONF_ARRIVAL_KM = "arrival_km"
+CONF_NEARBY_KM = "nearby_km"  # nobody home but someone this close: eco instead of away
+CONF_WORKDAY = "workday_sensor"
+CONF_SCHEDULE_OFFDAY = "schedule_offday"  # used instead of the schedule when the workday sensor is off
 
 # Notifications
 CONF_NOTIFY = "notify_targets"
@@ -179,6 +182,7 @@ WINDOW_MIN_OPEN_MINUTES = 3
 
 DEFAULT_PREHEAT_MAX = 180
 DEFAULT_ARRIVAL_KM = 15.0
+DEFAULT_NEARBY_KM = 0  # off
 DEFAULT_HEAT_RATE = 1.5  # °C per hour until HeatWise learns the house
 HEAT_RATE_MIN = 0.2
 HEAT_RATE_MAX = 6.0

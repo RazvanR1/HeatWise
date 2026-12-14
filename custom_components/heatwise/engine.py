@@ -31,7 +31,7 @@ BOOST_DELTA = 2.0
 DEMAND_MARGIN = 0.3
 # How far above its own reading the main thermostat is pushed so it really fires
 # when a valve room far from it needs heat; never more than this above that room.
-_SETBACK = {"schedule_eco", "coast", "night", "preset_eco", "preset_away", "away", "long_away", "off", "warm_outside", "window_open", "window_drop"}
+_SETBACK = {"schedule_eco", "coast", "nearby", "night", "preset_eco", "preset_away", "away", "long_away", "off", "warm_outside", "window_open", "window_drop"}
 DEMAND_BOOST = 0.5
 # A radiator valve opens only well below its setpoint (its own hysteresis): while the
 # room needs heat its setpoint is raised this much, so the valve really opens.
@@ -117,6 +117,7 @@ class HouseState:
     previous_source: str = SOURCE_BOILER
     previous_warm_off: bool = False
     arriving: bool = False
+    nearby: bool = False  # nobody home, but someone is close by (e.g. in town)
     night_temp: float | None = None  # set during the night window: eco is lowered to it
     morning_temp: float | None = None  # set during the morning window: comfort is capped at it
     # weather forecast for the next hours (None without a forecast)
@@ -261,6 +262,8 @@ def _zone_target(
     if preset == PRESET_BOOST:
         return t.comfort + BOOST_DELTA, "preset_boost"
     arriving = house.anyone_home is False and house.arriving
+    if house.anyone_home is False and not arriving and house.nearby:
+        return t.eco, "nearby"
     if house.anyone_home is False and not arriving:
         if house.long_away_temp is not None and house.long_away_temp < t.away:
             return max(house.long_away_temp, t.frost), "long_away"
@@ -421,6 +424,7 @@ REASONS: dict[str, dict[str, str]] = {
         "preheat": "Warming up before the schedule",
         "coast": "Stays warm until comfort ends: heating stopped early",
         "arriving": "Someone is on the way home",
+        "nearby": "Nobody home, but someone is close by: eco",
         "no_ac": "No air conditioner configured",
         "forced_boiler": "Boiler only (set by you)",
         "forced_ac": "Air conditioner only (set by you)",
@@ -453,6 +457,7 @@ REASONS: dict[str, dict[str, str]] = {
         "preheat": "Încălzește din timp pentru program",
         "coast": "Rămâne cald până se termină confortul: încălzirea s-a oprit mai devreme",
         "arriving": "Cineva vine spre casă",
+        "nearby": "Nu e nimeni acasă, dar cineva e aproape: eco",
         "no_ac": "Niciun aer condiționat configurat",
         "forced_boiler": "Doar centrala (setat de tine)",
         "forced_ac": "Doar aerul condiționat (setat de tine)",
