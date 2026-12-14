@@ -52,7 +52,9 @@ class HeatWiseClimate(HeatWiseEntity, ClimateEntity):
 
     def __init__(self, controller, zone_id: str) -> None:
         super().__init__(controller, zone_id, "climate")
-        unit = controller.hass.config.units.temperature_unit or UnitOfTemperature.CELSIUS
+        # HeatWise works in °C: Home Assistant shows it in the unit set there
+        # and converts what is typed in back to °C.
+        unit = UnitOfTemperature.CELSIUS
         if _NATIVE:
             self._attr_native_temperature_unit = unit
         else:

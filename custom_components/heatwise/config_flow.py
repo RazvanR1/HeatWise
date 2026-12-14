@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import math
 import uuid
 from typing import Any
 
@@ -151,12 +152,90 @@ from .equipment import (
     BOILER_UNKNOWN,
     SCOP_BY_CLASS,
 )
+from .units import (
+    CELSIUS,
+    from_celsius,
+    ha_unit,
+    interval_from_celsius,
+    interval_to_celsius,
+    is_celsius,
+    to_celsius,
+)
+
+# Settings are stored in °C and shown in the unit set in Home Assistant.
+TEMP_KEYS = (
+    CONF_FALLBACK_TEMP,
+    CONF_COMFORT,
+    CONF_ECO,
+    CONF_AWAY,
+    CONF_FROST,
+    CONF_WARM_OFF,
+    CONF_LONG_AWAY_TEMP,
+    CONF_NIGHT_TEMP,
+    CONF_MORNING_TEMP,
+    CONF_VALVE_CEILING,
+    CONF_AC_THRESHOLD,
+    CONF_AC_MIN_OUTDOOR,
+    CONF_BOILER_WHILE_AC,
+    CONF_MOULD_TEMP,
+)
+# temperature differences: converted without the 32 °F offset
+INTERVAL_KEYS = (CONF_WINDOW_DROP, CONF_AC_OFFSET, CONF_AC_START_BELOW, CONF_AC_STOP_ABOVE)
 
 
-def _temp(min_v: float = 5, max_v: float = 30, step: float = 0.5) -> selector.NumberSelector:
-    return selector.NumberSelector(
-        selector.NumberSelectorConfig(min=min_v, max=max_v, step=step, mode=selector.NumberSelectorMode.BOX)
-    )
+def _temp(min_c: float = 5, max_c: float = 30, unit: str = CELSIUS) -> selector.NumberSelector:
+    """A temperature field: the range is given in °C and shown in ``unit``."""
+    if is_celsius(unit):
+        return _number(min_c, max_c, 0.5)
+    low = math.floor(from_celsius(min_c, unit))
+    high = math.ceil(from_celsius(max_c, unit))
+    return _number(low, high, 0.1)
+
+
+def _interval(min_c: float, max_c: float, step_c: float, unit: str = CELSIUS) -> selector.NumberSelector:
+    """A temperature difference field: the range is given in °C and shown in ``unit``."""
+    if is_celsius(unit):
+        return _number(min_c, max_c, step_c)
+    low = round(interval_from_celsius(min_c, unit), 1)
+    high = round(interval_from_celsius(max_c, unit), 1)
+    return _number(low, high, 0.1)
+
+
+def _default_temp(celsius: float, unit: str) -> float:
+    """A default level in ``unit``: whole degrees outside °C (21 °C shows as 70 °F)."""
+    return celsius if is_celsius(unit) else float(round(from_celsius(celsius, unit)))
+
+
+def _default_interval(celsius: float, unit: str) -> float:
+    return celsius if is_celsius(unit) else round(interval_from_celsius(celsius, unit), 1)
+
+
+def shown(values: dict[str, Any], unit: str) -> dict[str, Any]:
+    """Stored settings (°C) as the forms show them."""
+    if is_celsius(unit):
+        return dict(values)
+    out = dict(values)
+    for key in TEMP_KEYS:
+        if isinstance(out.get(key), int | float) and not isinstance(out[key], bool):
+            out[key] = round(from_celsius(float(out[key]), unit), 1)
+    for key in INTERVAL_KEYS:
+        if isinstance(out.get(key), int | float) and not isinstance(out[key], bool):
+            out[key] = round(interval_from_celsius(float(out[key]), unit), 1)
+    return out
+
+
+def stored(values: dict[str, Any], unit: str) -> dict[str, Any]:
+    """Form input in ``unit`` as stored (°C)."""
+    if is_celsius(unit):
+        return dict(values)
+    out = dict(values)
+    for key in TEMP_KEYS:
+        if isinstance(out.get(key), int | float) and not isinstance(out[key], bool):
+            out[key] = round(to_celsius(float(out[key]), unit), 2)
+    for key in INTERVAL_KEYS:
+        if isinstance(out.get(key), int | float) and not isinstance(out[key], bool):
+            out[key] = round(interval_to_celsius(float(out[key]), unit), 2)
+    return out
 
 
 def _number(min_v: float, max_v: float, step: float | str) -> selector.NumberSelector:
@@ -206,7 +285,8 @@ def _req(key: str, values: dict[str, Any], default: Any) -> vol.Required:
     return vol.Required(key, default=values.get(key, default))
 
 
-def house_schema(values: dict[str, Any], with_name: bool) -> vol.Schema:
+def house_schema(values: dict[str, Any], with_name: bool, unit: str = CELSIUS) -> vol.Schema:
+    """``values`` as shown: in ``unit``."""
     fields: dict[Any, Any] = {}
     if with_name:
         fields[_req(CONF_NAME, values, "Home")] = selector.TextSelector()
@@ -218,7 +298,7 @@ def house_schema(values: dict[str, Any], with_name: bool) -> vol.Schema:
                     options=[FALLBACK_KEEP, FALLBACK_TEMP, FALLBACK_PRESET], translation_key="fallback_mode"
                 )
             ),
-            _opt(CONF_FALLBACK_TEMP, values): _temp(5, 25),
+            _opt(CONF_FALLBACK_TEMP, values): _temp(5, 25, unit),
             _opt(CONF_FALLBACK_PRESET, values): selector.TextSelector(),
             vol.Required(CONF_FALLBACK_ON_STOP, default=values.get(CONF_FALLBACK_ON_STOP, False)): selector.BooleanSelector(),
             _opt(CONF_HOUSE_SENSOR, values): TEMP_SENSOR,
@@ -229,31 +309,33 @@ def house_schema(values: dict[str, Any], with_name: bool) -> vol.Schema:
             _opt(CONF_PERSONS, values): PERSONS,
             _opt(CONF_SCHEDULE, values): SCHEDULE,
             _opt(CONF_WINDOWS, values): WINDOWS,
-            _req(CONF_COMFORT, values, DEFAULT_COMFORT): _temp(),
-            _req(CONF_ECO, values, DEFAULT_ECO): _temp(),
-            _req(CONF_AWAY, values, DEFAULT_AWAY): _temp(),
-            _req(CONF_FROST, values, DEFAULT_FROST): _temp(3, 12),
+            _req(CONF_COMFORT, values, _default_temp(DEFAULT_COMFORT, unit)): _temp(unit=unit),
+            _req(CONF_ECO, values, _default_temp(DEFAULT_ECO, unit)): _temp(unit=unit),
+            _req(CONF_AWAY, values, _default_temp(DEFAULT_AWAY, unit)): _temp(unit=unit),
+            _req(CONF_FROST, values, _default_temp(DEFAULT_FROST, unit)): _temp(3, 12, unit),
         }
     )
     if not with_name:
         fields.update(
             {
-                _opt(CONF_WARM_OFF, values): _temp(10, 30),
+                _opt(CONF_WARM_OFF, values): _temp(10, 30, unit),
                 _req(CONF_AWAY_DELAY, values, DEFAULT_AWAY_DELAY): _number(0, 240, 1),
                 _req(CONF_LONG_AWAY_HOURS, values, DEFAULT_LONG_AWAY_HOURS): _number(0, 720, 1),
-                _req(CONF_LONG_AWAY_TEMP, values, DEFAULT_LONG_AWAY_TEMP): _temp(5, 20),
-                _opt(CONF_NIGHT_TEMP, values): _temp(5, 25),
+                _req(CONF_LONG_AWAY_TEMP, values, _default_temp(DEFAULT_LONG_AWAY_TEMP, unit)): _temp(5, 20, unit),
+                _opt(CONF_NIGHT_TEMP, values): _temp(5, 25, unit),
                 _req(CONF_NIGHT_START, values, DEFAULT_NIGHT_START): selector.TimeSelector(),
                 _req(CONF_NIGHT_END, values, DEFAULT_NIGHT_END): selector.TimeSelector(),
-                _opt(CONF_MORNING_TEMP, values): _temp(5, 25),
+                _opt(CONF_MORNING_TEMP, values): _temp(5, 25, unit),
                 _req(CONF_MORNING_START, values, DEFAULT_MORNING_START): selector.TimeSelector(),
                 _req(CONF_MORNING_END, values, DEFAULT_MORNING_END): selector.TimeSelector(),
-            _opt(CONF_VALVE_CEILING, values): _temp(5, 30),
+                _opt(CONF_VALVE_CEILING, values): _temp(5, 30, unit),
                 _req(CONF_OVERRIDE_MINUTES, values, DEFAULT_OVERRIDE_MINUTES): _number(10, 1440, 5),
                 vol.Required(
                     CONF_WINDOW_DETECT, default=values.get(CONF_WINDOW_DETECT, True)
                 ): selector.BooleanSelector(),
-                _req(CONF_WINDOW_DROP, values, DEFAULT_WINDOW_DROP): _number(0.3, 3, 0.1),
+                _req(CONF_WINDOW_DROP, values, _default_interval(DEFAULT_WINDOW_DROP, unit)): _interval(
+                    0.3, 3, 0.1, unit
+                ),
                 _req(CONF_WINDOW_DROP_MINUTES, values, DEFAULT_WINDOW_DROP_MINUTES): _number(2, 30, 1),
                 _req(CONF_WINDOW_HOLD, values, DEFAULT_WINDOW_HOLD): _number(5, 120, 5),
             }
@@ -264,7 +346,7 @@ def house_schema(values: dict[str, Any], with_name: bool) -> vol.Schema:
     return vol.Schema(fields)
 
 
-def hybrid_schema(values: dict[str, Any]) -> vol.Schema:
+def hybrid_schema(values: dict[str, Any], unit: str = CELSIUS) -> vol.Schema:
     return vol.Schema(
         {
             _req(CONF_HYBRID_MODE, values, engine.HYBRID_AUTO): selector.SelectSelector(
@@ -273,12 +355,16 @@ def hybrid_schema(values: dict[str, Any]) -> vol.Schema:
                     translation_key="hybrid_mode",
                 )
             ),
-            _req(CONF_AC_THRESHOLD, values, DEFAULT_AC_THRESHOLD): _temp(-20, 25),
-            _req(CONF_AC_MIN_OUTDOOR, values, DEFAULT_AC_MIN_OUTDOOR): _temp(-30, 10),
-            _req(CONF_AC_OFFSET, values, DEFAULT_AC_OFFSET): _number(0, 6, 0.5),
-            _opt(CONF_BOILER_WHILE_AC, values): _temp(5, 25),
-            _req(CONF_AC_START_BELOW, values, DEFAULT_AC_START_BELOW): _number(0.2, 3, 0.1),
-            _req(CONF_AC_STOP_ABOVE, values, DEFAULT_AC_STOP_ABOVE): _number(0, 2, 0.1),
+            _req(CONF_AC_THRESHOLD, values, _default_temp(DEFAULT_AC_THRESHOLD, unit)): _temp(-20, 25, unit),
+            _req(CONF_AC_MIN_OUTDOOR, values, _default_temp(DEFAULT_AC_MIN_OUTDOOR, unit)): _temp(-30, 10, unit),
+            _req(CONF_AC_OFFSET, values, _default_interval(DEFAULT_AC_OFFSET, unit)): _interval(0, 6, 0.5, unit),
+            _opt(CONF_BOILER_WHILE_AC, values): _temp(5, 25, unit),
+            _req(CONF_AC_START_BELOW, values, _default_interval(DEFAULT_AC_START_BELOW, unit)): _interval(
+                0.2, 3, 0.1, unit
+            ),
+            _req(CONF_AC_STOP_ABOVE, values, _default_interval(DEFAULT_AC_STOP_ABOVE, unit)): _interval(
+                0, 2, 0.1, unit
+            ),
             vol.Required(CONF_AC_ONCE, default=values.get(CONF_AC_ONCE, False)): selector.BooleanSelector(),
             _opt(CONF_GAS_PRICE_ENTITY, values): SENSOR,
             _opt(CONF_GAS_PRICE, values): _number(0, 100, "any"),
@@ -337,7 +423,7 @@ def equipment_schema(values: dict[str, Any]) -> vol.Schema:
     )
 
 
-def smart_schema(values: dict[str, Any]) -> vol.Schema:
+def smart_schema(values: dict[str, Any], unit: str = CELSIUS) -> vol.Schema:
     return vol.Schema(
         {
             vol.Required(CONF_PREHEAT, default=values.get(CONF_PREHEAT, True)): selector.BooleanSelector(),
@@ -348,7 +434,7 @@ def smart_schema(values: dict[str, Any]) -> vol.Schema:
             vol.Required(CONF_MOULD, default=values.get(CONF_MOULD, True)): selector.BooleanSelector(),
             _req(CONF_MOULD_RH, values, DEFAULT_MOULD_RH): _number(50, 90, 1),
             _req(CONF_MOULD_HOURS, values, DEFAULT_MOULD_HOURS): _number(0.5, 24, 0.5),
-            _req(CONF_MOULD_TEMP, values, DEFAULT_MOULD_TEMP): _number(12, 24, 0.5),
+            _req(CONF_MOULD_TEMP, values, _default_temp(DEFAULT_MOULD_TEMP, unit)): _temp(12, 24, unit),
             vol.Required(CONF_VENTILATE, default=values.get(CONF_VENTILATE, True)): selector.BooleanSelector(),
         }
     )
@@ -376,7 +462,7 @@ def notify_schema(values: dict[str, Any], services: list[str]) -> vol.Schema:
     )
 
 
-def zone_schema(values: dict[str, Any]) -> vol.Schema:
+def zone_schema(values: dict[str, Any], unit: str = CELSIUS) -> vol.Schema:
     return vol.Schema(
         {
             vol.Required(CONF_ZONE_NAME, default=values.get(CONF_ZONE_NAME, "")): selector.TextSelector(),
@@ -387,9 +473,9 @@ def zone_schema(values: dict[str, Any]) -> vol.Schema:
             _opt(CONF_ZONE_AC_POWER, values): POWER_MULTI,
             _opt(CONF_WINDOWS, values): WINDOWS,
             _opt(CONF_SCHEDULE, values): SCHEDULE,
-            _opt(CONF_COMFORT, values): _temp(),
-            _opt(CONF_ECO, values): _temp(),
-            _opt(CONF_AWAY, values): _temp(),
+            _opt(CONF_COMFORT, values): _temp(unit=unit),
+            _opt(CONF_ECO, values): _temp(unit=unit),
+            _opt(CONF_AWAY, values): _temp(unit=unit),
             vol.Required(
                 CONF_ZONE_FOLLOW_BOILER, default=values.get(CONF_ZONE_FOLLOW_BOILER, False)
             ): selector.BooleanSelector(),
@@ -418,9 +504,10 @@ class HeatWiseConfigFlow(ConfigFlow, domain=DOMAIN):
         self._data: dict[str, Any] = {}
 
     async def async_step_user(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
-        schema = house_schema(user_input or {}, with_name=True)
+        unit = ha_unit(self.hass)
+        schema = house_schema(user_input or {}, with_name=True, unit=unit)
         if user_input is not None:
-            self._data = _merge({}, schema, user_input)
+            self._data = _merge({}, schema, stored(user_input, unit))
             return await self.async_step_equipment()
         return self.async_show_form(step_id="user", data_schema=schema)
 
@@ -448,6 +535,13 @@ class HeatWiseOptionsFlow(OptionsFlow):
     def _values(self) -> dict[str, Any]:
         return effective_config(self.config_entry)
 
+    @property
+    def _unit(self) -> str:
+        return ha_unit(self.hass)
+
+    def _apply(self, schema: vol.Schema, user_input: dict[str, Any]) -> ConfigFlowResult:
+        return self._save(_merge(self._values, schema, stored(user_input, self._unit)))
+
     def _save(self, values: dict[str, Any]) -> ConfigFlowResult:
         values = dict(values)
         values.pop(CONF_NAME, None)
@@ -460,9 +554,9 @@ class HeatWiseOptionsFlow(OptionsFlow):
         return self.async_show_menu(step_id="init", menu_options=menu)
 
     async def async_step_house(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
-        schema = house_schema(self._values, with_name=False)
+        schema = house_schema(shown(self._values, self._unit), with_name=False, unit=self._unit)
         if user_input is not None:
-            return self._save(_merge(self._values, schema, user_input))
+            return self._apply(schema, user_input)
         return self.async_show_form(step_id="house", data_schema=schema)
 
     async def async_step_equipment(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
@@ -472,9 +566,9 @@ class HeatWiseOptionsFlow(OptionsFlow):
         return self.async_show_form(step_id="equipment", data_schema=schema)
 
     async def async_step_hybrid(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
-        schema = hybrid_schema(self._values)
+        schema = hybrid_schema(shown(self._values, self._unit), self._unit)
         if user_input is not None:
-            return self._save(_merge(self._values, schema, user_input))
+            return self._apply(schema, user_input)
         return self.async_show_form(step_id="hybrid", data_schema=schema)
 
     async def async_step_power(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
@@ -484,9 +578,9 @@ class HeatWiseOptionsFlow(OptionsFlow):
         return self.async_show_form(step_id="power", data_schema=schema)
 
     async def async_step_smart(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
-        schema = smart_schema(self._values)
+        schema = smart_schema(shown(self._values, self._unit), self._unit)
         if user_input is not None:
-            return self._save(_merge(self._values, schema, user_input))
+            return self._apply(schema, user_input)
         return self.async_show_form(step_id="smart", data_schema=schema)
 
     async def async_step_notify(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
@@ -502,10 +596,14 @@ class HeatWiseOptionsFlow(OptionsFlow):
     async def _zone_form(
         self, step_id: str, current: dict[str, Any], user_input: dict[str, Any] | None
     ) -> ConfigFlowResult:
-        schema = zone_schema(user_input or current)
+        schema = zone_schema(user_input or shown(current, self._unit), self._unit)
         errors: dict[str, str] = {}
         if user_input is not None:
-            zone = _merge({CONF_ZONE_ID: current.get(CONF_ZONE_ID) or uuid.uuid4().hex[:8]}, schema, user_input)
+            zone = _merge(
+                {CONF_ZONE_ID: current.get(CONF_ZONE_ID) or uuid.uuid4().hex[:8]},
+                schema,
+                stored(user_input, self._unit),
+            )
             if not zone.get(CONF_ZONE_TRVS) and not zone.get(CONF_ZONE_ACS):
                 errors["base"] = "zone_needs_device"
             else:

@@ -300,7 +300,7 @@ MESSAGES = {
         "offline": "{device} has not responded for {minutes} minutes.",
         "online": "{device} responds again.",
         "mould_title": "HeatWise: high humidity",
-        "mould": "Humidity has been {rh}% in {zone} for {hours} h. Air the room for 5–10 minutes with the window wide open. It will not drop below {temp} °C until the humidity is down.",
+        "mould": "Humidity has been {rh}% in {zone} for {hours} h. Air the room for 5–10 minutes with the window wide open. It will not drop below {temp} until the humidity is down.",
         "mould_alert": "Humidity has been {rh}% in {zone} for {hours} h. Air the room for 5–10 minutes with the window wide open.",
         "vent_title": "HeatWise: good time to air",
         "vent": "The air outside is drier ({out} g/m³ of water against {inside} g/m³ in {zones}). Open the windows wide for 5–10 minutes, then close them.",
@@ -316,6 +316,8 @@ MESSAGES = {
         "report_total": "Total heating: {cost} {cur}",
         "report_last": "Last week: {cost} {cur}",
         "report_empty": "No heating counted this week.",
+        "restore_title": "HeatWise: thermostat preset",
+        "restore": "{device} is still in the {preset} preset from while HeatWise was not in charge, and HeatWise cannot tell which preset it had before. Choose its preset on the thermostat: HeatWise leaves it as it is.",
     },
     "ro": {
         "window_title": "HeatWise: fereastră deschisă",
@@ -327,7 +329,7 @@ MESSAGES = {
         "offline": "{device} nu mai răspunde de {minutes} minute.",
         "online": "{device} răspunde din nou.",
         "mould_title": "HeatWise: umiditate mare",
-        "mould": "Umiditatea e {rh}% în {zone} de {hours} h. Aerisește 5–10 minute cu geamul larg deschis. Camera nu coboară sub {temp} °C până scade umiditatea.",
+        "mould": "Umiditatea e {rh}% în {zone} de {hours} h. Aerisește 5–10 minute cu geamul larg deschis. Camera nu coboară sub {temp} până scade umiditatea.",
         "mould_alert": "Umiditatea e {rh}% în {zone} de {hours} h. Aerisește 5–10 minute cu geamul larg deschis.",
         "vent_title": "HeatWise: e momentul să aerisești",
         "vent": "Aerul de afară e mai uscat ({out} g/m³ apă față de {inside} g/m³ în {zones}). Deschide geamurile larg 5–10 minute, apoi închide-le.",
@@ -343,6 +345,8 @@ MESSAGES = {
         "report_total": "Total încălzire: {cost} {cur}",
         "report_last": "Săptămâna trecută: {cost} {cur}",
         "report_empty": "Nicio încălzire numărată săptămâna aceasta.",
+        "restore_title": "HeatWise: presetarea termostatului",
+        "restore": "{device} a rămas pe presetarea {preset}, pusă cât HeatWise nu a controlat încălzirea, iar HeatWise nu știe ce presetare avea înainte. Alege presetarea din termostat: HeatWise o lasă cum e.",
     },
 }
 

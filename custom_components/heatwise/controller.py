@@ -200,6 +200,7 @@ from .smart import (
     rooms_to_air,
     weekly_report,
 )
+from .units import from_celsius, ha_unit, to_celsius, unit_symbol
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -229,6 +230,20 @@ def _float(state: State | None, attribute: str | None = None) -> float | None:
         return None
 
 
+def _temp(hass: HomeAssistant, state: State | None, attribute: str | None = None) -> float | None:
+    """A temperature reading in °C, whatever unit it is shown in."""
+    value = _float(state, attribute)
+    if value is None:
+        return None
+    if attribute is None:
+        unit = state.attributes.get("unit_of_measurement")
+    elif attribute == "temperature" and state.domain == "weather":
+        unit = state.attributes.get("temperature_unit")
+    else:
+        unit = None  # climate attributes are shown in the unit set in Home Assistant
+    return to_celsius(value, unit or ha_unit(hass))
+
+
 def effective_config(entry: ConfigEntry) -> dict[str, Any]:
     """Options hold the full settings once saved; the name stays in data."""
     if entry.options:
@@ -248,7 +263,10 @@ async def apply_fallback(hass: HomeAssistant, config: dict[str, Any], remember=N
             if mode == FALLBACK_TEMP and config.get(CONF_FALLBACK_TEMP) is not None:
                 await hass.services.async_call(
                     "climate", "set_temperature",
-                    {ATTR_ENTITY_ID: boiler, ATTR_TEMPERATURE: float(config[CONF_FALLBACK_TEMP])},
+                    {
+                        ATTR_ENTITY_ID: boiler,
+                        ATTR_TEMPERATURE: round(from_celsius(float(config[CONF_FALLBACK_TEMP]), ha_unit(hass)), 1),
+                    },
                     blocking=True,
                 )
             elif mode == FALLBACK_PRESET and config.get(CONF_FALLBACK_PRESET):
@@ -292,6 +310,7 @@ class HeatWiseController:
         self._demand_off_at: datetime | None = None
         self._hot_water_on = False
         self._fallback_preset_before: str | None = None  # thermostat preset to restore on return
+        self._restore_notified = False  # told the user the preset could not be restored
         self.gas_total_m3 = 0.0
         self.period_keys: dict[str, str] = self._current_period_keys()
         self.period_values: dict[str, dict[str, float]] = {
@@ -565,7 +584,10 @@ class HeatWiseController:
         if c.get(CONF_FALLBACK) != FALLBACK_PRESET or not c.get(CONF_FALLBACK_PRESET):
             return False
         state = self._state(c.get(CONF_BOILER))
-        return state is not None and state.attributes.get("preset_mode") == c[CONF_FALLBACK_PRESET]
+        if state is None or state.attributes.get("preset_mode") != c[CONF_FALLBACK_PRESET]:
+            self._restore_notified = False  # out of the fallback preset: tell again next time
+            return False
+        return True
 
     async def _restore_after_fallback(self) -> None:
         """Back in charge: take the thermostat out of the fallback preset so it follows HeatWise."""
@@ -578,11 +600,26 @@ class HeatWiseController:
             return
         presets = state.attributes.get("preset_modes") or []
         fallback = c.get(CONF_FALLBACK_PRESET)
+        current = state.attributes.get("preset_mode")
+        # Only the preset it had before, or "manual": never one nobody chose (away, boost...).
         target = before if before in presets and before != fallback else None
+        if target is None and "manual" in presets and fallback != "manual":
+            target = "manual"
         if target is None:
-            others = [p for p in presets if p != fallback]
-            target = "manual" if "manual" in others else (others[0] if others else None)
-        if target and state.attributes.get("preset_mode") != target:
+            if current == fallback and not self._restore_notified:
+                self._restore_notified = True
+                _LOGGER.warning(
+                    "HeatWise cannot tell which preset %s had before %s: leaving it as it is", boiler, fallback
+                )
+                self.hass.async_create_task(
+                    self.notify(
+                        notify_text("restore_title", self.language),
+                        notify_text("restore", self.language, device=state.name, preset=current),
+                    )
+                )
+            return
+        self._restore_notified = False
+        if current != target:
             await self._call("climate", "set_preset_mode", {ATTR_ENTITY_ID: boiler, "preset_mode": target})
             # some thermostats drop a temperature sent right after a preset: send it again soon
             self.async_schedule_evaluate(delay=5)
@@ -756,7 +793,7 @@ class HeatWiseController:
             return
         if self._recently_sent(entity_id, after):
             return
-        self.set_override(zone_id, after, evaluate=False)
+        self.set_override(zone_id, to_celsius(after, ha_unit(self.hass)), evaluate=False)
         _LOGGER.info("Manual change on %s to %s, kept for a while", entity_id, after)
 
     @callback
@@ -1277,14 +1314,17 @@ class HeatWiseController:
     def _state(self, entity_id: str | None) -> State | None:
         return self.hass.states.get(entity_id) if entity_id else None
 
+    def _temp(self, state: State | None, attribute: str | None = None) -> float | None:
+        return _temp(self.hass, state, attribute)
+
     def _outdoor(self) -> float | None:
         eid = self.config.get(CONF_OUTDOOR)
         if not eid:
             return None
         state = self._state(eid)
         if eid.startswith("weather."):
-            return _float(state, "temperature")
-        return _float(state)
+            return self._temp(state, "temperature")
+        return self._temp(state)
 
     def _price(self, entity_key: str, value_key: str) -> float | None:
         value = _float(self._state(self.config.get(entity_key)))
@@ -1325,18 +1365,18 @@ class HeatWiseController:
 
     def room_temperature(self, zone_id: str) -> float | None:
         if zone_id == HOUSE_ZONE_ID:
-            value = _float(self._state(self.config.get(CONF_HOUSE_SENSOR)))
+            value = self._temp(self._state(self.config.get(CONF_HOUSE_SENSOR)))
             if value is None:
-                value = _float(self._state(self.config.get(CONF_BOILER)), "current_temperature")
+                value = self._temp(self._state(self.config.get(CONF_BOILER)), "current_temperature")
             return value
         zone = self._zone(zone_id)
         if zone is None:
             return None
-        value = _float(self._state(zone.get(CONF_ZONE_SENSOR)))
+        value = self._temp(self._state(zone.get(CONF_ZONE_SENSOR)))
         if value is not None:
             return value
         readings = [
-            _float(self._state(eid), "current_temperature")
+            self._temp(self._state(eid), "current_temperature")
             for eid in zone.get(CONF_ZONE_TRVS, []) + zone.get(CONF_ZONE_ACS, [])
         ]
         readings = [r for r in readings if r is not None]
@@ -1349,12 +1389,12 @@ class HeatWiseController:
         so their own readings are never used to guess a window.
         """
         if zone_id == HOUSE_ZONE_ID:
-            value = _float(self._state(self.config.get(CONF_HOUSE_SENSOR)))
+            value = self._temp(self._state(self.config.get(CONF_HOUSE_SENSOR)))
             if value is None:
-                value = _float(self._state(self.config.get(CONF_BOILER)), "current_temperature")
+                value = self._temp(self._state(self.config.get(CONF_BOILER)), "current_temperature")
             return value
         zone = self._zone(zone_id) or {}
-        return _float(self._state(zone.get(CONF_ZONE_SENSOR)))
+        return self._temp(self._state(zone.get(CONF_ZONE_SENSOR)))
 
     def _window_detected(self, zone_id: str) -> bool:
         c = self.config
@@ -1539,7 +1579,7 @@ class HeatWiseController:
                                 rh=round(rh),
                                 zone=self.zone_name(zone_id),
                                 hours=f"{hours:g}",
-                                temp=f"{floor:g}",
+                                temp=self.format_temp(floor),
                             ),
                             self.config.get(CONF_NOTIFY_WINDOW_TARGETS, []),
                         )
@@ -1610,7 +1650,7 @@ class HeatWiseController:
         """Measure how fast a zone warms up after its target is raised."""
         state = self._state(self._heat_driver(zone_id))
         room = self.room_temperature(zone_id)
-        target = _float(state, ATTR_TEMPERATURE)
+        target = self._temp(state, ATTR_TEMPERATURE)
         active = (
             state is not None
             and state.state in ("heat", "heat_cool", "auto")
@@ -1669,7 +1709,9 @@ class HeatWiseController:
             _LOGGER.debug("HeatWise %s: no forecast from %s: %s", self.name, eid, err)
             return
         items = (answer or {}).get(eid, {}).get("forecast") if isinstance(answer, dict) else None
-        self.forecast = parse_forecast(items)
+        weather = self._state(eid)
+        unit = (weather.attributes.get("temperature_unit") if weather else None) or ha_unit(self.hass)
+        self.forecast = [(when, to_celsius(temp, unit)) for when, temp in parse_forecast(items)]
 
     def _outdoor_at(self, when: datetime) -> float | None:
         """Forecast temperature at a time, or the outdoor reading now."""
@@ -1722,6 +1764,11 @@ class HeatWiseController:
         )
 
     # ----------------------------------------------------------- notifications
+    def format_temp(self, celsius: float) -> str:
+        """A temperature for a message, in the unit set in Home Assistant."""
+        unit = ha_unit(self.hass)
+        return f"{round(from_celsius(celsius, unit), 1):g} {unit_symbol(unit)}"
+
     async def notify(self, title: str, message: str, extra: list[str] | None = None) -> None:
         targets = list(dict.fromkeys(self.config.get(CONF_NOTIFY, []) + (extra or [])))
         for target in targets:
@@ -2072,9 +2119,12 @@ class HeatWiseController:
         if state is None or state.state in (STATE_UNAVAILABLE, STATE_UNKNOWN):
             return
         attrs = state.attributes
-        step = float(attrs.get("target_temp_step") or 0.5)
-        low = float(attrs.get("min_temp", 5))
-        high = float(attrs.get("max_temp", 35))
+        # thermostats take and show temperatures in the unit set in Home Assistant
+        unit = ha_unit(self.hass)
+        temperature = from_celsius(temperature, unit)
+        step = float(attrs.get("target_temp_step") or (0.5 if unit == "°C" else 1.0))
+        low = float(attrs.get("min_temp", from_celsius(5, unit)))
+        high = float(attrs.get("max_temp", from_celsius(35, unit)))
         value = round(round(temperature / step) * step, 2)
         value = min(max(value, low), high)
 

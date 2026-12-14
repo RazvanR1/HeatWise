@@ -83,6 +83,11 @@ COP(afară) = COP la 7 °C + 0,08 × (afară − 7), minim 1,5
 - *Opțional:* senzor de temperatură exterioară (sau o entitate de vreme), senzori de temperatură în
   camere, senzori de fereastră, un ajutor Program, prețurile la gaz și curent și o priză inteligentă
   cu măsurare pe centrală.
+- Celsius sau Fahrenheit: HeatWise lucrează intern în °C și convertește la intrare și la ieșire cu
+  conversia de unități a Home Assistant. Într-o casă setată pe °F setările se văd și se introduc în °F
+  (nivelurile implicite devin 70 / 64 / 61 / 45 °F), citirile senzorilor, termostatelor și ale vremii
+  sunt convertite din unitatea lor, iar țintele trimise termostatelor sunt în °F. Temperaturile din acest
+  README sunt în °C. Orele de arzător pe grad-zi rămân în °C.
 
 ## Instalare
 
@@ -110,7 +115,7 @@ dezactivează automatizările vechi de încălzire și pornește **Control HeatW
 | Opțiune | Implicit | Ce face |
 |---|---|---|
 | Termostatul principal | — | Termostatul centralei. Lasă gol pentru o casă încălzită doar cu AC. |
-| Când HeatWise nu conduce | păstrează | Ce face termostatul principal când Home Assistant se oprește, când e oprit controlul sau când e șters HeatWise: păstrează ultima temperatură, o temperatură fixă sau un preset al termostatului (de ex. programul lui propriu, pus înapoi când revine HeatWise). La oprirea Home Assistant se aplică doar dacă pornești asta (un restart arată la fel). Când HeatWise găsește termostatul pe acel preset, îl trece înapoi pe manual. |
+| Când HeatWise nu conduce | păstrează | Ce face termostatul principal când Home Assistant se oprește, când e oprit controlul sau când e șters HeatWise: păstrează ultima temperatură, o temperatură fixă sau un preset al termostatului (de ex. programul lui propriu, pus înapoi când revine HeatWise). La oprirea Home Assistant se aplică doar dacă pornești asta (un restart arată la fel). Când HeatWise preia din nou controlul, pune înapoi doar presetul pe care îl avea termostatul înainte sau *manual* dacă termostatul îl are; altfel lasă presetul cum e și îți trimite o notificare. |
 | Persoane | — | Temperatura „plecat” când nu e nimeni acasă. Fără persoane, HeatWise consideră că e cineva acasă. |
 | Program | — | Pornit = confort, oprit = eco. Fără el: confort cât e cineva acasă. |
 | Confort / Eco / Plecat / Îngheț | 21 / 18 / 16 / 7 °C | Nivelurile de temperatură. Camerele pot avea confort, eco și plecat proprii. |
@@ -184,6 +189,8 @@ dezactivează automatizările vechi de încălzire și pornește **Control HeatW
 - Fără cloud, fără telemetrie. HeatWise doar citește și comandă entități din Home Assistant-ul tău.
 - Starea lui (preseturi, modificări manuale, timpul arzătorului) e păstrată în `.storage` al Home Assistant.
 - Panoul vorbește doar cu Home Assistant, prin API-ul websocket al Home Assistant.
+- Fișierul de diagnostic nu conține numele casei, persoanele, destinatarii notificărilor, senzorii de
+  sosire și cine vine acasă, ca să poată fi atașat la un issue public.
 
 ## Limitări actuale
 
