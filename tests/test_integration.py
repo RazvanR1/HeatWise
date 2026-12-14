@@ -238,6 +238,9 @@ async def test_panel_and_status_api(hass: HomeAssistant, hass_ws_client) -> None
     assert [z["climate"] for z in house["zones"]] == ["climate.heatwise_home", "climate.heatwise_kitchen"]
     assert house["zones"][1]["kind"] == "trv"
     assert house["entities"]["control"] == "switch.heatwise_home_heatwise_control"
+    assert house["batteries"] == []
+    decision = hass.states.get(house["entities"]["decision"])
+    assert decision.attributes["day_off"] is None  # no workday sensor set
 
     await hass.config_entries.async_unload(entry.entry_id)
     await hass.async_block_till_done()
