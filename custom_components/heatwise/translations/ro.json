@@ -207,10 +207,14 @@
           "eco_temp": "Eco (gol = ca la casă)",
           "away_temp": "Plecat (gol = ca la casă)",
           "trv_follow_boiler": "Capetele copiază termostatul principal",
-          "ac_power_sensors": "Senzori de putere AC (opțional)"
+          "ac_power_sensors": "Senzori de putere AC (opțional)",
+          "trv_calibrate": "Corectează capetele după senzorul camerei",
+          "trv_exercise": "Deschide complet capetele o dată pe săptămână"
         },
         "data_description": {
-          "ac_power_sensors": "Prize inteligente sau contoare cu puterea AC-urilor din cameră. HeatWise numără energia și costul cât încălzesc."
+          "ac_power_sensors": "Prize inteligente sau contoare cu puterea AC-urilor din cameră. HeatWise numără energia și costul cât încălzesc.",
+          "trv_calibrate": "Cu un senzor de temperatură în cameră: capul de pe calorifer măsoară mai cald decât camera și se închide prea devreme. HeatWise îi mută temperatura setată cu diferența (cel mult 3 °C), ca să ajungă camera la țintă. Oprește-o pentru un cap care folosește deja senzorul camerei (mod senzor extern).",
+          "trv_exercise": "Lunea la 10:00, 5 minute, ca să nu se blocheze pinii robinetelor, și vara."
         }
       },
       "zone": {
@@ -228,11 +232,15 @@
           "eco_temp": "Eco (gol = ca la casă)",
           "away_temp": "Plecat (gol = ca la casă)",
           "trv_follow_boiler": "Capetele copiază termostatul principal",
-          "ac_power_sensors": "Senzori de putere AC (opțional)"
+          "ac_power_sensors": "Senzori de putere AC (opțional)",
+          "trv_calibrate": "Corectează capetele după senzorul camerei",
+          "trv_exercise": "Deschide complet capetele o dată pe săptămână"
         },
         "data_description": {
           "ac_power_sensors": "Prize inteligente sau contoare cu puterea AC-urilor din cameră. HeatWise numără energia și costul cât încălzesc.",
-          "humidity_sensor": "Opțional. Cu el HeatWise ține camera caldă contra mucegaiului când umiditatea stă mare."
+          "humidity_sensor": "Opțional. Cu el HeatWise ține camera caldă contra mucegaiului când umiditatea stă mare.",
+          "trv_calibrate": "Cu un senzor de temperatură în cameră: capul de pe calorifer măsoară mai cald decât camera și se închide prea devreme. HeatWise îi mută temperatura setată cu diferența (cel mult 3 °C), ca să ajungă camera la țintă. Oprește-o pentru un cap care folosește deja senzorul camerei (mod senzor extern).",
+          "trv_exercise": "Lunea la 10:00, 5 minute, ca să nu se blocheze pinii robinetelor, și vara."
         }
       },
       "edit_zone": {
@@ -303,7 +311,8 @@
           "notify_targets": "Trimite la",
           "notify_window_targets": "Trimite alertele de fereastră, umiditate și aerisire și la",
           "notify_window": "Fereastră deschisă",
-          "notify_offline": "Termostat, cap sau AC care nu mai răspunde (15 min)",
+          "notify_offline": "Termostat, cap sau AC care nu mai răspunde (15 min) sau nu preia o temperatură",
+          "notify_battery": "Baterie descărcată la un cap, senzor sau termostat (sub 20 %)",
           "weekly_report": "Raport săptămânal duminica la 19:00 (gaz, curent, cost)",
           "meter_reminder_days": "Amintește-mi să citesc contorul de gaz la fiecare (zile)"
         },

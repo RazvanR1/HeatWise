@@ -88,6 +88,11 @@ class DecisionSensor(HeatWiseEntity, SensorEntity):
             "preheating": [
                 self.controller.zone_name(zid) for zid, on in self.controller.preheating.items() if on
             ],
+            "valve_offset": {
+                eid: off for eid, off in self.controller.trv_offsets.items()
+            },
+            "valve_exercise": self.controller.exercise_until is not None,
+            "low_battery": sorted(eid for eid, low in self.controller.battery_low.items() if low),
             "stopped_early": [
                 self.controller.zone_name(zid) for zid, on in self.controller.coasting.items() if on
             ],

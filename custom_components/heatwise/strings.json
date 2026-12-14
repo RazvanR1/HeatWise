@@ -207,10 +207,14 @@
           "eco_temp": "Eco (empty = house)",
           "away_temp": "Away (empty = house)",
           "trv_follow_boiler": "Valves copy the main thermostat",
-          "ac_power_sensors": "AC power sensors (optional)"
+          "ac_power_sensors": "AC power sensors (optional)",
+          "trv_calibrate": "Correct the valves with the room sensor",
+          "trv_exercise": "Open the valves fully once a week"
         },
         "data_description": {
-          "ac_power_sensors": "Smart plugs or meters with the power of the ACs in this room. HeatWise counts their energy and cost while they heat."
+          "ac_power_sensors": "Smart plugs or meters with the power of the ACs in this room. HeatWise counts their energy and cost while they heat.",
+          "trv_calibrate": "With a room temperature sensor: a valve on the radiator reads warmer than the room and closes too early. HeatWise moves its setpoint by the difference (at most 3 °C), so the room reaches the target. Turn it off for a valve that already uses the room sensor (external sensor mode).",
+          "trv_exercise": "Mondays at 10:00 for 5 minutes, so the valve pins do not get stuck, also in summer."
         }
       },
       "zone": {
@@ -228,11 +232,15 @@
           "eco_temp": "Eco (empty = house)",
           "away_temp": "Away (empty = house)",
           "trv_follow_boiler": "Valves copy the main thermostat",
-          "ac_power_sensors": "AC power sensors (optional)"
+          "ac_power_sensors": "AC power sensors (optional)",
+          "trv_calibrate": "Correct the valves with the room sensor",
+          "trv_exercise": "Open the valves fully once a week"
         },
         "data_description": {
           "ac_power_sensors": "Smart plugs or meters with the power of the ACs in this room. HeatWise counts their energy and cost while they heat.",
-          "humidity_sensor": "Optional. With it HeatWise keeps this room warm against mould when the humidity stays high."
+          "humidity_sensor": "Optional. With it HeatWise keeps this room warm against mould when the humidity stays high.",
+          "trv_calibrate": "With a room temperature sensor: a valve on the radiator reads warmer than the room and closes too early. HeatWise moves its setpoint by the difference (at most 3 °C), so the room reaches the target. Turn it off for a valve that already uses the room sensor (external sensor mode).",
+          "trv_exercise": "Mondays at 10:00 for 5 minutes, so the valve pins do not get stuck, also in summer."
         }
       },
       "edit_zone": {
@@ -303,7 +311,8 @@
           "notify_targets": "Send to",
           "notify_window_targets": "Also send window, humidity and airing alerts to",
           "notify_window": "Window opened",
-          "notify_offline": "Thermostat, valve or AC stops responding (15 min)",
+          "notify_offline": "Thermostat, valve or AC stops responding (15 min) or does not take a temperature",
+          "notify_battery": "Low battery on a valve, sensor or thermostat (below 20 %)",
           "weekly_report": "Weekly report on Sunday at 19:00 (gas, electricity, cost)",
           "meter_reminder_days": "Remind me to read the gas meter every (days)"
         },

@@ -18,6 +18,8 @@ from homeassistant.const import (
     STATE_UNKNOWN,
 )
 from homeassistant.core import Event, HomeAssistant, State, callback
+from homeassistant.helpers import device_registry as dr
+from homeassistant.helpers import entity_registry as er
 from homeassistant.helpers.dispatcher import async_dispatcher_send
 from homeassistant.helpers.event import (
     async_call_later,
@@ -105,6 +107,12 @@ from .const import (
     CONF_NOTIFY,
     CONF_NOTIFY_WINDOW_TARGETS,
     CONF_NOTIFY_OFFLINE,
+    CONF_NOTIFY_BATTERY,
+    CONF_ZONE_TRV_CALIBRATE,
+    CONF_ZONE_TRV_EXERCISE,
+    DELIVERY_ATTEMPTS,
+    DELIVERY_MINUTES,
+    EXERCISE_MINUTES,
     CONF_NOTIFY_WINDOW,
     CONF_OUTDOOR,
     CONF_OVERRIDE_MINUTES,
@@ -190,6 +198,7 @@ from .burner import (
     split_hot_water,
     update_power_ref,
 )
+from .devices import Delivery, battery_low, delivery_failed, exercise_due, track_delivery, trv_offset
 from .equipment import Equipment
 from .equipment import resolve as resolve_equipment
 from .runlog import AC_PREFIX, DEVICE_BOILER, add_slice, run_kind
@@ -357,6 +366,11 @@ class HeatWiseController:
         self.window_detector = WindowDetector()
         self.windows_detected: dict[str, bool] = {}
         self._offline_notified: set[str] = set()
+        self.trv_offsets: dict[str, float] = {}  # valve entity -> °C it reads above the room
+        self._deliveries: dict[str, Delivery] = {}
+        self.exercise_until: datetime | None = None
+        self._exercise_done: str | None = None  # local date of the last valve exercise
+        self.battery_low: dict[str, bool] = {}  # battery entity -> low (reported)
         self._ac_power_last: dict[str, tuple[float, datetime]] = {}
         self.gas_rate_learned: float | None = None
         self.gas_calibrations = 0
@@ -518,6 +532,8 @@ class HeatWiseController:
             for k, v in data.get("heat_samples", {}).items()
         }
         self.cool_rates = {k: float(v) for k, v in data.get("cool_rates", {}).items()}
+        self._exercise_done = data.get("exercise_done")
+        self.battery_low = {eid: True for eid in data.get("battery_low", [])}
         self._empty_since = dt_util.parse_datetime(data.get("empty_since") or "")
         # humidity counters survive a restart, so a reboot does not reset the 2 h wait
         for zid, item in data.get("mould", {}).items():
@@ -667,6 +683,8 @@ class HeatWiseController:
             "heat_rates": self.heat_rates,
             "heat_samples": self.heat_samples,
             "cool_rates": self.cool_rates,
+            "exercise_done": self._exercise_done,
+            "battery_low": sorted(eid for eid, low in self.battery_low.items() if low),
             "empty_since": self._empty_since.isoformat() if self._empty_since else None,
             "mould": {
                 zid: {
@@ -738,6 +756,7 @@ class HeatWiseController:
             for eid in zone.get(CONF_ZONE_AC_POWER, []):
                 self._integrate_ac_power(zone, eid, self.hass.states.get(eid))
         self.hass.async_create_task(self._check_offline())
+        self.hass.async_create_task(self._check_batteries())
         self.async_schedule_evaluate(delay=0)
 
     @callback
@@ -2172,6 +2191,7 @@ class HeatWiseController:
             outdoor_ahead_min=ahead_min,
             long_away_temp=self._long_away_temp(),
         )
+        self._update_device_care()
         for zid in states:
             self._learn_heat(zid)
             self._learn_cool(zid, states[zid])
@@ -2206,9 +2226,94 @@ class HeatWiseController:
                 continue
             if zp.trv_target is not None:
                 for trv in zone.get(CONF_ZONE_TRVS, []):
-                    await self._set_temperature(trv, zp.trv_target, turn_on=True)
+                    await self._set_temperature(trv, self._trv_setpoint(zone, trv, zp.trv_target), turn_on=True)
             for ac in zone.get(CONF_ZONE_ACS, []):
                 await self._apply_ac(ac, zp)
+
+    def _trv_setpoint(self, zone: dict[str, Any], trv: str, target: float) -> float:
+        """The setpoint a valve gets: opened fully for the weekly exercise, else
+        moved by how much warmer the valve reads than the room sensor."""
+        if self.exercise_until is not None and zone.get(CONF_ZONE_TRV_EXERCISE, True):
+            return 35.0  # clamped to the valve's maximum
+        if target <= self._zone_temps(zone).frost:
+            return target  # closed stays closed
+        offset = self.trv_offsets.get(trv)
+        if offset is None or not self._calibrates(zone):
+            return target
+        return target + offset
+
+    def _calibrates(self, zone: dict[str, Any]) -> bool:
+        return bool(zone.get(CONF_ZONE_SENSOR)) and zone.get(CONF_ZONE_TRV_CALIBRATE, True)
+
+    @callback
+    def _update_device_care(self) -> None:
+        """Valve offsets against the room sensor, and the weekly valve exercise."""
+        for zone in self.zones:
+            trvs = zone.get(CONF_ZONE_TRVS, [])
+            if not trvs or not self._calibrates(zone):
+                for trv in trvs:
+                    self.trv_offsets.pop(trv, None)
+                continue
+            room = self._temp(self._state(zone.get(CONF_ZONE_SENSOR)))
+            for trv in trvs:
+                reading = self._temp(self._state(trv), "current_temperature")
+                offset = trv_offset(self.trv_offsets.get(trv), reading, room)
+                if offset is not None:
+                    self.trv_offsets[trv] = offset
+        now = dt_util.utcnow()
+        if self.exercise_until is not None and now >= self.exercise_until:
+            self.exercise_until = None
+            _LOGGER.info("HeatWise valve exercise done")
+        local = dt_util.now()
+        if self.exercise_until is None and exercise_due(local, self._exercise_done):
+            if any(z.get(CONF_ZONE_TRVS) and z.get(CONF_ZONE_TRV_EXERCISE, True) for z in self.zones):
+                self.exercise_until = now + timedelta(minutes=EXERCISE_MINUTES)
+                _LOGGER.info("HeatWise valve exercise: opening the radiator valves for %s minutes", EXERCISE_MINUTES)
+            self._exercise_done = local.date().isoformat()
+            self._save()
+
+    def _battery_entities(self) -> dict[str, str]:
+        """Battery entities of the devices HeatWise uses, with the device name."""
+        c = self.config
+        ids = list(self._devices())
+        ids += [c[k] for k in (CONF_HOUSE_SENSOR, CONF_HOUSE_HUMIDITY) if c.get(k)]
+        ids += c.get(CONF_WINDOWS, [])
+        for zone in self.zones:
+            ids += [zone[k] for k in (CONF_ZONE_SENSOR, CONF_ZONE_HUMIDITY) if zone.get(k)]
+            ids += zone.get(CONF_WINDOWS, [])
+        ent_reg = er.async_get(self.hass)
+        dev_reg = dr.async_get(self.hass)
+        found: dict[str, str] = {}
+        for device_id in {e.device_id for eid in ids if (e := ent_reg.async_get(eid)) and e.device_id}:
+            device = dev_reg.async_get(device_id)
+            name = (device.name_by_user or device.name) if device else None
+            for entry in er.async_entries_for_device(ent_reg, device_id):
+                if entry.domain not in ("sensor", "binary_sensor") or entry.disabled_by:
+                    continue
+                if (entry.device_class or entry.original_device_class) == "battery":
+                    found[entry.entity_id] = name or entry.entity_id
+        return found
+
+    async def _check_batteries(self) -> None:
+        if not self.config.get(CONF_NOTIFY_BATTERY, True):
+            return
+        changed = False
+        for eid, device in self._battery_entities().items():
+            state = self._state(eid)
+            was = self.battery_low.get(eid, False)
+            low = battery_low(state.state if state is not None else None, was)
+            if low is None or low == was:
+                continue
+            self.battery_low[eid] = low
+            changed = True
+            if low and self.config.get(CONF_NOTIFY):
+                level = f"{float(state.state):.0f} %" if eid.startswith("sensor.") else "!"
+                await self.notify(
+                    notify_text("battery_title", self.language),
+                    notify_text("battery", self.language, device=device, level=level),
+                )
+        if changed:
+            self._save()
 
     async def _apply_ac(self, entity_id: str, zp: engine.ZonePlan) -> None:
         state = self._state(entity_id)
@@ -2261,9 +2366,26 @@ class HeatWiseController:
             await self._call("climate", "set_preset_mode", {ATTR_ENTITY_ID: entity_id, "preset_mode": "manual"})
 
         current = _float(state, ATTR_TEMPERATURE)
-        if current is not None and abs(current - value) < step / 2:
+        now = dt_util.utcnow()
+        pending = track_delivery(self._deliveries.get(entity_id), value, current, step, now)
+        if pending is None:
+            self._deliveries.pop(entity_id, None)
             return
-        self._last_sent[entity_id] = (value, dt_util.utcnow())
+        self._deliveries[entity_id] = pending
+        if delivery_failed(pending, DELIVERY_ATTEMPTS, DELIVERY_MINUTES, now):
+            pending.notified = True
+            _LOGGER.warning("HeatWise: %s does not take %s after %s attempts", entity_id, value, pending.attempts)
+            if self.config.get(CONF_NOTIFY_OFFLINE, True) and self.config.get(CONF_NOTIFY):
+                self.hass.async_create_task(
+                    self.notify(
+                        notify_text("command_title", self.language),
+                        notify_text(
+                            "command", self.language, device=state.name,
+                            temp=f"{value:g} {unit_symbol(unit)}", attempts=pending.attempts,
+                        ),
+                    )
+                )
+        self._last_sent[entity_id] = (value, now)
         await self._call(
             "climate", "set_temperature", {ATTR_ENTITY_ID: entity_id, ATTR_TEMPERATURE: value}
         )
@@ -2317,6 +2439,10 @@ class HeatWiseController:
             "empty_since": self._empty_since.isoformat() if self._empty_since else None,
             "heat_sessions": {k: [v[0].isoformat(), v[1], v[2]] for k, v in self._heat_sessions.items()},
             "preheating": self.preheating,
+            "trv_offsets": self.trv_offsets,
+            "deliveries": {eid: vars(d) | {"first": d.first.isoformat()} for eid, d in self._deliveries.items()},
+            "exercise": {"until": self.exercise_until.isoformat() if self.exercise_until else None, "done": self._exercise_done},
+            "battery_low": self.battery_low,
             "coasting": self.coasting,
             "cool_sessions": {
                 k: [v[0].isoformat(), v[1], round(v[2] / v[3], 1) if v[3] else None]
