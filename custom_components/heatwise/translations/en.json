@@ -212,6 +212,8 @@
           "window_sensors": "Window sensors",
           "schedule_entity": "Own schedule (empty = follow the house)",
           "schedule_offday": "Own schedule on weekends and holidays",
+          "persons": "People of this room",
+          "arrival_sensors": "Distance of this room's people",
           "comfort_temp": "Comfort (empty = house)",
           "eco_temp": "Eco (empty = house)",
           "away_temp": "Away (empty = house)",
@@ -224,7 +226,9 @@
           "ac_power_sensors": "Smart plugs or meters with the power of the ACs in this room. HeatWise counts their energy and cost while they heat.",
           "trv_calibrate": "With a room temperature sensor: a valve on the radiator reads warmer than the room and closes too early. HeatWise moves its setpoint by the difference (at most 3 °C), so the room reaches the target. Turn it off for a valve that already uses the room sensor (external sensor mode).",
           "trv_exercise": "Mondays at 10:00 for 5 minutes, so the valve pins do not get stuck, also in summer.",
-          "schedule_offday": "Optional, with the workday sensor. When the workday sensor is off (a weekend day or a holiday) this schedule is used instead."
+          "schedule_offday": "Optional, with the workday sensor. When the workday sensor is off (a weekend day or a holiday) this schedule is used instead.",
+          "persons": "Optional. Link the people who use this room (e.g. a child away at university): the room then goes to away, nearby eco and arrival warm-up by their presence alone, whoever else is home. Empty: the room follows the whole house.",
+          "arrival_sensors": "Optional. Their Proximity distance sensors, for the nearby eco and the warm-up when they head home. The limits are the ones set under Smart start."
         }
       },
       "zone": {
@@ -239,6 +243,8 @@
           "window_sensors": "Window sensors",
           "schedule_entity": "Own schedule (empty = follow the house)",
           "schedule_offday": "Own schedule on weekends and holidays",
+          "persons": "People of this room",
+          "arrival_sensors": "Distance of this room's people",
           "comfort_temp": "Comfort (empty = house)",
           "eco_temp": "Eco (empty = house)",
           "away_temp": "Away (empty = house)",
@@ -252,7 +258,9 @@
           "humidity_sensor": "Optional. With it HeatWise keeps this room warm against mould when the humidity stays high.",
           "trv_calibrate": "With a room temperature sensor: a valve on the radiator reads warmer than the room and closes too early. HeatWise moves its setpoint by the difference (at most 3 °C), so the room reaches the target. Turn it off for a valve that already uses the room sensor (external sensor mode).",
           "trv_exercise": "Mondays at 10:00 for 5 minutes, so the valve pins do not get stuck, also in summer.",
-          "schedule_offday": "Optional, with the workday sensor. When the workday sensor is off (a weekend day or a holiday) this schedule is used instead."
+          "schedule_offday": "Optional, with the workday sensor. When the workday sensor is off (a weekend day or a holiday) this schedule is used instead.",
+          "persons": "Optional. Link the people who use this room (e.g. a child away at university): the room then goes to away, nearby eco and arrival warm-up by their presence alone, whoever else is home. Empty: the room follows the whole house.",
+          "arrival_sensors": "Optional. Their Proximity distance sensors, for the nearby eco and the warm-up when they head home. The limits are the ones set under Smart start."
         }
       },
       "edit_zone": {

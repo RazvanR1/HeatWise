@@ -130,6 +130,9 @@ class HeatWiseClimate(HeatWiseEntity, ClimateEntity):
                     attrs["demand"] = zp.demand
                     attrs["valve_target"] = zp.trv_target
                     attrs["ac_action"] = zp.ac_action
+                if self.zone_id in c.zone_home:
+                    # the room is linked to its own people
+                    attrs["people_home"] = c.zone_home[self.zone_id]
         override = c.override_of(self.zone_id)
         if override:
             attrs["manual_until"] = override[1]

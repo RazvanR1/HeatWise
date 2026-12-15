@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.5.0 - unreleased
+
+### Rooms for their own people
+
+- A room can be linked to the people who use it (room options: "People of this room" and, optional, "Distance of this room's people"). Its away level, long absence, nearby eco and warm-up when they head home then follow only them, whoever else is home: a son away at university keeps his radiator low until he is on his way home, while the rest of the house stays on its schedule. The away delay, the nearby and warm-up distances and the long absence settings are the house ones
+- When they are home and the rest of the house is away, their room keeps its schedule (a valve room can still call the boiler, without warming the whole house up)
+- New reasons: "This room's people are away / away for long / close by / on the way home". Room thermostats get a `people_home` attribute
+- Rooms without linked people work as before
+
 ## 1.4.1 - unreleased
 
 ### New panel look

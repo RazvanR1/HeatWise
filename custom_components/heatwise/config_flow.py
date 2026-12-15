@@ -496,6 +496,8 @@ def zone_schema(values: dict[str, Any], unit: str = CELSIUS) -> vol.Schema:
             _opt(CONF_WINDOWS, values): WINDOWS,
             _opt(CONF_SCHEDULE, values): SCHEDULE,
             _opt(CONF_SCHEDULE_OFFDAY, values): SCHEDULE,
+            _opt(CONF_PERSONS, values): PERSONS,
+            _opt(CONF_ARRIVAL_SENSORS, values): DISTANCES,
             _opt(CONF_COMFORT, values): _temp(unit=unit),
             _opt(CONF_ECO, values): _temp(unit=unit),
             _opt(CONF_AWAY, values): _temp(unit=unit),
