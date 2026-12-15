@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.8.0
+
+### Dashboard card
+
+- New HeatWise card for any dashboard: the house temperature and target with + and −, what HeatWise is doing, the modes (Schedule, Comfort, Eco, Away, Boost), one line per room and the heating cost today and this month
+- It comes with the integration and loads by itself: Edit dashboard → Add card → HeatWise, no resource to add and nothing to install from HACS frontend
+- A visual editor picks the house (when there are several) and hides the modes, rooms or cost. In YAML: `type: custom:heatwise-card` with `house`, `show_presets`, `show_rooms`, `show_cost`
+- Tap the house name to open the HeatWise panel, a room or the temperature for its details. Shown in the HeatWise language or the language of Home Assistant
+
 ## 1.7.0
 
 ### Damp and mould
