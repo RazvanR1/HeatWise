@@ -161,6 +161,8 @@
           "gas_price": "Prezzo del gas per kWh (senza sensore)",
           "electricity_price_entity": "Sensore del prezzo dell'elettricità (per kWh)",
           "electricity_price": "Prezzo dell'elettricità per kWh (senza sensore)",
+          "electricity_tariff": "Prezzo dell'elettricità per fascia oraria (facoltativo)",
+          "electricity_price_offday": "Prezzo dell'elettricità nel weekend e nei festivi (facoltativo)",
           "boiler_while_ac": "Resto della casa mentre i condizionatori scaldano",
           "ac_start_below": "Avvia il condizionatore tanto sotto l'obiettivo (gradi)",
           "ac_stop_above": "Ferma il condizionatore tanto sopra l'obiettivo (gradi)",
@@ -170,7 +172,9 @@
           "boiler_while_ac": "Cosa mantiene il termostato principale mentre i condizionatori scaldano le loro stanze. Vuoto: la temperatura di assenza. Mai sopra quanto chiede il programma della casa.",
           "ac_start_below": "Il condizionatore parte quando la stanza è tanto sotto il suo obiettivo. Almeno 0,3, così non si accende e spegne troppo spesso.",
           "ac_stop_above": "Il condizionatore si ferma quando la stanza raggiunge l'obiettivo più questo valore. 0: si ferma esattamente all'obiettivo.",
-          "ac_once_per_period": "Quando una stanza raggiunge l'obiettivo, il suo condizionatore resta spento fino alla fascia successiva del programma (il mattino o la sera dopo), anche se nel frattempo la stanza si raffredda."
+          "ac_once_per_period": "Quando una stanza raggiunge l'obiettivo, il suo condizionatore resta spento fino alla fascia successiva del programma (il mattino o la sera dopo), anche se nel frattempo la stanza si raffredda.",
+          "electricity_tariff": "Per una tariffa a fasce (giorno/notte o di punta): intervalli con il loro prezzo per kWh, es. 07:00-22:00=1.20; 22:00-07:00=0.75. Un intervallo può superare la mezzanotte. Le ore non indicate usano il prezzo sopra. Un sensore di prezzo, se scelto, ha la precedenza.",
+          "electricity_price_offday": "Il prezzo di tutta la giornata nel weekend e nei festivi (secondo il sensore dei giorni lavorativi, altrimenti sabato e domenica), per le tariffe economiche tutto il weekend."
         }
       },
       "power": {
@@ -350,7 +354,8 @@
       }
     },
     "error": {
-      "zone_needs_device": "Aggiungi almeno una valvola termostatica o un condizionatore."
+      "zone_needs_device": "Aggiungi almeno una valvola termostatica o un condizionatore.",
+      "invalid_tariff": "Scrivi gli intervalli così: 07:00-22:00=1.20; 22:00-07:00=0.75"
     }
   },
   "selector": {

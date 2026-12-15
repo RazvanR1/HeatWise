@@ -161,6 +161,8 @@
           "gas_price": "Gas price per kWh (if no sensor)",
           "electricity_price_entity": "Electricity price sensor (per kWh)",
           "electricity_price": "Electricity price per kWh (if no sensor)",
+          "electricity_tariff": "Electricity price by time of day (optional)",
+          "electricity_price_offday": "Electricity price on weekends and holidays (optional)",
           "boiler_while_ac": "Rest of the house while the ACs heat",
           "ac_start_below": "Start the AC this much below the target (degrees)",
           "ac_stop_above": "Stop the AC this much above the target (degrees)",
@@ -170,7 +172,9 @@
           "boiler_while_ac": "What the main thermostat keeps while the air conditioners heat their rooms. Empty: the away temperature. Never above what the house schedule asks for.",
           "ac_start_below": "The AC starts when the room is this much below its target. Keep it at least 0.3 so the AC does not start and stop too often.",
           "ac_stop_above": "The AC stops when the room reaches its target plus this. 0: it stops right at the target.",
-          "ac_once_per_period": "When a room reaches its target, its AC stays off until the next period of its schedule (the next morning or evening), even if the room cools down meanwhile."
+          "ac_once_per_period": "When a room reaches its target, its AC stays off until the next period of its schedule (the next morning or evening), even if the room cools down meanwhile.",
+          "electricity_tariff": "For a day/night or peak tariff: intervals with their price per kWh, e.g. 07:00-22:00=1.20; 22:00-07:00=0.75. An interval may run past midnight. Hours left out use the price above. A price sensor, if set, wins.",
+          "electricity_price_offday": "The whole day's price on weekends and holidays (by the workday sensor, else Saturday and Sunday), for tariffs that are cheap all weekend."
         }
       },
       "power": {
@@ -350,7 +354,8 @@
       }
     },
     "error": {
-      "zone_needs_device": "Add at least one radiator valve or air conditioner."
+      "zone_needs_device": "Add at least one radiator valve or air conditioner.",
+      "invalid_tariff": "Write the intervals as 07:00-22:00=1.20; 22:00-07:00=0.75"
     }
   },
   "selector": {

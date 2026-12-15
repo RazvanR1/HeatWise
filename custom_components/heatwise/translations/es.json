@@ -161,6 +161,8 @@
           "gas_price": "Precio del gas por kWh (sin sensor)",
           "electricity_price_entity": "Sensor del precio de la electricidad (por kWh)",
           "electricity_price": "Precio de la electricidad por kWh (sin sensor)",
+          "electricity_tariff": "Precio de la electricidad por horas (opcional)",
+          "electricity_price_offday": "Precio de la electricidad en fines de semana y festivos (opcional)",
           "boiler_while_ac": "Resto de la casa mientras calientan los aires acondicionados",
           "ac_start_below": "Arrancar el aire acondicionado tanto por debajo del objetivo (grados)",
           "ac_stop_above": "Parar el aire acondicionado tanto por encima del objetivo (grados)",
@@ -170,7 +172,9 @@
           "boiler_while_ac": "Lo que mantiene el termostato principal mientras los aires acondicionados calientan sus habitaciones. Vacío: la temperatura de ausencia. Nunca por encima de lo que pide el horario de la casa.",
           "ac_start_below": "El aire acondicionado arranca cuando la habitación está tanto por debajo de su objetivo. Al menos 0,3 para que no arranque y pare demasiado a menudo.",
           "ac_stop_above": "El aire acondicionado se para cuando la habitación alcanza su objetivo más este valor. 0: se para justo en el objetivo.",
-          "ac_once_per_period": "Cuando una habitación alcanza su objetivo, su aire acondicionado sigue apagado hasta el siguiente tramo de su horario (la mañana o tarde siguiente), aunque la habitación se enfríe mientras tanto."
+          "ac_once_per_period": "Cuando una habitación alcanza su objetivo, su aire acondicionado sigue apagado hasta el siguiente tramo de su horario (la mañana o tarde siguiente), aunque la habitación se enfríe mientras tanto.",
+          "electricity_tariff": "Para una tarifa con discriminación horaria: intervalos con su precio por kWh, p. ej. 07:00-22:00=1.20; 22:00-07:00=0.75. Un intervalo puede pasar de medianoche. Las horas que falten usan el precio de arriba. Un sensor de precio, si se elige, tiene prioridad.",
+          "electricity_price_offday": "El precio de todo el día en fines de semana y festivos (según el sensor de días laborables, si no sábado y domingo), para tarifas baratas todo el fin de semana."
         }
       },
       "power": {
@@ -350,7 +354,8 @@
       }
     },
     "error": {
-      "zone_needs_device": "Añade al menos una válvula de radiador o un aire acondicionado."
+      "zone_needs_device": "Añade al menos una válvula de radiador o un aire acondicionado.",
+      "invalid_tariff": "Escribe los intervalos así: 07:00-22:00=1.20; 22:00-07:00=0.75"
     }
   },
   "selector": {

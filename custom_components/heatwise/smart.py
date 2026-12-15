@@ -6,6 +6,7 @@ Kept free of Home Assistant state handling where possible so they are easy to te
 from __future__ import annotations
 
 import math
+import re
 from datetime import datetime, timedelta
 from typing import Any
 
@@ -107,6 +108,49 @@ def absolute_humidity(temp: float, rh: float) -> float:
     """Grams of water per m³ of air at ``temp`` °C and ``rh`` % relative humidity."""
     saturation = 6.112 * math.exp(17.67 * temp / (temp + 243.5))  # hPa
     return saturation * rh * 2.1674 / (273.15 + temp)
+
+
+_TARIFF_PART = re.compile(r"^\s*(\d{1,2}):(\d{2})\s*-\s*(\d{1,2}):(\d{2})\s*=\s*(\d+(?:[.,]\d+)?)\s*$")
+
+
+def parse_tariff(text: str | None) -> list[tuple[int, int, float]]:
+    """Time-of-use price intervals as (start minute, end minute, price).
+
+    Written as ``07:00-22:00=1.20; 22:00-07:00=0.75`` (also separated by new
+    lines or commas between intervals). An interval may run past midnight,
+    ``24:00`` is the end of the day. Raises ValueError on anything else.
+    """
+    parts = [p for p in re.split(r"[;\n]+", text or "") if p.strip()]
+    out: list[tuple[int, int, float]] = []
+    for part in parts:
+        match = _TARIFF_PART.match(part)
+        if not match:
+            raise ValueError(part.strip())
+        h1, m1, h2, m2 = (int(match.group(i)) for i in range(1, 5))
+        start, end = h1 * 60 + m1, h2 * 60 + m2
+        if h1 > 23 or m1 > 59 or m2 > 59 or end > 24 * 60 or start == end:
+            raise ValueError(part.strip())
+        out.append((start, end, float(match.group(5).replace(",", "."))))
+    return out
+
+
+def tariff_price(tariff: list[tuple[int, int, float]], minute: int) -> float | None:
+    """The price at ``minute`` of the day (None in an hour the tariff leaves out)."""
+    for start, end, price in tariff:
+        if start < end and start <= minute < end:
+            return price
+        if start > end and (minute >= start or minute < end):
+            return price
+    return None
+
+
+def tariff_next_change(tariff: list[tuple[int, int, float]], minute: int) -> int | None:
+    """Minutes from ``minute`` until the next interval edge (None without a tariff)."""
+    edges = sorted({e % 1440 for start, end, _p in tariff for e in (start, end)})
+    if not edges:
+        return None
+    later = [e for e in edges if e > minute]
+    return (later[0] if later else edges[0] + 1440) - minute
 
 
 def dew_point(temp: float, rh: float) -> float:

@@ -10,6 +10,13 @@
 - New "Mould risk" binary sensors for every room with a humidity sensor and every watched room, with humidity, temperature, dew point, why it is damp and for how long
 - Panel: a Humidity section with every room's humidity and temperature, amber while damp, red at mould risk
 
+### Electricity price by the hour
+
+- New option "Electricity price by time of day" for day/night (bizonom) or peak tariffs, written as `07:00-22:00=1.20; 22:00-07:00=0.75`; intervals can run past midnight, hours left out use the fixed price. The flat price stays the default
+- New option "Electricity price on weekends and holidays" for tariffs that are cheap all weekend (workday sensor, else Saturday and Sunday)
+- The gas against AC choice and the AC costs (today, month, year, run log, reports) use the price of the hour. A price sensor still wins over both
+- Heat source sensor: new attributes `electricity_price_now`, `electricity_price_from` (sensor, tariff, day_off or flat) and `electricity_price_changes_at`
+
 ## 1.6.0 - unreleased
 
 ### Smarter warm-up and optimal stop

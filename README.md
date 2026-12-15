@@ -24,7 +24,7 @@ AC that Home Assistant can see, and everything runs locally.
 
 | | |
 |---|---|
-| 💸 **Picks the cheapest heat source** | Give it your gas and electricity prices (fixed numbers or any price sensor) and it compares gas against the AC's efficiency at the current outdoor temperature. No prices? It switches at an outdoor temperature you choose. |
+| 💸 **Picks the cheapest heat source** | Give it your gas and electricity prices (fixed numbers, a day/night or peak tariff by the hour, or any price sensor) and it compares gas against the AC's efficiency at the current outdoor temperature. No prices? It switches at an outdoor temperature you choose. |
 | ❄️ **Runs the ACs properly** | Regulates each AC on the **room** sensor, not on the AC's own thermometer, and only switches off the units it switched on. If someone turns an AC on or off by hand, HeatWise leaves it alone for a while. |
 | 🔥 **Keeps the boiler out of the way** | While the ACs heat, the main thermostat drops to the away level, so gas and electricity never heat the house at the same time. Rooms with radiator valves can call the boiler when they need heat, or simply copy the main thermostat. |
 | 🏠 **Knows who is home** | Comfort while someone is home, away level when the house is empty. The away delay starts only when someone actually leaves. After a day or more away (optional) it lowers the house further, and still warms it up when you head home. Optionally, while nobody is home but someone is close by (e.g. in town, from the Proximity distance), the house stays at eco instead of away. |
@@ -153,6 +153,8 @@ two, then disable your old heating automations and turn **HeatWise control** on.
 | Heat with the AC once per schedule period | off | Once a room reaches its target, its AC stays off until the next period of its schedule, even if the room cools down. |
 | AC setpoint above the target | 2 °C | How much higher HeatWise sets the AC so it heats with power; regulation is on the room sensor. |
 | Gas / electricity price | — | A sensor or a fixed number, per kWh. Gas billed in m³: 1 m³ ≈ 10.5 kWh. |
+| Electricity price by time of day | — | For a day/night or peak tariff: `07:00-22:00=1.20; 22:00-07:00=0.75`. Intervals may run past midnight; hours left out use the fixed price. The AC against gas choice and the AC costs follow the price of the hour. A price sensor wins over it. |
+| Electricity price on weekends and holidays | — | Whole-day price on days off (workday sensor, else Saturday and Sunday). |
 | Boiler type / maximum heating power / efficiency (%) | unknown / — / — | From the datasheet. Efficiency is the full-load value against Hi (e.g. 97.5 %); empty = average for the type (condensing 0.93, conventional 0.84, unknown 0.92, against the kWh on the gas bill). The power gives the first guess of gas per burner hour. |
 | AC heating capacity / power input (W) | — | From the datasheet (e.g. 3399 W / 916 W → COP 3.71). Empty = from the heating energy class (A+++ … B), else an average COP of 3.5. |
 | AC power sensors | — | Per room: the power sensors (smart plugs) of its ACs, for the energy and cost while heating. |

@@ -161,6 +161,8 @@
           "gas_price": "Gasprijs per kWh (zonder sensor)",
           "electricity_price_entity": "Stroomprijssensor (per kWh)",
           "electricity_price": "Stroomprijs per kWh (zonder sensor)",
+          "electricity_tariff": "Stroomprijs per tijdstip (optioneel)",
+          "electricity_price_offday": "Stroomprijs in het weekend en op feestdagen (optioneel)",
           "boiler_while_ac": "Rest van het huis terwijl de airco's verwarmen",
           "ac_start_below": "Airco starten zoveel onder het doel (graden)",
           "ac_stop_above": "Airco stoppen zoveel boven het doel (graden)",
@@ -170,7 +172,9 @@
           "boiler_while_ac": "Wat de hoofdthermostaat aanhoudt terwijl de airco's hun kamers verwarmen. Leeg: de afwezigheidstemperatuur. Nooit hoger dan het schema van het huis vraagt.",
           "ac_start_below": "De airco start als de kamer zoveel onder het doel zit. Minstens 0,3, zodat de airco niet te vaak start en stopt.",
           "ac_stop_above": "De airco stopt als de kamer het doel plus deze waarde bereikt. 0: hij stopt precies bij het doel.",
-          "ac_once_per_period": "Als een kamer haar doel bereikt, blijft haar airco uit tot de volgende periode van haar schema (de volgende ochtend of avond), ook als de kamer intussen afkoelt."
+          "ac_once_per_period": "Als een kamer haar doel bereikt, blijft haar airco uit tot de volgende periode van haar schema (de volgende ochtend of avond), ook als de kamer intussen afkoelt.",
+          "electricity_tariff": "Voor een dag-/nacht- of piektarief: periodes met hun prijs per kWh, bv. 07:00-22:00=1.20; 22:00-07:00=0.75. Een periode mag over middernacht lopen. Uren die ontbreken gebruiken de prijs hierboven. Een prijssensor, als gekozen, gaat voor.",
+          "electricity_price_offday": "De prijs voor de hele dag in het weekend en op feestdagen (volgens de werkdagsensor, anders zaterdag en zondag), voor tarieven die het hele weekend goedkoop zijn."
         }
       },
       "power": {
@@ -350,7 +354,8 @@
       }
     },
     "error": {
-      "zone_needs_device": "Voeg minstens één radiatorkraan of airco toe."
+      "zone_needs_device": "Voeg minstens één radiatorkraan of airco toe.",
+      "invalid_tariff": "Schrijf de periodes zo: 07:00-22:00=1.20; 22:00-07:00=0.75"
     }
   },
   "selector": {
