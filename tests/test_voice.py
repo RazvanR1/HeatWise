@@ -229,3 +229,24 @@ async def test_intents_for_ai_agents(hass: HomeAssistant) -> None:
     assert response.speech["plain"]["speech"].startswith("Home: ")
     with pytest.raises(intent.InvalidSlotInfo):
         await intent.async_handle(hass, "test", voice.INTENT_SET_MODE, {"mode": {"value": "party"}}, language="en")
+
+
+async def test_newer_trigger_api(hass: HomeAssistant, monkeypatch) -> None:
+    """Home Assistant 2026.12 takes the sentences and the callback as two arguments."""
+    import sys
+
+    from homeassistant.components.conversation import trigger as trigger_module
+
+    calls = []
+
+    class Manager:
+        def register_trigger(self, sentences, trigger_callback):
+            calls.append((sentences, trigger_callback))
+            return lambda: None
+
+    monkeypatch.delattr(trigger_module, "TriggerDetails", raising=False)
+    agent_manager = sys.modules["homeassistant.components.conversation.agent_manager"]
+    monkeypatch.setattr(agent_manager, "get_agent_manager", lambda _hass: Manager())
+    unsubs = voice._register_triggers(hass)
+    assert len(unsubs) == 3
+    assert [c[0] for c in calls] == [voice.sentences(k) for k in ("set", "cost", "status")]

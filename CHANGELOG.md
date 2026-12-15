@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.8.1
+
+- Voice: the Assist sentences now also register on Home Assistant 2026.12 and newer, which changed how sentence triggers are added (1.8.0 registered only the AI agent tools there)
+
 ## 1.8.0
 
 ### Dashboard card

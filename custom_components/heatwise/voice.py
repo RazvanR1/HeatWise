@@ -594,9 +594,12 @@ def _slot_text(result: Any, name: str) -> str | None:
 def _register_triggers(hass: HomeAssistant) -> list:
     try:
         from homeassistant.components.conversation.agent_manager import get_agent_manager
-        from homeassistant.components.conversation.trigger import TriggerDetails
     except ImportError:  # pragma: no cover - Home Assistant without Assist
         return []
+    try:  # up to 2026.11: the sentences and the callback in one TriggerDetails
+        from homeassistant.components.conversation.trigger import TriggerDetails
+    except ImportError:  # 2026.12 and newer: register_trigger(sentences, callback)
+        TriggerDetails = None
 
     def language(user_input: Any) -> str:
         controllers = _controllers(hass)
@@ -619,11 +622,13 @@ def _register_triggers(hass: HomeAssistant) -> list:
         return answer_status(hass, lang, _slot_text(result, "room"))
 
     manager = get_agent_manager(hass)
-    return [
-        manager.register_trigger(TriggerDetails(sentences("set"), on_set)),
-        manager.register_trigger(TriggerDetails(sentences("cost"), on_cost)),
-        manager.register_trigger(TriggerDetails(sentences("status"), on_status)),
-    ]
+
+    def register(kind: str, handler: Any):
+        if TriggerDetails is None:
+            return manager.register_trigger(sentences(kind), handler)
+        return manager.register_trigger(TriggerDetails(sentences(kind), handler))
+
+    return [register("set", on_set), register("cost", on_cost), register("status", on_status)]
 
 
 # ------------------------------------------- intents for AI conversation agents
