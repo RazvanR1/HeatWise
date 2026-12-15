@@ -176,6 +176,11 @@ async def test_zone_people_in_the_options_form(hass: HomeAssistant) -> None:
     zone = entry.options["zones"][0]
     assert zone["persons"] == ["person.son"]
     assert zone["arrival_sensors"] == [SON_DIST]
+    # the options update reloads the entry, whose new controller schedules an evaluation:
+    # unload it so no timer is left behind when the test ends
+    await hass.async_block_till_done()
+    await hass.config_entries.async_unload(entry.entry_id)
+    await hass.async_block_till_done()
 
 
 def test_distance_sensor_and_status_of_a_person() -> None:
