@@ -578,8 +578,24 @@ def answer_status(hass: HomeAssistant, lang: str, room: str | None) -> str:
             target = state.override_temp if state is not None and state.override_temp is not None else plan.boiler_target
         elif (zp := plan.zones.get(zid)) is not None:
             target = zp.target
-    why = controller.explanation(zid) or ""
+    why = _why(controller, zid, lang)
     return reply["status"].format(name=name, temp=temp, target=_temp(hass, target, lang), why=why).strip()
+
+
+def _why(controller: Any, zid: str, lang: str) -> str:
+    """The reason, in the language spoken (the panel keeps the HeatWise language)."""
+    plan = controller.plan
+    if plan is None:
+        return ""
+    if zid == HOUSE_ZONE_ID:
+        parts = [engine.explain(plan.house_reason, lang)]
+        if controller.has_ac:
+            parts.append(engine.explain(plan.source_reason, lang))
+        if not controller.control_enabled:
+            parts.append(engine.explain("observing", lang))
+        return " · ".join(parts)
+    zp = plan.zones.get(zid)
+    return engine.explain(zp.reason, lang) if zp else ""
 
 
 # --------------------------------------------- Home Assistant's own assistant

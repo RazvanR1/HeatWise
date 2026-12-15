@@ -12,7 +12,7 @@ from homeassistant.setup import async_setup_component
 from homeassistant.util import dt as dt_util
 from pytest_homeassistant_custom_component.common import MockConfigEntry, async_fire_time_changed
 
-from custom_components.heatwise import voice
+from custom_components.heatwise import engine, voice
 from custom_components.heatwise.const import DOMAIN, HOUSE_ZONE_ID
 
 BOILER = "climate.boiler"
@@ -208,6 +208,10 @@ async def test_assist_sentences(hass: HomeAssistant) -> None:
 
     status = await _say(hass, "how is the heating in the bedroom")
     assert status.startswith("Bedroom: 19.2 °C, target ")
+    # HeatWise is set to English, the reason follows the language spoken
+    zone_reason = controller.plan.zones["b1"].reason
+    status = await _say(hass, "cum merge încălzirea în bedroom", "ro")
+    assert status.endswith(engine.explain(zone_reason, "ro"))
 
     await hass.config_entries.async_unload(entry.entry_id)
     await hass.async_block_till_done()
