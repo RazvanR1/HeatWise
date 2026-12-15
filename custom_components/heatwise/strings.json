@@ -211,7 +211,7 @@
         "data": {
           "zone_name": "Zone name",
           "temp_sensor": "Room temperature sensor",
-          "trvs": "Radiator valves (TRV)",
+          "trvs": "Radiator valves (TRV) or electric heaters",
           "acs": "Air conditioners",
           "window_sensors": "Window sensors",
           "schedule_entity": "Own schedule (empty = follow the house)",
@@ -223,16 +223,22 @@
           "away_temp": "Away (empty = house)",
           "trv_follow_boiler": "Valves copy the main thermostat",
           "ac_power_sensors": "AC power sensors (optional)",
+          "electric_heaters": "These are electric heaters",
+          "heater_power_sensors": "Heater power sensors (optional)",
+          "heater_watts": "Power of each heater (W, without power sensors)",
           "trv_calibrate": "Correct the valves with the room sensor",
           "trv_exercise": "Open the valves fully once a week"
         },
         "data_description": {
           "ac_power_sensors": "Smart plugs or meters with the power of the ACs in this room. HeatWise counts their energy and cost while they heat.",
           "trv_calibrate": "With a room temperature sensor: a valve on the radiator reads warmer than the room and closes too early. HeatWise moves its setpoint by the difference (at most 3 °C), so the room reaches the target. Turn it off for a valve that already uses the room sensor (external sensor mode).",
-          "trv_exercise": "Mondays at 10:00 for 5 minutes, so the valve pins do not get stuck, also in summer.",
+          "trv_exercise": "Mondays at 10:00 for 5 minutes, so the valve pins do not get stuck, also in summer. Never for electric heaters.",
           "schedule_offday": "Optional, with the workday sensor. When the workday sensor is off (a weekend day or a holiday) this schedule is used instead.",
           "persons": "Optional. Link the people who use this room (e.g. a child away at university): the room then goes to away, nearby eco and arrival warm-up by their presence alone, whoever else is home. Empty: the room follows the whole house.",
-          "arrival_sensors": "Optional. Their Proximity distance sensors, for the nearby eco and the warm-up when they head home. The limits are the ones set under Smart start."
+          "arrival_sensors": "Optional. Their Proximity distance sensors, for the nearby eco and the warm-up when they head home. The limits are the ones set under Smart start.",
+          "electric_heaters": "Turn on when the thermostats above drive electric heaters (convectors, oil-filled, ceramic, infrared). A generic_thermostat is always taken as an electric heater. Electric heaters are never opened for the weekly valve exercise.",
+          "heater_power_sensors": "Smart plugs or meters with the power of the heaters in this room. HeatWise counts their energy and cost (at the electricity price under Air conditioner and prices).",
+          "heater_watts": "Without plugs: the rated power of each heater, from its label. HeatWise counts it while the heater thermostat says it heats."
         }
       },
       "zone": {
@@ -242,7 +248,7 @@
           "zone_name": "Zone name",
           "temp_sensor": "Room temperature sensor",
           "humidity_sensor": "Room humidity sensor",
-          "trvs": "Radiator valves (TRV)",
+          "trvs": "Radiator valves (TRV) or electric heaters",
           "acs": "Air conditioners",
           "window_sensors": "Window sensors",
           "schedule_entity": "Own schedule (empty = follow the house)",
@@ -254,6 +260,9 @@
           "away_temp": "Away (empty = house)",
           "trv_follow_boiler": "Valves copy the main thermostat",
           "ac_power_sensors": "AC power sensors (optional)",
+          "electric_heaters": "These are electric heaters",
+          "heater_power_sensors": "Heater power sensors (optional)",
+          "heater_watts": "Power of each heater (W, without power sensors)",
           "trv_calibrate": "Correct the valves with the room sensor",
           "trv_exercise": "Open the valves fully once a week"
         },
@@ -261,10 +270,13 @@
           "ac_power_sensors": "Smart plugs or meters with the power of the ACs in this room. HeatWise counts their energy and cost while they heat.",
           "humidity_sensor": "Optional. With it HeatWise keeps this room warm against mould when the humidity stays high.",
           "trv_calibrate": "With a room temperature sensor: a valve on the radiator reads warmer than the room and closes too early. HeatWise moves its setpoint by the difference (at most 3 °C), so the room reaches the target. Turn it off for a valve that already uses the room sensor (external sensor mode).",
-          "trv_exercise": "Mondays at 10:00 for 5 minutes, so the valve pins do not get stuck, also in summer.",
+          "trv_exercise": "Mondays at 10:00 for 5 minutes, so the valve pins do not get stuck, also in summer. Never for electric heaters.",
           "schedule_offday": "Optional, with the workday sensor. When the workday sensor is off (a weekend day or a holiday) this schedule is used instead.",
           "persons": "Optional. Link the people who use this room (e.g. a child away at university): the room then goes to away, nearby eco and arrival warm-up by their presence alone, whoever else is home. Empty: the room follows the whole house.",
-          "arrival_sensors": "Optional. Their Proximity distance sensors, for the nearby eco and the warm-up when they head home. The limits are the ones set under Smart start."
+          "arrival_sensors": "Optional. Their Proximity distance sensors, for the nearby eco and the warm-up when they head home. The limits are the ones set under Smart start.",
+          "electric_heaters": "Turn on when the thermostats above drive electric heaters (convectors, oil-filled, ceramic, infrared). A generic_thermostat is always taken as an electric heater. Electric heaters are never opened for the weekly valve exercise.",
+          "heater_power_sensors": "Smart plugs or meters with the power of the heaters in this room. HeatWise counts their energy and cost (at the electricity price under Air conditioner and prices).",
+          "heater_watts": "Without plugs: the rated power of each heater, from its label. HeatWise counts it while the heater thermostat says it heats."
         }
       },
       "edit_zone": {
@@ -480,6 +492,24 @@
       "ac_cost_year": {
         "name": "AC heating cost this year"
       },
+      "heater_energy_today": {
+        "name": "Electric heater energy today"
+      },
+      "heater_energy_month": {
+        "name": "Electric heater energy this month"
+      },
+      "heater_energy_year": {
+        "name": "Electric heater energy this year"
+      },
+      "heater_cost_today": {
+        "name": "Electric heater cost today"
+      },
+      "heater_cost_month": {
+        "name": "Electric heater cost this month"
+      },
+      "heater_cost_year": {
+        "name": "Electric heater cost this year"
+      },
       "heating_cost_today": {
         "name": "Heating cost today"
       },
@@ -521,6 +551,12 @@
       },
       "ac_cost_total": {
         "name": "AC heating cost total"
+      },
+      "heater_energy_total": {
+        "name": "Electric heater energy total"
+      },
+      "heater_cost_total": {
+        "name": "Electric heater cost total"
       },
       "heating_cost_total": {
         "name": "Heating cost total"

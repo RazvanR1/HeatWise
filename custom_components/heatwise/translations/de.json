@@ -211,7 +211,7 @@
         "data": {
           "zone_name": "Name der Zone",
           "temp_sensor": "Raumtemperatursensor",
-          "trvs": "Heizkörperventile (TRV)",
+          "trvs": "Heizkörperventile (TRV) oder Elektroheizungen",
           "acs": "Klimaanlagen",
           "window_sensors": "Fenstersensoren",
           "schedule_entity": "Eigener Zeitplan (leer = wie das Haus)",
@@ -223,16 +223,22 @@
           "away_temp": "Abwesend (leer = Haus)",
           "trv_follow_boiler": "Ventile folgen dem Hauptthermostat",
           "ac_power_sensors": "Leistungssensoren der Klimaanlagen (optional)",
+          "electric_heaters": "Das sind Elektroheizungen",
+          "heater_power_sensors": "Leistungssensoren der Heizungen (optional)",
+          "heater_watts": "Leistung jeder Heizung (W, ohne Leistungssensoren)",
           "trv_calibrate": "Ventile mit dem Raumsensor korrigieren",
           "trv_exercise": "Ventile einmal pro Woche ganz öffnen"
         },
         "data_description": {
           "ac_power_sensors": "Smarte Steckdosen oder Zähler mit der Leistung der Klimaanlagen in diesem Raum. HeatWise zählt ihre Energie und Kosten, während sie heizen.",
           "trv_calibrate": "Mit einem Raumtemperatursensor: ein Ventil am Heizkörper misst wärmer als der Raum und schließt zu früh. HeatWise verschiebt seinen Sollwert um die Differenz (höchstens 3 °C), damit der Raum das Ziel erreicht. Ausschalten für ein Ventil, das schon den Raumsensor nutzt (externer Sensor).",
-          "trv_exercise": "Montags um 10:00 für 5 Minuten, damit die Ventilstifte nicht festsitzen, auch im Sommer.",
+          "trv_exercise": "Montags um 10:00 für 5 Minuten, damit die Ventilstifte nicht festsitzen, auch im Sommer. Nie bei Elektroheizungen.",
           "schedule_offday": "Optional, mit dem Arbeitstagsensor. Ist der Arbeitstagsensor aus (Wochenende oder Feiertag), wird stattdessen dieser Zeitplan verwendet.",
           "persons": "Optional. Verknüpfe die Personen, die diesen Raum nutzen (z. B. ein Kind, das an der Uni ist): der Raum geht dann allein nach ihrer Anwesenheit auf Abwesend, auf Eco in der Nähe und heizt bei ihrer Heimkehr auf, egal wer sonst zu Hause ist. Leer: der Raum folgt dem ganzen Haus.",
-          "arrival_sensors": "Optional. Ihre Proximity-Entfernungssensoren, für Eco in der Nähe und das Aufheizen bei der Heimkehr. Die Grenzen sind die unter Smart Start."
+          "arrival_sensors": "Optional. Ihre Proximity-Entfernungssensoren, für Eco in der Nähe und das Aufheizen bei der Heimkehr. Die Grenzen sind die unter Smart Start.",
+          "electric_heaters": "Einschalten, wenn die Thermostate oben Elektroheizungen steuern (Konvektoren, Ölradiatoren, Keramik, Infrarot). Ein generic_thermostat gilt immer als Elektroheizung. Elektroheizungen werden bei der wöchentlichen Ventilbewegung nie geöffnet.",
+          "heater_power_sensors": "Smarte Steckdosen oder Zähler mit der Leistung der Heizungen in diesem Raum. HeatWise zählt ihre Energie und Kosten (zum Strompreis unter Klimaanlage und Preise).",
+          "heater_watts": "Ohne Steckdosen: die Nennleistung jeder Heizung laut Typenschild. HeatWise zählt sie, solange das Heizungsthermostat heizt."
         }
       },
       "zone": {
@@ -242,7 +248,7 @@
           "zone_name": "Name der Zone",
           "temp_sensor": "Raumtemperatursensor",
           "humidity_sensor": "Raumfeuchtigkeitssensor",
-          "trvs": "Heizkörperventile (TRV)",
+          "trvs": "Heizkörperventile (TRV) oder Elektroheizungen",
           "acs": "Klimaanlagen",
           "window_sensors": "Fenstersensoren",
           "schedule_entity": "Eigener Zeitplan (leer = wie das Haus)",
@@ -254,6 +260,9 @@
           "away_temp": "Abwesend (leer = Haus)",
           "trv_follow_boiler": "Ventile folgen dem Hauptthermostat",
           "ac_power_sensors": "Leistungssensoren der Klimaanlagen (optional)",
+          "electric_heaters": "Das sind Elektroheizungen",
+          "heater_power_sensors": "Leistungssensoren der Heizungen (optional)",
+          "heater_watts": "Leistung jeder Heizung (W, ohne Leistungssensoren)",
           "trv_calibrate": "Ventile mit dem Raumsensor korrigieren",
           "trv_exercise": "Ventile einmal pro Woche ganz öffnen"
         },
@@ -261,10 +270,13 @@
           "ac_power_sensors": "Smarte Steckdosen oder Zähler mit der Leistung der Klimaanlagen in diesem Raum. HeatWise zählt ihre Energie und Kosten, während sie heizen.",
           "humidity_sensor": "Optional. Damit hält HeatWise diesen Raum gegen Schimmel warm, wenn die Feuchtigkeit hoch bleibt.",
           "trv_calibrate": "Mit einem Raumtemperatursensor: ein Ventil am Heizkörper misst wärmer als der Raum und schließt zu früh. HeatWise verschiebt seinen Sollwert um die Differenz (höchstens 3 °C), damit der Raum das Ziel erreicht. Ausschalten für ein Ventil, das schon den Raumsensor nutzt (externer Sensor).",
-          "trv_exercise": "Montags um 10:00 für 5 Minuten, damit die Ventilstifte nicht festsitzen, auch im Sommer.",
+          "trv_exercise": "Montags um 10:00 für 5 Minuten, damit die Ventilstifte nicht festsitzen, auch im Sommer. Nie bei Elektroheizungen.",
           "schedule_offday": "Optional, mit dem Arbeitstagsensor. Ist der Arbeitstagsensor aus (Wochenende oder Feiertag), wird stattdessen dieser Zeitplan verwendet.",
           "persons": "Optional. Verknüpfe die Personen, die diesen Raum nutzen (z. B. ein Kind, das an der Uni ist): der Raum geht dann allein nach ihrer Anwesenheit auf Abwesend, auf Eco in der Nähe und heizt bei ihrer Heimkehr auf, egal wer sonst zu Hause ist. Leer: der Raum folgt dem ganzen Haus.",
-          "arrival_sensors": "Optional. Ihre Proximity-Entfernungssensoren, für Eco in der Nähe und das Aufheizen bei der Heimkehr. Die Grenzen sind die unter Smart Start."
+          "arrival_sensors": "Optional. Ihre Proximity-Entfernungssensoren, für Eco in der Nähe und das Aufheizen bei der Heimkehr. Die Grenzen sind die unter Smart Start.",
+          "electric_heaters": "Einschalten, wenn die Thermostate oben Elektroheizungen steuern (Konvektoren, Ölradiatoren, Keramik, Infrarot). Ein generic_thermostat gilt immer als Elektroheizung. Elektroheizungen werden bei der wöchentlichen Ventilbewegung nie geöffnet.",
+          "heater_power_sensors": "Smarte Steckdosen oder Zähler mit der Leistung der Heizungen in diesem Raum. HeatWise zählt ihre Energie und Kosten (zum Strompreis unter Klimaanlage und Preise).",
+          "heater_watts": "Ohne Steckdosen: die Nennleistung jeder Heizung laut Typenschild. HeatWise zählt sie, solange das Heizungsthermostat heizt."
         }
       },
       "edit_zone": {
@@ -480,6 +492,24 @@
       "ac_cost_year": {
         "name": "Heizkosten Klimaanlage dieses Jahr"
       },
+      "heater_energy_today": {
+        "name": "Energie Elektroheizungen heute"
+      },
+      "heater_energy_month": {
+        "name": "Energie Elektroheizungen diesen Monat"
+      },
+      "heater_energy_year": {
+        "name": "Energie Elektroheizungen dieses Jahr"
+      },
+      "heater_cost_today": {
+        "name": "Kosten Elektroheizungen heute"
+      },
+      "heater_cost_month": {
+        "name": "Kosten Elektroheizungen diesen Monat"
+      },
+      "heater_cost_year": {
+        "name": "Kosten Elektroheizungen dieses Jahr"
+      },
       "heating_cost_today": {
         "name": "Heizkosten heute"
       },
@@ -521,6 +551,12 @@
       },
       "ac_cost_total": {
         "name": "Heizkosten Klimaanlage gesamt"
+      },
+      "heater_energy_total": {
+        "name": "Energie Elektroheizungen gesamt"
+      },
+      "heater_cost_total": {
+        "name": "Kosten Elektroheizungen gesamt"
       },
       "heating_cost_total": {
         "name": "Heizkosten gesamt"

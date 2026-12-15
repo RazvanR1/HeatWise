@@ -45,7 +45,11 @@ async def async_setup_entry(
     if controller.has_ac_power:
         entities += [PeriodSensor(controller, "ac_energy", p) for p in PERIODS]
         entities += [PeriodSensor(controller, "ac_cost", p) for p in PERIODS]
-    if controller.has_power or controller.has_ac_power:
+    if controller.has_heater_power:
+        entities += [PeriodSensor(controller, "heater_energy", p) for p in PERIODS]
+        entities += [PeriodSensor(controller, "heater_cost", p) for p in PERIODS]
+    counted = controller.has_power or controller.has_ac_power or controller.has_heater_power
+    if counted:
         entities += [PeriodSensor(controller, "heating_cost", p) for p in PERIODS]
     # running totals and prices for the Energy dashboard (long-term statistics)
     if controller.has_power:
@@ -54,9 +58,11 @@ async def async_setup_entry(
             entities.append(TotalSensor(controller, "hot_water_total"))
     if controller.has_ac_power:
         entities += [TotalSensor(controller, "ac_energy_total"), TotalSensor(controller, "ac_cost_total")]
-    if controller.has_ac:
+    if controller.has_heater_power:
+        entities += [TotalSensor(controller, "heater_energy_total"), TotalSensor(controller, "heater_cost_total")]
+    if controller.has_ac or controller.has_heater_power:
         entities.append(PriceSensor(controller, "electricity_price"))
-    if controller.has_power or controller.has_ac_power:
+    if counted:
         entities.append(TotalSensor(controller, "heating_cost_total"))
     if controller.has_power and controller.config.get(CONF_OUTDOOR):
         entities.append(EfficiencySensor(controller))
@@ -302,6 +308,8 @@ _METRICS = {
     "hot_water_cost": ("dhw_cost", SensorDeviceClass.MONETARY, None, "gas"),
     "ac_energy": ("ac_kwh", SensorDeviceClass.ENERGY, UnitOfEnergy.KILO_WATT_HOUR, None),
     "ac_cost": ("ac_cost", SensorDeviceClass.MONETARY, None, "electricity"),
+    "heater_energy": ("heater_kwh", SensorDeviceClass.ENERGY, UnitOfEnergy.KILO_WATT_HOUR, None),
+    "heater_cost": ("heater_cost", SensorDeviceClass.MONETARY, None, "electricity"),
     "heating_cost": (None, SensorDeviceClass.MONETARY, None, "any"),
 }
 
@@ -382,6 +390,8 @@ _TOTALS = {
     "hot_water_total": ("dhw_m3", SensorDeviceClass.GAS, UnitOfVolume.CUBIC_METERS, None),
     "gas_cost_total": ("gas_cost", SensorDeviceClass.MONETARY, None, "gas"),
     "ac_cost_total": ("ac_cost", SensorDeviceClass.MONETARY, None, "electricity"),
+    "heater_energy_total": ("heater_kwh", SensorDeviceClass.ENERGY, UnitOfEnergy.KILO_WATT_HOUR, None),
+    "heater_cost_total": ("heater_cost", SensorDeviceClass.MONETARY, None, "electricity"),
     "heating_cost_total": (None, SensorDeviceClass.MONETARY, None, "any"),
 }
 

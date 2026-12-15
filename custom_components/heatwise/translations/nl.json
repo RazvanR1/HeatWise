@@ -211,7 +211,7 @@
         "data": {
           "zone_name": "Naam van de zone",
           "temp_sensor": "Kamertemperatuursensor",
-          "trvs": "Radiatorkranen (TRV)",
+          "trvs": "Radiatorkranen (TRV) of elektrische kachels",
           "acs": "Airco's",
           "window_sensors": "Raamsensoren",
           "schedule_entity": "Eigen schema (leeg = huis volgen)",
@@ -223,16 +223,22 @@
           "away_temp": "Afwezig (leeg = huis)",
           "trv_follow_boiler": "Kranen volgen de hoofdthermostaat",
           "ac_power_sensors": "Vermogenssensoren van de airco's (optioneel)",
+          "electric_heaters": "Dit zijn elektrische kachels",
+          "heater_power_sensors": "Vermogenssensoren van de kachels (optioneel)",
+          "heater_watts": "Vermogen van elke kachel (W, zonder vermogenssensoren)",
           "trv_calibrate": "Kranen corrigeren met de kamersensor",
           "trv_exercise": "Kranen eens per week helemaal openen"
         },
         "data_description": {
           "ac_power_sensors": "Slimme stekkers of meters met het vermogen van de airco's in deze kamer. HeatWise telt hun energie en kosten terwijl ze verwarmen.",
           "trv_calibrate": "Met een kamertemperatuursensor: een kraan op de radiator meet warmer dan de kamer en sluit te vroeg. HeatWise verschuift het instelpunt met het verschil (hooguit 3 °C), zodat de kamer het doel haalt. Zet het uit voor een kraan die de kamersensor al gebruikt (externe-sensormodus).",
-          "trv_exercise": "Op maandag om 10:00 gedurende 5 minuten, zodat de pennen van de kranen niet vastzitten, ook in de zomer.",
+          "trv_exercise": "Op maandag om 10:00 gedurende 5 minuten, zodat de pennen van de kranen niet vastzitten, ook in de zomer. Nooit voor elektrische kachels.",
           "schedule_offday": "Optioneel, met de werkdagsensor. Als de werkdagsensor uit is (weekend of feestdag), wordt in plaats daarvan dit schema gebruikt.",
           "persons": "Optioneel. Koppel de personen die deze kamer gebruiken (bijv. een kind dat op kamers studeert): de kamer gaat dan alleen op hun aanwezigheid naar afwezig, naar eco als ze dichtbij zijn en warmt op als ze naar huis komen, wie er verder ook thuis is. Leeg: de kamer volgt het hele huis.",
-          "arrival_sensors": "Optioneel. Hun Proximity-afstandssensoren, voor eco als ze dichtbij zijn en opwarmen als ze naar huis komen. De grenzen zijn die onder Slimme start."
+          "arrival_sensors": "Optioneel. Hun Proximity-afstandssensoren, voor eco als ze dichtbij zijn en opwarmen als ze naar huis komen. De grenzen zijn die onder Slimme start.",
+          "electric_heaters": "Aanzetten als de thermostaten hierboven elektrische kachels sturen (convectoren, oliegevuld, keramisch, infrarood). Een generic_thermostat geldt altijd als elektrische kachel. Elektrische kachels worden nooit geopend bij de wekelijkse kranenbeweging.",
+          "heater_power_sensors": "Slimme stekkers of meters met het vermogen van de kachels in deze kamer. HeatWise telt hun energie en kosten (tegen de stroomprijs onder Airco en prijzen).",
+          "heater_watts": "Zonder stekkers: het nominale vermogen van elke kachel, van het typeplaatje. HeatWise telt het zolang de kachelthermostaat zegt dat hij verwarmt."
         }
       },
       "zone": {
@@ -242,7 +248,7 @@
           "zone_name": "Naam van de zone",
           "temp_sensor": "Kamertemperatuursensor",
           "humidity_sensor": "Vochtigheidssensor van de kamer",
-          "trvs": "Radiatorkranen (TRV)",
+          "trvs": "Radiatorkranen (TRV) of elektrische kachels",
           "acs": "Airco's",
           "window_sensors": "Raamsensoren",
           "schedule_entity": "Eigen schema (leeg = huis volgen)",
@@ -254,6 +260,9 @@
           "away_temp": "Afwezig (leeg = huis)",
           "trv_follow_boiler": "Kranen volgen de hoofdthermostaat",
           "ac_power_sensors": "Vermogenssensoren van de airco's (optioneel)",
+          "electric_heaters": "Dit zijn elektrische kachels",
+          "heater_power_sensors": "Vermogenssensoren van de kachels (optioneel)",
+          "heater_watts": "Vermogen van elke kachel (W, zonder vermogenssensoren)",
           "trv_calibrate": "Kranen corrigeren met de kamersensor",
           "trv_exercise": "Kranen eens per week helemaal openen"
         },
@@ -261,10 +270,13 @@
           "ac_power_sensors": "Slimme stekkers of meters met het vermogen van de airco's in deze kamer. HeatWise telt hun energie en kosten terwijl ze verwarmen.",
           "humidity_sensor": "Optioneel. Hiermee houdt HeatWise deze kamer warm tegen schimmel als de vochtigheid hoog blijft.",
           "trv_calibrate": "Met een kamertemperatuursensor: een kraan op de radiator meet warmer dan de kamer en sluit te vroeg. HeatWise verschuift het instelpunt met het verschil (hooguit 3 °C), zodat de kamer het doel haalt. Zet het uit voor een kraan die de kamersensor al gebruikt (externe-sensormodus).",
-          "trv_exercise": "Op maandag om 10:00 gedurende 5 minuten, zodat de pennen van de kranen niet vastzitten, ook in de zomer.",
+          "trv_exercise": "Op maandag om 10:00 gedurende 5 minuten, zodat de pennen van de kranen niet vastzitten, ook in de zomer. Nooit voor elektrische kachels.",
           "schedule_offday": "Optioneel, met de werkdagsensor. Als de werkdagsensor uit is (weekend of feestdag), wordt in plaats daarvan dit schema gebruikt.",
           "persons": "Optioneel. Koppel de personen die deze kamer gebruiken (bijv. een kind dat op kamers studeert): de kamer gaat dan alleen op hun aanwezigheid naar afwezig, naar eco als ze dichtbij zijn en warmt op als ze naar huis komen, wie er verder ook thuis is. Leeg: de kamer volgt het hele huis.",
-          "arrival_sensors": "Optioneel. Hun Proximity-afstandssensoren, voor eco als ze dichtbij zijn en opwarmen als ze naar huis komen. De grenzen zijn die onder Slimme start."
+          "arrival_sensors": "Optioneel. Hun Proximity-afstandssensoren, voor eco als ze dichtbij zijn en opwarmen als ze naar huis komen. De grenzen zijn die onder Slimme start.",
+          "electric_heaters": "Aanzetten als de thermostaten hierboven elektrische kachels sturen (convectoren, oliegevuld, keramisch, infrarood). Een generic_thermostat geldt altijd als elektrische kachel. Elektrische kachels worden nooit geopend bij de wekelijkse kranenbeweging.",
+          "heater_power_sensors": "Slimme stekkers of meters met het vermogen van de kachels in deze kamer. HeatWise telt hun energie en kosten (tegen de stroomprijs onder Airco en prijzen).",
+          "heater_watts": "Zonder stekkers: het nominale vermogen van elke kachel, van het typeplaatje. HeatWise telt het zolang de kachelthermostaat zegt dat hij verwarmt."
         }
       },
       "edit_zone": {
@@ -480,6 +492,24 @@
       "ac_cost_year": {
         "name": "Verwarmingskosten airco dit jaar"
       },
+      "heater_energy_today": {
+        "name": "Energie elektrische kachels vandaag"
+      },
+      "heater_energy_month": {
+        "name": "Energie elektrische kachels deze maand"
+      },
+      "heater_energy_year": {
+        "name": "Energie elektrische kachels dit jaar"
+      },
+      "heater_cost_today": {
+        "name": "Kosten elektrische kachels vandaag"
+      },
+      "heater_cost_month": {
+        "name": "Kosten elektrische kachels deze maand"
+      },
+      "heater_cost_year": {
+        "name": "Kosten elektrische kachels dit jaar"
+      },
       "heating_cost_today": {
         "name": "Verwarmingskosten vandaag"
       },
@@ -521,6 +551,12 @@
       },
       "ac_cost_total": {
         "name": "Verwarmingskosten airco totaal"
+      },
+      "heater_energy_total": {
+        "name": "Energie elektrische kachels totaal"
+      },
+      "heater_cost_total": {
+        "name": "Kosten elektrische kachels totaal"
       },
       "heating_cost_total": {
         "name": "Verwarmingskosten totaal"

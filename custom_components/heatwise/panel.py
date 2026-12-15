@@ -141,7 +141,8 @@ def _house_status(hass: HomeAssistant, entry) -> dict[str, Any]:
                 for period in PERIODS
             }
             for kind in (
-                "gas", "gas_cost", "hot_water", "hot_water_cost", "ac_energy", "ac_cost", "heating_cost"
+                "gas", "gas_cost", "hot_water", "hot_water_cost", "ac_energy", "ac_cost", "heater_energy", "heater_cost",
+                "heating_cost",
             )
         },
         "zones": zones,

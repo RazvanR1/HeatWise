@@ -211,7 +211,7 @@
         "data": {
           "zone_name": "Nome della zona",
           "temp_sensor": "Sensore di temperatura della stanza",
-          "trvs": "Valvole termostatiche (TRV)",
+          "trvs": "Valvole termostatiche (TRV) o radiatori elettrici",
           "acs": "Condizionatori",
           "window_sensors": "Sensori finestra",
           "schedule_entity": "Programma proprio (vuoto = segue la casa)",
@@ -223,16 +223,22 @@
           "away_temp": "Assenza (vuoto = casa)",
           "trv_follow_boiler": "Le valvole copiano il termostato principale",
           "ac_power_sensors": "Sensori di potenza dei condizionatori (facoltativo)",
+          "electric_heaters": "Sono radiatori elettrici",
+          "heater_power_sensors": "Sensori di potenza dei radiatori (facoltativo)",
+          "heater_watts": "Potenza di ogni radiatore (W, senza sensori di potenza)",
           "trv_calibrate": "Correggi le valvole con il sensore della stanza",
           "trv_exercise": "Apri completamente le valvole una volta a settimana"
         },
         "data_description": {
           "ac_power_sensors": "Prese smart o misuratori con la potenza dei condizionatori di questa stanza. HeatWise conta la loro energia e il costo mentre scaldano.",
           "trv_calibrate": "Con un sensore di temperatura della stanza: una valvola sul radiatore misura più caldo della stanza e chiude troppo presto. HeatWise sposta il suo setpoint della differenza (al massimo 3 °C) perché la stanza raggiunga l'obiettivo. Disattivalo per una valvola che usa già il sensore della stanza (modalità sensore esterno).",
-          "trv_exercise": "Il lunedì alle 10:00 per 5 minuti, perché gli spilli delle valvole non si blocchino, anche d'estate.",
+          "trv_exercise": "Il lunedì alle 10:00 per 5 minuti, perché gli spilli delle valvole non si blocchino, anche d'estate. Mai per i radiatori elettrici.",
           "schedule_offday": "Facoltativo, con il sensore giorno lavorativo. Quando è spento (fine settimana o festivo) si usa invece questo programma.",
           "persons": "Facoltativo. Collega le persone che usano questa stanza (ad es. un figlio all'università): la stanza va allora in assenza, in eco quando sono vicini e si scalda al loro rientro solo in base alla loro presenza, chiunque altro sia in casa. Vuoto: la stanza segue tutta la casa.",
-          "arrival_sensors": "Facoltativo. I loro sensori di distanza Proximity, per l'eco quando sono vicini e il riscaldamento al rientro. I limiti sono quelli di Avvio intelligente."
+          "arrival_sensors": "Facoltativo. I loro sensori di distanza Proximity, per l'eco quando sono vicini e il riscaldamento al rientro. I limiti sono quelli di Avvio intelligente.",
+          "electric_heaters": "Attiva quando i termostati sopra comandano radiatori elettrici (convettori, a olio, ceramici, infrarossi). Un generic_thermostat è sempre considerato un radiatore elettrico. I radiatori elettrici non vengono mai accesi per l'esercizio settimanale delle valvole.",
+          "heater_power_sensors": "Prese smart o contatori con la potenza dei radiatori di questa stanza. HeatWise ne conta l'energia e il costo (al prezzo dell'elettricità in Condizionatore e prezzi).",
+          "heater_watts": "Senza prese: la potenza nominale di ogni radiatore, dalla sua etichetta. HeatWise la conta finché il termostato del radiatore dice che scalda."
         }
       },
       "zone": {
@@ -242,7 +248,7 @@
           "zone_name": "Nome della zona",
           "temp_sensor": "Sensore di temperatura della stanza",
           "humidity_sensor": "Sensore di umidità della stanza",
-          "trvs": "Valvole termostatiche (TRV)",
+          "trvs": "Valvole termostatiche (TRV) o radiatori elettrici",
           "acs": "Condizionatori",
           "window_sensors": "Sensori finestra",
           "schedule_entity": "Programma proprio (vuoto = segue la casa)",
@@ -254,6 +260,9 @@
           "away_temp": "Assenza (vuoto = casa)",
           "trv_follow_boiler": "Le valvole copiano il termostato principale",
           "ac_power_sensors": "Sensori di potenza dei condizionatori (facoltativo)",
+          "electric_heaters": "Sono radiatori elettrici",
+          "heater_power_sensors": "Sensori di potenza dei radiatori (facoltativo)",
+          "heater_watts": "Potenza di ogni radiatore (W, senza sensori di potenza)",
           "trv_calibrate": "Correggi le valvole con il sensore della stanza",
           "trv_exercise": "Apri completamente le valvole una volta a settimana"
         },
@@ -261,10 +270,13 @@
           "ac_power_sensors": "Prese smart o misuratori con la potenza dei condizionatori di questa stanza. HeatWise conta la loro energia e il costo mentre scaldano.",
           "humidity_sensor": "Facoltativo. Con esso HeatWise tiene calda questa stanza contro la muffa quando l'umidità resta alta.",
           "trv_calibrate": "Con un sensore di temperatura della stanza: una valvola sul radiatore misura più caldo della stanza e chiude troppo presto. HeatWise sposta il suo setpoint della differenza (al massimo 3 °C) perché la stanza raggiunga l'obiettivo. Disattivalo per una valvola che usa già il sensore della stanza (modalità sensore esterno).",
-          "trv_exercise": "Il lunedì alle 10:00 per 5 minuti, perché gli spilli delle valvole non si blocchino, anche d'estate.",
+          "trv_exercise": "Il lunedì alle 10:00 per 5 minuti, perché gli spilli delle valvole non si blocchino, anche d'estate. Mai per i radiatori elettrici.",
           "schedule_offday": "Facoltativo, con il sensore giorno lavorativo. Quando è spento (fine settimana o festivo) si usa invece questo programma.",
           "persons": "Facoltativo. Collega le persone che usano questa stanza (ad es. un figlio all'università): la stanza va allora in assenza, in eco quando sono vicini e si scalda al loro rientro solo in base alla loro presenza, chiunque altro sia in casa. Vuoto: la stanza segue tutta la casa.",
-          "arrival_sensors": "Facoltativo. I loro sensori di distanza Proximity, per l'eco quando sono vicini e il riscaldamento al rientro. I limiti sono quelli di Avvio intelligente."
+          "arrival_sensors": "Facoltativo. I loro sensori di distanza Proximity, per l'eco quando sono vicini e il riscaldamento al rientro. I limiti sono quelli di Avvio intelligente.",
+          "electric_heaters": "Attiva quando i termostati sopra comandano radiatori elettrici (convettori, a olio, ceramici, infrarossi). Un generic_thermostat è sempre considerato un radiatore elettrico. I radiatori elettrici non vengono mai accesi per l'esercizio settimanale delle valvole.",
+          "heater_power_sensors": "Prese smart o contatori con la potenza dei radiatori di questa stanza. HeatWise ne conta l'energia e il costo (al prezzo dell'elettricità in Condizionatore e prezzi).",
+          "heater_watts": "Senza prese: la potenza nominale di ogni radiatore, dalla sua etichetta. HeatWise la conta finché il termostato del radiatore dice che scalda."
         }
       },
       "edit_zone": {
@@ -480,6 +492,24 @@
       "ac_cost_year": {
         "name": "Costo riscaldamento clima quest'anno"
       },
+      "heater_energy_today": {
+        "name": "Energia radiatori elettrici oggi"
+      },
+      "heater_energy_month": {
+        "name": "Energia radiatori elettrici questo mese"
+      },
+      "heater_energy_year": {
+        "name": "Energia radiatori elettrici quest'anno"
+      },
+      "heater_cost_today": {
+        "name": "Costo radiatori elettrici oggi"
+      },
+      "heater_cost_month": {
+        "name": "Costo radiatori elettrici questo mese"
+      },
+      "heater_cost_year": {
+        "name": "Costo radiatori elettrici quest'anno"
+      },
       "heating_cost_today": {
         "name": "Costo del riscaldamento oggi"
       },
@@ -521,6 +551,12 @@
       },
       "ac_cost_total": {
         "name": "Costo riscaldamento clima totale"
+      },
+      "heater_energy_total": {
+        "name": "Energia radiatori elettrici totale"
+      },
+      "heater_cost_total": {
+        "name": "Costo radiatori elettrici totale"
       },
       "heating_cost_total": {
         "name": "Costo del riscaldamento totale"

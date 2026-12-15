@@ -99,6 +99,9 @@ from .const import (
     CONF_NOTIFY_BATTERY,
     CONF_ZONE_TRV_CALIBRATE,
     CONF_ZONE_TRV_EXERCISE,
+    CONF_ZONE_ELECTRIC,
+    CONF_ZONE_HEATER_POWER,
+    CONF_ZONE_HEATER_WATTS,
     CONF_NOTIFY_WINDOW,
     CONF_OUTDOOR,
     CONF_WEATHER,
@@ -509,6 +512,11 @@ def zone_schema(values: dict[str, Any], unit: str = CELSIUS) -> vol.Schema:
             _opt(CONF_ZONE_TRVS, values): CLIMATES,
             _opt(CONF_ZONE_ACS, values): CLIMATES,
             _opt(CONF_ZONE_AC_POWER, values): POWER_MULTI,
+            vol.Required(
+                CONF_ZONE_ELECTRIC, default=values.get(CONF_ZONE_ELECTRIC, False)
+            ): selector.BooleanSelector(),
+            _opt(CONF_ZONE_HEATER_POWER, values): POWER_MULTI,
+            _opt(CONF_ZONE_HEATER_WATTS, values): _number(100, 5000, 50),
             _opt(CONF_WINDOWS, values): WINDOWS,
             _opt(CONF_SCHEDULE, values): SCHEDULE,
             _opt(CONF_SCHEDULE_OFFDAY, values): SCHEDULE,

@@ -211,7 +211,7 @@
         "data": {
           "zone_name": "Numele zonei",
           "temp_sensor": "Senzor de temperatură al camerei",
-          "trvs": "Capete termostatice (TRV)",
+          "trvs": "Capete termostatice (TRV) sau calorifere electrice",
           "acs": "Aere condiționate",
           "window_sensors": "Senzori de fereastră",
           "schedule_entity": "Program propriu (gol = urmează casa)",
@@ -223,16 +223,22 @@
           "away_temp": "Plecat (gol = ca la casă)",
           "trv_follow_boiler": "Capetele copiază termostatul principal",
           "ac_power_sensors": "Senzori de putere AC (opțional)",
+          "electric_heaters": "Sunt calorifere electrice",
+          "heater_power_sensors": "Senzori de putere ai caloriferelor (opțional)",
+          "heater_watts": "Puterea fiecărui calorifer (W, fără senzori de putere)",
           "trv_calibrate": "Corectează capetele după senzorul camerei",
           "trv_exercise": "Deschide complet capetele o dată pe săptămână"
         },
         "data_description": {
           "ac_power_sensors": "Prize inteligente sau contoare cu puterea AC-urilor din cameră. HeatWise numără energia și costul cât încălzesc.",
           "trv_calibrate": "Cu un senzor de temperatură în cameră: capul de pe calorifer măsoară mai cald decât camera și se închide prea devreme. HeatWise îi mută temperatura setată cu diferența (cel mult 3 °C), ca să ajungă camera la țintă. Oprește-o pentru un cap care folosește deja senzorul camerei (mod senzor extern).",
-          "trv_exercise": "Lunea la 10:00, 5 minute, ca să nu se blocheze pinii robinetelor, și vara.",
+          "trv_exercise": "Lunea la 10:00, 5 minute, ca să nu se blocheze pinii robinetelor, și vara. Niciodată pentru calorifere electrice.",
           "schedule_offday": "Opțional, împreună cu senzorul de zi lucrătoare. Când senzorul e oprit (weekend sau sărbătoare legală) se folosește acest program.",
           "persons": "Opțional. Alege cine folosește camera (de ex. un copil plecat la facultate): camera trece pe plecat, eco când sunt aproape și încălzire la venire doar după ei, oricine altcineva ar fi acasă. Gol: camera urmează toată casa.",
-          "arrival_sensors": "Opțional. Senzorii lor de distanță Proximity, pentru eco când sunt aproape și încălzirea când vin spre casă. Limitele sunt cele din Pornire inteligentă."
+          "arrival_sensors": "Opțional. Senzorii lor de distanță Proximity, pentru eco când sunt aproape și încălzirea când vin spre casă. Limitele sunt cele din Pornire inteligentă.",
+          "electric_heaters": "Activează când termostatele de mai sus comandă calorifere electrice (convectoare, cu ulei, ceramice, infraroșu). Un generic_thermostat e considerat mereu calorifer electric. Caloriferele electrice nu sunt pornite niciodată la exercițiul săptămânal al robinetelor.",
+          "heater_power_sensors": "Prize inteligente sau contoare cu puterea caloriferelor din cameră. HeatWise le numără energia și costul (la prețul curentului din Aer condiționat și prețuri).",
+          "heater_watts": "Fără prize: puterea nominală a fiecărui calorifer, de pe etichetă. HeatWise o numără cât timp termostatul caloriferului spune că încălzește."
         }
       },
       "zone": {
@@ -242,7 +248,7 @@
           "zone_name": "Numele zonei",
           "temp_sensor": "Senzor de temperatură al camerei",
           "humidity_sensor": "Senzor de umiditate în cameră",
-          "trvs": "Capete termostatice (TRV)",
+          "trvs": "Capete termostatice (TRV) sau calorifere electrice",
           "acs": "Aere condiționate",
           "window_sensors": "Senzori de fereastră",
           "schedule_entity": "Program propriu (gol = urmează casa)",
@@ -254,6 +260,9 @@
           "away_temp": "Plecat (gol = ca la casă)",
           "trv_follow_boiler": "Capetele copiază termostatul principal",
           "ac_power_sensors": "Senzori de putere AC (opțional)",
+          "electric_heaters": "Sunt calorifere electrice",
+          "heater_power_sensors": "Senzori de putere ai caloriferelor (opțional)",
+          "heater_watts": "Puterea fiecărui calorifer (W, fără senzori de putere)",
           "trv_calibrate": "Corectează capetele după senzorul camerei",
           "trv_exercise": "Deschide complet capetele o dată pe săptămână"
         },
@@ -261,10 +270,13 @@
           "ac_power_sensors": "Prize inteligente sau contoare cu puterea AC-urilor din cameră. HeatWise numără energia și costul cât încălzesc.",
           "humidity_sensor": "Opțional. Cu el HeatWise ține camera caldă contra mucegaiului când umiditatea stă mare.",
           "trv_calibrate": "Cu un senzor de temperatură în cameră: capul de pe calorifer măsoară mai cald decât camera și se închide prea devreme. HeatWise îi mută temperatura setată cu diferența (cel mult 3 °C), ca să ajungă camera la țintă. Oprește-o pentru un cap care folosește deja senzorul camerei (mod senzor extern).",
-          "trv_exercise": "Lunea la 10:00, 5 minute, ca să nu se blocheze pinii robinetelor, și vara.",
+          "trv_exercise": "Lunea la 10:00, 5 minute, ca să nu se blocheze pinii robinetelor, și vara. Niciodată pentru calorifere electrice.",
           "schedule_offday": "Opțional, împreună cu senzorul de zi lucrătoare. Când senzorul e oprit (weekend sau sărbătoare legală) se folosește acest program.",
           "persons": "Opțional. Alege cine folosește camera (de ex. un copil plecat la facultate): camera trece pe plecat, eco când sunt aproape și încălzire la venire doar după ei, oricine altcineva ar fi acasă. Gol: camera urmează toată casa.",
-          "arrival_sensors": "Opțional. Senzorii lor de distanță Proximity, pentru eco când sunt aproape și încălzirea când vin spre casă. Limitele sunt cele din Pornire inteligentă."
+          "arrival_sensors": "Opțional. Senzorii lor de distanță Proximity, pentru eco când sunt aproape și încălzirea când vin spre casă. Limitele sunt cele din Pornire inteligentă.",
+          "electric_heaters": "Activează când termostatele de mai sus comandă calorifere electrice (convectoare, cu ulei, ceramice, infraroșu). Un generic_thermostat e considerat mereu calorifer electric. Caloriferele electrice nu sunt pornite niciodată la exercițiul săptămânal al robinetelor.",
+          "heater_power_sensors": "Prize inteligente sau contoare cu puterea caloriferelor din cameră. HeatWise le numără energia și costul (la prețul curentului din Aer condiționat și prețuri).",
+          "heater_watts": "Fără prize: puterea nominală a fiecărui calorifer, de pe etichetă. HeatWise o numără cât timp termostatul caloriferului spune că încălzește."
         }
       },
       "edit_zone": {
@@ -480,6 +492,24 @@
       "ac_cost_year": {
         "name": "Cost AC la încălzire anul acesta"
       },
+      "heater_energy_today": {
+        "name": "Curent calorifere electrice azi"
+      },
+      "heater_energy_month": {
+        "name": "Curent calorifere electrice luna aceasta"
+      },
+      "heater_energy_year": {
+        "name": "Curent calorifere electrice anul acesta"
+      },
+      "heater_cost_today": {
+        "name": "Cost calorifere electrice azi"
+      },
+      "heater_cost_month": {
+        "name": "Cost calorifere electrice luna aceasta"
+      },
+      "heater_cost_year": {
+        "name": "Cost calorifere electrice anul acesta"
+      },
       "heating_cost_today": {
         "name": "Cost încălzire azi"
       },
@@ -521,6 +551,12 @@
       },
       "ac_cost_total": {
         "name": "Cost AC la încălzire total"
+      },
+      "heater_energy_total": {
+        "name": "Curent calorifere electrice total"
+      },
+      "heater_cost_total": {
+        "name": "Cost calorifere electrice total"
       },
       "heating_cost_total": {
         "name": "Cost încălzire total"
