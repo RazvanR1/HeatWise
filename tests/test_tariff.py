@@ -64,3 +64,7 @@ async def test_options_check_the_tariff(hass: HomeAssistant) -> None:
     )
     assert result["type"] is FlowResultType.CREATE_ENTRY
     assert entry.options["electricity_tariff"] == DAY_NIGHT
+    # the reload after the options leaves a debounced evaluation behind: stop it
+    await hass.async_block_till_done()
+    await hass.config_entries.async_unload(entry.entry_id)
+    await hass.async_block_till_done()
