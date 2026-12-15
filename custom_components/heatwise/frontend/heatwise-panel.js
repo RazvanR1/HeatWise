@@ -91,6 +91,7 @@ const STR = {
     exercise: "Valve exercise",
     low_battery: "Low battery",
     batteries: "Batteries",
+    people: { home: "Home", arriving: "On the way home", nearby: "Nearby", away: "Away", unknown: "Unknown" },
     presets: { schedule: "Schedule", comfort: "Comfort", eco: "Eco", away: "Away", boost: "Boost" },
   },
   ro: {
@@ -183,6 +184,7 @@ const STR = {
     exercise: "Mișcare capete",
     low_battery: "Baterie descărcată",
     batteries: "Baterii",
+    people: { home: "Acasă", arriving: "Vine spre casă", nearby: "Aproape", away: "Plecat", unknown: "Necunoscut" },
     presets: { schedule: "Program", comfort: "Confort", eco: "Eco", away: "Plecat", boost: "Boost" },
   },
 };
@@ -258,7 +260,20 @@ class HeatWisePanel extends HTMLElement {
     const first = !this._hass;
     this._hass = hass;
     if (first) this._load();
+    else this._watchPeople();
     this._schedule();
+  }
+
+  /* People's status comes from HeatWise: ask again soon after anyone's location changes. */
+  _watchPeople() {
+    const ids = new Set();
+    for (const h of this._houses || []) for (const z of h.zones || []) for (const p of z.people || []) ids.add(p.entity);
+    if (!ids.size) return;
+    const sig = [...ids].map((id) => this._st(id)?.state).join("|");
+    if (this._peopleSig !== undefined && sig !== this._peopleSig && !this._peopleTimer) {
+      this._peopleTimer = setTimeout(() => { this._peopleTimer = null; this._load(); }, 3000);
+    }
+    this._peopleSig = sig;
   }
 
   set narrow(v) {
@@ -640,6 +655,7 @@ class HeatWisePanel extends HTMLElement {
         </div>
       </div>
       ${tags ? `<div class="tags">${tags}</div>` : ""}
+      ${this._people(zone)}
       ${this._renderStats(h, source)}
     </div>`;
   }
@@ -894,6 +910,28 @@ class HeatWisePanel extends HTMLElement {
       lowCount ? `<span class="bad">${lowCount} ${t.low_battery.toLowerCase()}</span>` : `${list.length}`);
   }
 
+  /* The people of the house or of a room, with where they are. */
+  _people(zone) {
+    const list = zone.people || [];
+    if (!list.length) return "";
+    const t = this._t;
+    const icons = { home: "mdi:home-account", arriving: "mdi:car-arrow-left", nearby: "mdi:map-marker-radius-outline", away: "mdi:account-arrow-right-outline", unknown: "mdi:help-circle-outline" };
+    const cls = { home: "ok", arriving: "heat", nearby: "cool", away: "", unknown: "" };
+    const chips = list.map((p) => {
+      const st = this._st(p.entity);
+      const name = st?.attributes?.friendly_name || p.name;
+      const pic = st?.attributes?.entity_picture;
+      const avatar = pic
+        ? `<img class="avatar" src="${esc(pic)}" alt="">`
+        : `<span class="avatar">${esc((name || "?").trim().charAt(0).toUpperCase())}</span>`;
+      let label = t.people[p.status] || t.people.unknown;
+      if (p.status === "away" && p.place) label = p.place;
+      const km = p.km !== null && p.km !== undefined && p.status !== "home" ? ` · ${p.km < 10 ? p.km.toFixed(1) : Math.round(p.km)} km` : "";
+      return `<span class="person ${cls[p.status] || ""}" title="${esc(name)}: ${esc(label)}">${avatar}<span class="pname">${esc(name)}</span><span class="pstat"><ha-icon icon="${icons[p.status] || icons.unknown}"></ha-icon>${esc(label)}${esc(km)}</span></span>`;
+    });
+    return `<div class="people">${chips.join("")}</div>`;
+  }
+
   _renderZone(zone, da = {}) {
     const st = this._st(zone.climate);
     const a = st?.attributes || {};
@@ -914,6 +952,7 @@ class HeatWisePanel extends HTMLElement {
         ${this._tempControl(zone)}
       </div>
       <div class="why ${r ? r[1] : ""}"><ha-icon icon="${r ? r[0] : "mdi:information-outline"}"></ha-icon><span>${esc(a.explanation || "")}</span></div>
+      ${this._people(zone)}
       ${this._manual(st) ? `<div class="tags">${this._manual(st)}</div>` : ""}
       ${this._presetRow(zone)}
     </div>`;
@@ -1068,6 +1107,18 @@ const CSS = `
   .icon-btn:hover { background:var(--hw-soft); }
   .icon-btn.on { color:var(--hw-heat); }
   .tags { display:flex; flex-wrap:wrap; gap:6px; }
+  .people { display:flex; flex-wrap:wrap; gap:6px; }
+  .person { display:inline-flex; align-items:center; gap:6px; font-size:12.5px; padding:2px 9px 2px 2px; border-radius:16px;
+    border:1px solid var(--divider-color); color:var(--secondary-text-color); max-width:100%; box-sizing:border-box; }
+  .person .avatar { width:22px; height:22px; border-radius:50%; object-fit:cover; flex:0 0 auto; display:inline-flex; align-items:center; justify-content:center;
+    background:var(--secondary-background-color, #eee); color:var(--primary-text-color); font-size:11px; font-weight:600; }
+  .person .pname { color:var(--primary-text-color); font-weight:500; }
+  .person .pstat { display:inline-flex; align-items:center; gap:3px; min-width:0; }
+  .person .pstat ha-icon { --mdc-icon-size:14px; }
+  .person.ok { border-color:color-mix(in srgb, var(--hw-ok) 45%, var(--divider-color)); }
+  .person.ok .pstat { color:var(--hw-ok); }
+  .person.heat .pstat { color:var(--hw-heat); }
+  .person.cool .pstat { color:var(--hw-ac); }
   .tag { display:inline-flex; align-items:center; gap:5px; font-size:12.5px; padding:3px 9px 3px 7px; border-radius:8px;
     background:var(--hw-soft); color:var(--secondary-text-color); }
   .tag ha-icon { --mdc-icon-size:15px; }

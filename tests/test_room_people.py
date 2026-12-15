@@ -176,3 +176,54 @@ async def test_zone_people_in_the_options_form(hass: HomeAssistant) -> None:
     zone = entry.options["zones"][0]
     assert zone["persons"] == ["person.son"]
     assert zone["arrival_sensors"] == [SON_DIST]
+
+
+def test_distance_sensor_and_status_of_a_person() -> None:
+    from custom_components.heatwise.smart import distance_sensor_for, person_status
+
+    sensors = ["sensor.home_razvan_distance", "sensor.home_hajni_distance"]
+    persons = ["person.razvan", "person.hajni"]
+    assert distance_sensor_for("person.hajni", "Hajni", sensors, persons) == "sensor.home_hajni_distance"
+    # matched by the name when the person's entity id is different
+    assert distance_sensor_for("person.p2", "Razvan", sensors, persons) == "sensor.home_razvan_distance"
+    assert distance_sensor_for("person.x", "X", sensors, persons) is None
+    # one person, one sensor: they belong together
+    assert distance_sensor_for("person.x", "X", ["sensor.home_distance"], ["person.x"]) == "sensor.home_distance"
+    assert person_status("home", 0.0, 5, False) == "home"
+    assert person_status("not_home", 3.0, 5, False) == "nearby"
+    assert person_status("not_home", 3.0, 0, False) == "away"
+    assert person_status("Work", 30.0, 5, True) == "arriving"
+    assert person_status("unavailable", None, 5, False) == "unknown"
+
+
+async def test_room_people_status_for_the_panel(hass: HomeAssistant, hass_ws_client) -> None:
+    hass.states.async_set("person.dad", "home", {"friendly_name": "Dad"})
+    hass.states.async_set("person.son", "University", {"friendly_name": "Son"})
+    hass.states.async_set(SON_DIST, "150000", {"unit_of_measurement": "m"})
+    _thermostat(hass, SON_TRV, 16, 16.0)
+    entry = await _setup(
+        hass,
+        {**BASE, "persons": ["person.dad", "person.son"], "arrival_km": 20, "nearby_km": 5,
+         "zones": [_son_zone(arrival_sensors=[SON_DIST])]},
+    )
+    async_mock_service(hass, "climate", "set_temperature")
+    await _tick(hass)
+    controller = entry.runtime_data
+    assert controller.people_status("s1") == [
+        {"entity": "person.son", "name": "Son", "status": "away", "km": 150.0, "place": "University"}
+    ]
+    house = controller.people_status()
+    assert [p["status"] for p in house] == ["home", "away"]
+    hass.states.async_set("person.son", "not_home", {"friendly_name": "Son"})
+    hass.states.async_set(SON_DIST, "12000", {"unit_of_measurement": "m"})
+    await hass.async_block_till_done()
+    await _tick(hass)
+    son = controller.people_status("s1")[0]
+    assert (son["status"], son["place"]) == ("arriving", None)
+
+    client = await hass_ws_client(hass)
+    await client.send_json({"id": 1, "type": "heatwise/status"})
+    msg = await client.receive_json()
+    zones = msg["result"]["houses"][0]["zones"]
+    assert [p["entity"] for p in zones[0]["people"]] == ["person.dad", "person.son"]
+    assert zones[1]["people"][0]["status"] == "arriving"
