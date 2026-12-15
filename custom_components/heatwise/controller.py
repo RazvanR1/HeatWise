@@ -435,6 +435,7 @@ class HeatWiseController:
         self._last_sent: dict[str, tuple[float, datetime]] = {}
         self._unsubs: list = []
         self._debounce_unsub = None
+        self._eval_lock = asyncio.Lock()
 
     # ------------------------------------------------------------------ config
     @property
@@ -573,6 +574,12 @@ class HeatWiseController:
         for period in STORED_PERIODS:
             if keys.get(period) == self.period_keys[period]:
                 self.period_values[period].update(stored.get("values", {}).get(period, {}))
+        self.last_week = stored.get("last_week")
+        self.last_month = stored.get("last_month")
+        self.last_month_key = stored.get("last_month_key")
+        self.prev_month = stored.get("prev_month")
+        self.prev_month_key = stored.get("prev_month_key")
+        self._roll_stored_periods(keys, stored.get("values", {}))
         if data.get("periods_version", 0) < 2:
             self._migrate_periods(gas, same_day)
         if "totals" in data:
@@ -591,11 +598,6 @@ class HeatWiseController:
             self.gas_baseline.setdefault("source", METER_SOURCE_SENSOR)
         manual = gas.get("last_manual")
         self.last_manual_reading = tuple(manual) if manual else None
-        self.last_week = stored.get("last_week")
-        self.last_month = stored.get("last_month")
-        self.last_month_key = stored.get("last_month_key")
-        self.prev_month = stored.get("prev_month")
-        self.prev_month_key = stored.get("prev_month_key")
         self._month_reported = stored.get("month_reported")
         self.heat_rates = {k: float(v) for k, v in data.get("heat_rates", {}).items()}
         self.heat_samples = {
@@ -1183,6 +1185,23 @@ class HeatWiseController:
                 if not values["gas_cost"] and values["gas_m3"]:
                     values["gas_cost"] = values["gas_m3"] * self.gas_kwh_per_m3 * price
         self._save()
+
+    def _roll_stored_periods(self, keys: dict[str, str], values: dict[str, dict[str, float]]) -> None:
+        """Home Assistant was off when a week or a month ended: keep what it counted.
+
+        Without this the week and the month that ended during the restart were
+        dropped, and the Sunday and first-of-the-month reports had nothing to compare.
+        """
+        today = dt_util.now().date()
+        last_week_key = "{}-W{:02d}".format(*(today - timedelta(days=7)).isocalendar()[:2])
+        if keys.get("week") == last_week_key and keys.get("week") != self.period_keys["week"]:
+            self.last_week = dict(values.get("week") or self._empty_period())
+        last_month_key = (today.replace(day=1) - timedelta(days=1)).strftime("%Y-%m")
+        if keys.get("month") == last_month_key and keys.get("month") != self.period_keys["month"]:
+            if self.last_month_key != last_month_key:
+                self.prev_month, self.prev_month_key = self.last_month, self.last_month_key
+            self.last_month = dict(values.get("month") or self._empty_period())
+            self.last_month_key = last_month_key
 
     @staticmethod
     def _empty_period() -> dict[str, float]:
@@ -2238,6 +2257,25 @@ class HeatWiseController:
         devices = zone.get(CONF_ZONE_TRVS, []) + zone.get(CONF_ZONE_ACS, [])
         return devices[0] if devices else None
 
+    def _learning_target(self, zone_id: str, driver: State | None) -> float | None:
+        """The temperature a room is being warmed to.
+
+        While HeatWise is in charge that is its own target for the room: a valve's
+        setpoint is higher (the boost that opens it, its calibration offset) and an
+        AC's too (its offset), so the room never reaches the device setpoint and a
+        warm-up measured against it would never end. Only observing, the device's
+        own setpoint is all there is.
+        """
+        plan = self.plan
+        if self.control_enabled and plan is not None:
+            if zone_id == HOUSE_ZONE_ID:
+                if plan.house_target is not None:
+                    # pushed above it for a valve room, or held below it while the ACs heat
+                    return min(plan.house_target, plan.boiler_target)
+            elif (zp := plan.zones.get(zone_id)) is not None:
+                return zp.target
+        return self._temp(driver, ATTR_TEMPERATURE)
+
     @callback
     def _learn_heat(self, zone_id: str) -> None:
         """Measure how fast a zone warms up after its target is raised.
@@ -2247,7 +2285,7 @@ class HeatWiseController:
         """
         state = self._state(self._heat_driver(zone_id))
         room = self.room_temperature(zone_id)
-        target = self._temp(state, ATTR_TEMPERATURE)
+        target = self._learning_target(zone_id, state)
         active = (
             state is not None
             and state.state in ("heat", "heat_cool", "auto")
@@ -2648,6 +2686,15 @@ class HeatWiseController:
         return missing
 
     async def async_evaluate(self) -> None:
+        if self._eval_lock.locked():
+            # one evaluation at a time: a slow device or forecast call must not let a
+            # second one send the same commands (and count them as failed deliveries)
+            self.async_schedule_evaluate()
+            return
+        async with self._eval_lock:
+            await self._async_evaluate()
+
+    async def _async_evaluate(self) -> None:
         if dt_util.utcnow() - self._setup_at < timedelta(seconds=STARTUP_GRACE_SECONDS):
             missing = self._sensors_missing()
             if missing:

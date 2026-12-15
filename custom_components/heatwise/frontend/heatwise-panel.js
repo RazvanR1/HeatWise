@@ -1579,8 +1579,10 @@ class HeatWisePanel extends HTMLElement {
     const chips = rooms.map(([name, r]) => {
       const cls = r.risk ? "bad" : r.damp ? "warn" : "";
       const icon = r.risk ? "mdi:water-percent-alert" : "mdi:water-percent";
-      const temp = r.temperature !== null && r.temperature !== undefined ? ` · ${fmtT(r.temperature)}` : "";
-      const title = r.dew_point !== null && r.dew_point !== undefined ? `${t.dew_point} ${fmtT(r.dew_point)}` : "";
+      // HeatWise reports these in °C: show them in the unit set in Home Assistant
+      const shown = (c) => (this._fahrenheit ? c * 9 / 5 + 32 : c);
+      const temp = r.temperature !== null && r.temperature !== undefined ? ` · ${fmtT(shown(r.temperature))}` : "";
+      const title = r.dew_point !== null && r.dew_point !== undefined ? `${t.dew_point} ${fmtT(shown(r.dew_point))}` : "";
       return `<span class="bat hum ${cls}" title="${esc(title)}"><ha-icon icon="${icon}"></ha-icon>${esc(name)}<b>${Math.round(r.humidity)}%${temp}</b></span>`;
     });
     const risky = rooms.filter(([, r]) => r.risk).length;
