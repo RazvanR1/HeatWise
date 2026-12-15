@@ -8,6 +8,7 @@
 - Self-correcting preheat: when comfort starts after a warm-up, HeatWise checks whether the room was warm on time. Late, it starts earlier next time; warm long before, it starts later (bounded between 0.7× and 1.6×)
 - Preheat and optimal stop use the mean forecast temperature of the whole time until the schedule changes, not only the hour at its end
 - Decision sensor: new `thermal_model` attribute per room; rooms that were removed no longer show in `cooling_rate` and `heat_up_rate`
+
 ### Who is where, in the panel
 
 - The house card shows the people of the house, and every room card the people linked to that room, each with their status: home, on the way home, nearby or away, with the distance (from the Proximity sensors, matched by name, e.g. `sensor.home_maria_distance` for `person.maria`) and the zone they are in (e.g. Work). The panel refreshes a few seconds after anyone's location changes
