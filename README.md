@@ -1,7 +1,7 @@
 # 🌡️ HeatWise – smart hybrid heating for Home Assistant
 
 [![Open your Home Assistant instance and open this repository inside HACS.](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=RazvanR1&repository=HeatWise&category=integration)
-![Version](https://img.shields.io/badge/version-1.4.0-blue)
+![Version](https://img.shields.io/badge/version-1.8.0-blue)
 [![HACS Default](https://img.shields.io/badge/HACS-Default-41BDF5.svg)](https://hacs.xyz/)
 ![Local only](https://img.shields.io/badge/cloud-none-success)
 [![Tests](https://github.com/RazvanR1/HeatWise/actions/workflows/tests.yml/badge.svg)](https://github.com/RazvanR1/HeatWise/actions/workflows/tests.yml)
@@ -47,15 +47,21 @@ AC that Home Assistant can see, and everything runs locally.
 | 🔔 **Notifications** (optional) | To your phone, Telegram or any notify service: a window left open, a thermostat, valve or AC that stopped responding, a weekly report on Sunday evening with the gas, electricity and cost of the week, and a monthly report on the 1st: gas against AC, the cost, how much the ACs saved against heating with gas, and the cost per degree-day against the month before. |
 | 👀 **Observe-only mode** | Turn off *HeatWise control* and it shows what it would do without touching any device. Ideal for trying it next to your current setup. Turning it off (or removing HeatWise) also switches off the ACs HeatWise had switched on. |
 | 🧠 **Explains itself** | A *Decision* sensor and the panel say in plain words why the house is at the temperature it is. |
-| 🖥️ **Sidebar panel** | The house and every room, presets and temperatures, the heat source, burner time, the cost of heat from gas and from the AC, the last 24 hours and a log of every run of the boiler and the ACs: when it started, how long it ran, what for, the gas or electricity and the cost. |
+| 🖥️ **Sidebar panel** | The house and every room, presets and temperatures, the people and where they are, what the smart features are doing (warming up, optimal stop, windows, mould, low batteries), the heat source, burner time, the cost of heat from gas and from the AC, the last 24 hours, the humidity of every room, the batteries and a log of every run of the boiler and the ACs: when it started, how long it ran, what for, the gas or electricity and the cost. |
+| 🧩 **Dashboard card** | A compact HeatWise card for any dashboard: the house temperature and target, what HeatWise is doing, the modes, every room and the heating cost today and this month. It comes with the integration, no resource to add. [More below](#dashboard-card). |
+| 🎙️ **Voice** | Talk to HeatWise through Assist in all nine languages: "set the house to eco", "how much did the heating cost this month", "how is the heating in the bedroom". AI assistants (OpenAI, Anthropic, Google, Ollama) get the same commands as tools. [More below](#voice-assist). |
 | 🔧 **Knows your devices** (optional) | Tell it the boiler and the AC from their datasheet or energy label – a few numbers, no model database to go out of date – and the cost comparison and gas estimate use your real efficiencies. Anything you leave empty gets an average for that kind of device. |
-| 🌍 **Nine languages** | English, Romanian, German, French, Hungarian, Italian, Spanish, Polish and Dutch: setup, entities, panel, decisions and notifications. Follows your Home Assistant language, or pick one for HeatWise only. |
+| 🌍 **Nine languages** | English, Romanian, German, French, Hungarian, Italian, Spanish, Polish and Dutch: setup, entities, panel, card, voice, decisions and notifications. Follows your Home Assistant language, or pick one for HeatWise only. |
 
 ### Screenshots
 
 | On a mild day the ACs take over (light theme) | On the phone |
 |---|---|
 | ![Air conditioners heating, light theme](docs/screenshots/hybrid.png) | <img src="docs/screenshots/mobile.png" width="260" alt="HeatWise on a phone"> |
+
+| The dashboard card | In Romanian, dark theme |
+|---|---|
+| <img src="docs/screenshots/card.png" width="400" alt="HeatWise dashboard card"> | <img src="docs/screenshots/card-ro.png" width="400" alt="HeatWise card in Romanian"> |
 
 <sub>Demo data. Everything you see runs locally in Home Assistant.</sub>
 
@@ -108,7 +114,7 @@ COP(outdoor) = COP at 7 °C + 0.08 × (outdoor − 7), at least 1.5
 3. Pick what you have: the main thermostat, an outdoor sensor, the people, a schedule. On the next
    page, the boiler and the AC from their datasheet. Anything can stay empty.
 4. Open the integration's **Configure** menu to add rooms (valves, ACs), prices and the boiler plug.
-5. Open **HeatWise** in the sidebar.
+5. Open **HeatWise** in the sidebar, and add the [HeatWise card](#dashboard-card) to any dashboard.
 
 **Moving from your own automations?** Turn **HeatWise control** off, watch the panel for a day or
 two, then disable your old heating automations and turn **HeatWise control** on.
@@ -122,6 +128,8 @@ two, then disable your old heating automations and turn **HeatWise control** on.
 | People | — | Away level when nobody is home. Without people, HeatWise assumes someone is home. |
 | Room: people of this room / their distance | — | Per room, optional. With people linked, the room's away, long absence, nearby eco and warm-up on the way home follow only them (the limits and delays are the house ones); the reason reads "This room's people are away". Without, the room follows the whole house. |
 | Schedule | — | On = comfort, off = eco. Without it: comfort while someone is home. |
+| Workday sensor | — | A Workday binary sensor (Workday integration, holidays included). With it, the house and every room can use another schedule on weekends and holidays. |
+| Schedule on weekends and holidays | — | Used on days off instead of the schedule above, for the house; every room can have its own too. |
 | Comfort / Eco / Away / Frost | 21 / 18 / 16 / 7 °C | The temperature levels. Rooms can override comfort, eco and away. |
 | Stop heating above | — | Outdoor temperature above which heating stops (1 °C hysteresis). |
 | Away after | 10 min | How long after the last person leaves the house counts as empty. |
@@ -132,8 +140,11 @@ two, then disable your old heating automations and turn **HeatWise control** on.
 | Language | Automatic | Language of the panel, the decision texts and the notifications; automatic follows Home Assistant. |
 | Start early before the schedule | on | Starts comfort ahead of the schedule using the warm-up speed HeatWise measured (1.5 °C/h until it has measured one). Needs a Schedule helper. |
 | Start at most this early | 180 min | Upper limit for the early start. |
+| Stop early before comfort ends | on | Goes to eco ahead of the end of comfort when the room will still be warm enough at the end, from how fast it cools (learned). |
+| Stop at most this early / the room may be this much below comfort when it ends | 60 min / 0.5 °C | Limits for the early stop. |
 | Distance to home | — | Proximity distance sensors, one per person; the direction-of-travel sensor of the same entry is used when present. |
 | Warm up when closer than | 15 km | Someone heading home (at least 1 km closer than their farthest point) within this distance brings the house back to comfort, for up to 45 minutes. |
+| Nobody home but someone closer than | 0 km (off) | While nobody is home and someone is within this distance (from the Proximity sensors), the house stays at eco instead of away. |
 | Tell me when it is a good time to air | on | Needs the outdoor humidity sensor. A room above 60 % and clearly drier air outside: a message, at most every 6 hours, 8:00–22:00, when someone is home. |
 | Protect against mould | on, 65 %, 2 h, 19 °C | Needs a humidity sensor on the room (or the house). After that long above that humidity: a message to air the room, and the room stays at least that warm until the humidity is 3 % lower. |
 | A cold room is at risk below | 16 °C | Colder than this and at most 5 % under the humidity limit, for the same time: a message only (cold walls), no extra heating. |
@@ -159,6 +170,8 @@ two, then disable your old heating automations and turn **HeatWise control** on.
 | AC heating capacity / power input (W) | — | From the datasheet (e.g. 3399 W / 916 W → COP 3.71). Empty = from the heating energy class (A+++ … B), else an average COP of 3.5. |
 | AC power sensors | — | Per room: the power sensors (smart plugs) of its ACs, for the energy and cost while heating. |
 | Valves copy the main thermostat | off | Per room: the valves follow the boiler thermostat instead of their own target. |
+| Correct the valves with the room sensor / Open the valves fully once a week | on / on | Per room. The valve's setpoint is shifted by how much warmer the valve reads than the room sensor; on Monday at 10:00 the valves open for 5 minutes so they do not get stuck. |
+| Low battery | on | A message when a valve, sensor or thermostat HeatWise uses is below 20 %. |
 | Boiler power sensor / Burner on above | — / 30 W | Burner on and runtime today from a smart plug. |
 | Flame sensor / Burner modulation / Hot water sensor | — | Instead of the plug: from OpenTherm, ems-esp, ebusd or the boiler's own integration. The flame sensor gives the burner time, the modulation (%) weighs the gas and the hot water sensor counts the tap water exactly. |
 | No plug and no flame sensor: use the thermostat | off | Last resort: the burner time is the time the main thermostat says it is heating. Rougher, and hot water cannot be told apart. |
@@ -204,6 +217,43 @@ Settings → Dashboards → Energy:
 - **Individual devices**: the ACs usually have their own energy sensors already; without them, add `sensor.…_ac_heating_energy_total`. A gas device can use `sensor.…_gas_total` too.
 - For a graph over years, use a Statistics graph card with `sensor.…_heating_cost_total` and the period "month".
 
+## Dashboard card
+
+HeatWise brings its own card, loaded by the integration on every dashboard (nothing to add under
+Resources, nothing to install from HACS frontend). **Edit dashboard → Add card → HeatWise**, or in YAML:
+
+```yaml
+type: custom:heatwise-card
+# house: <entry id>     # only with more than one HeatWise house
+show_presets: true      # Schedule / Comfort / Eco / Away / Boost
+show_rooms: true        # one line per room: temperature → target
+show_cost: true         # heating cost today and this month
+```
+
+It shows the house temperature with − and + for the target, what HeatWise is doing and why, the
+modes, every room and the heating cost. Tap the house name to open the panel, a room or the big
+temperature for its details. The visual editor has the same switches.
+
+## Voice (Assist)
+
+HeatWise adds its own sentences to Home Assistant's voice assistant, in all nine languages, with
+nothing to set up. Say or type them in Assist:
+
+| What | English | Română |
+|---|---|---|
+| Set a mode (schedule, comfort, eco, away, boost) | "set the house to eco", "switch the bedroom to comfort", "boost mode in the living room" | „pune casa pe eco”, „treci dormitorul pe confort”, „modul boost în living” |
+| Heating cost (today, this month, this year) | "how much did the heating cost this month", "what was the heating cost today" | „cât a costat încălzirea luna asta”, „cât a costat încălzirea azi” |
+| Status of the house or a room | "how is the heating in the bedroom", "what is HeatWise doing" | „cum merge încălzirea în dormitor”, „ce face heatwise” |
+
+Every sentence holds a HeatWise word (a mode, "heating", "HeatWise"), so Home Assistant's own
+sentences such as "set the living room to 21 degrees" keep working as before. Room names are
+matched loosely ("the bedroom", "dormitorul" for "Dormitor"). The other languages work the same way,
+e.g. "Stell das Haus auf Eco", "Mets la maison en éco", "Zet het huis op eco".
+
+With an AI conversation agent (OpenAI, Anthropic, Google Generative AI, Ollama) and "Assist" control
+on, the model gets the same three as tools (`HeatWiseSetMode`, `HeatWiseHeatingCost`,
+`HeatWiseStatus`), so you can ask in your own words.
+
 ## Privacy
 
 - No cloud, no telemetry. HeatWise only reads and controls entities in your own Home Assistant.
@@ -216,8 +266,10 @@ Settings → Dashboards → Energy:
 
 - Languages: English, Romanian, German, French, Hungarian, Italian, Spanish, Polish and Dutch. Only
   English and Romanian are written by a native speaker: corrections to the others are very welcome. Another
-  language is one file in `translations/`, one dictionary in `frontend/heatwise-panel.js` and the texts in
-  `engine.py` (`REASONS`) and `smart.py` (`MESSAGES`, `MONTHS`) — PRs welcome.
+  language is one file in `translations/`, one dictionary in `frontend/heatwise-panel.js` and one in
+  `frontend/heatwise-card.js`, the sentences in `voice.py` and the texts in `engine.py` (`REASONS`) and
+  `smart.py` (`MESSAGES`, `MONTHS`) — PRs welcome. The voice sentences other than English and Romanian
+  were not checked by native speakers either.
 - Gas use is an estimate from the burner time and plug power (±10 %); it gets better with every meter
   reading. For exact numbers, feed a pulse counter on the gas meter as the meter index.
 - Hot water drawn while the heating is running counts as heating: the boiler cannot tell HeatWise.
@@ -235,11 +287,13 @@ pytest
 
 The tests cover the decision engine (targets, presence, schedule, the gas/AC choice and its
 hysteresis, AC regulation and ownership, boiler demand) and run the integration in a real Home
-Assistant instance: setup, options, observe-only mode, manual changes, presence and the panel API.
+Assistant instance: setup, options, observe-only mode, manual changes, presence, the panel API and
+the voice sentences (every language, end to end through Assist).
 
 Code map: `engine.py` (pure decision logic, no Home Assistant) · `controller.py` (reads the house,
 drives the devices) · `config_flow.py` (setup and options) · `climate.py` / `sensor.py` /
-`binary_sensor.py` / `switch.py` (entities) · `panel.py` + `frontend/heatwise-panel.js` (sidebar panel).
+`binary_sensor.py` / `switch.py` (entities) · `panel.py` + `frontend/heatwise-panel.js` (sidebar panel) · `frontend/heatwise-card.js` (dashboard card) ·
+`voice.py` (Assist sentences and intents).
 
 ## Support
 
@@ -262,6 +316,7 @@ HeatWise is free and open source, built in my spare time. If it helps your home,
 - **Arată cât gaz consumă centrala și cât costă**, estimat din timpul și puterea arzătorului, cu apa caldă separat, și corectat după indexul contorului – din integrarea furnizorului sau scris de tine în panou.
 - **E cald la timp:** învață cât de repede se încălzește casa, pornește din timp înainte de program, se oprește mai devreme când camera rămâne caldă oricum până la finalul programului și încălzește când vii spre casă.
 - **Simte ferestrele deschise** și fără senzori, din scăderea bruscă a temperaturii, și te anunță de ferestre lăsate deschise, de aparate care nu mai răspund și îți trimite un raport săptămânal cu consumul și costul.
+- **Are card pentru dashboard și comenzi vocale:** un card HeatWise compact pentru orice dashboard și propoziții pentru Assist, de exemplu „pune casa pe eco” sau „cât a costat încălzirea luna asta”.
 - **Se explică.** Panoul din bara laterală și senzorul *Decizie* spun pe înțelesul tuturor de ce casa are temperatura pe care o are.
 - **Poate doar să observe**, ca să-l încerci lângă ce ai acum fără să atingă vreun aparat.
 
