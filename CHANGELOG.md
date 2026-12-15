@@ -9,6 +9,13 @@
 - A visual editor picks the house (when there are several) and hides the modes, rooms or cost. In YAML: `type: custom:heatwise-card` with `house`, `show_presets`, `show_rooms`, `show_cost`
 - Tap the house name to open the HeatWise panel, a room or the temperature for its details. Shown in the HeatWise language or the language of Home Assistant
 
+### Voice (Assist)
+
+- Talk to HeatWise through Home Assistant's voice assistant, in all 9 languages, with nothing to set up: "set the house to eco", "switch the bedroom to comfort", "how much did the heating cost this month", "how is the heating in the bedroom" (in Romanian "pune casa pe eco", "cât a costat încălzirea luna asta", "cum merge încălzirea în dormitor")
+- The modes are Schedule, Comfort, Eco, Away and Boost; the cost is today, this month or this year (this month when not said); the status says the temperature, the target and why
+- Every sentence holds a HeatWise word (a mode, "heating", "HeatWise"), so Home Assistant's own sentences such as "set the living room to 21 degrees" keep working as before
+- AI conversation agents (OpenAI, Anthropic, Google, Ollama) get the same three as tools: HeatWiseSetMode, HeatWiseHeatingCost and HeatWiseStatus
+
 ## 1.7.0
 
 ### Damp and mould
