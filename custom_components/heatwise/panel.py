@@ -132,6 +132,10 @@ def _house_status(hass: HomeAssistant, entry) -> dict[str, Any]:
             )
         },
         "zones": zones,
+        "batteries": [
+            {"entity": eid, "name": name}
+            for eid, name in sorted(controller.battery_entities().items(), key=lambda kv: kv[1])
+        ],
         "source_text": controller.explanation() if plan else None,
     }
 

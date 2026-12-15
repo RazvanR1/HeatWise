@@ -1379,6 +1379,12 @@ class HeatWiseController:
             value = float(self.config[value_key])
         return value
 
+    def day_off(self) -> bool | None:
+        """Weekend or holiday by the workday sensor (None: no workday sensor)."""
+        if not self.config.get(CONF_WORKDAY):
+            return None
+        return self._offday()
+
     def _offday(self) -> bool:
         """The workday sensor says today is a weekend day or a holiday."""
         state = self._state(self.config.get(CONF_WORKDAY))
@@ -2315,7 +2321,7 @@ class HeatWiseController:
             self._exercise_done = local.date().isoformat()
             self._save()
 
-    def _battery_entities(self) -> dict[str, str]:
+    def battery_entities(self) -> dict[str, str]:
         """Battery entities of the devices HeatWise uses, with the device name."""
         c = self.config
         ids = list(self._devices())
@@ -2341,7 +2347,7 @@ class HeatWiseController:
         if not self.config.get(CONF_NOTIFY_BATTERY, True):
             return
         changed = False
-        for eid, device in self._battery_entities().items():
+        for eid, device in self.battery_entities().items():
             state = self._state(eid)
             was = self.battery_low.get(eid, False)
             low = battery_low(state.state if state is not None else None, was)

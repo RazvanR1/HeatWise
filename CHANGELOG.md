@@ -1,5 +1,16 @@
 # Changelog
 
+## 1.4.1 - unreleased
+
+### New panel look
+
+- The sidebar panel is redesigned: more compact and more modern. Rooms come right after the house, each room card shows the temperature and target on one line, and the presets are a single segmented control with icons
+- The status row also shows when someone is nearby or on the way home, and whether today is a workday or a weekend/holiday (with a workday sensor)
+- The house card shows what the smart features are doing now: warming up, optimal stop, open window, mould risk, good time to air, valve exercise and low batteries. A room that stopped early or is warming up shows it with its own icon
+- New Batteries section with the level of every battery HeatWise watches; low ones in red
+- The 24-hour chart, consumption and runs can be folded away; runs start folded, with today's count and cost in the title
+- Decision sensor: `day_off`
+
 ## 1.4.0 - unreleased
 
 Versions 1.2 and 1.3 were not released on their own: everything below comes in 1.4.0.
