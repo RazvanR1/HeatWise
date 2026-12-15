@@ -165,6 +165,7 @@ class Plan:
     cop: float | None = None
     cost_gas: float | None = None
     cost_ac: float | None = None
+    house_target: float | None = None  # the house's own target, before any push for a valve room
 
 
 def cop_at(outdoor: float, hybrid: HybridConfig) -> float:
@@ -413,6 +414,7 @@ def evaluate(
         cop=cop,
         cost_gas=cost_gas,
         cost_ac=cost_ac,
+        house_target=house_target,
     )
 
 

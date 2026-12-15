@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.8.3
+
+- Rooms now learn how fast they warm up: a radiator valve is set above the room's target (to open it, plus its calibration) and an AC too, so a warm-up was measured against a temperature the room never reached and never ended. Only the whole house learned; the rooms used the house's rate. Preheat and the per-room thermal model now learn per room
+- A week or a month that ended while Home Assistant was restarting is no longer lost: the Sunday and the first-of-the-month reports have it to compare against
+- One evaluation at a time: a slow thermostat or weather forecast could let two run together and send every command twice (counting it twice towards the "a command did not arrive" message)
+- Panel, °F: the temperature and dew point of the Humidity rooms are shown in °F, not °C
+
 ## 1.8.2
 
 - Voice: the status answer says the reason in the language spoken, not in the HeatWise language
