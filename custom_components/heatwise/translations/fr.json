@@ -314,6 +314,8 @@
           "mould_humidity": "Humidité élevée à partir de (%)",
           "mould_hours": "Pendant au moins (heures)",
           "mould_min_temp": "Puis garder la pièce au moins à",
+          "mould_cold_temp": "Une pièce froide est à risque sous",
+          "humidity_watch": "Surveiller aussi ces pièces (capteurs d'humidité)",
           "ventilation_advice": "Me dire quand c'est le bon moment pour aérer"
         },
         "data_description": {
@@ -322,6 +324,8 @@
           "forecast_hours": "Nécessite des prévisions météo (page Maison). 0 : les prévisions ne servent ni au choix chaudière/climatiseur ni à arrêter le chauffage plus tôt.",
           "arrival_sensors": "Un par personne, par ex. sensor.home_alex_distance. Le capteur de direction de la même entrée Proximity est utilisé s'il existe.",
           "mould_protection": "Nécessite des capteurs d'humidité dans la maison ou les pièces. Après des heures d'humidité élevée, HeatWise envoie un message pour aérer et ne laisse pas la pièce descendre sous la température choisie, même sans personne à la maison. Cela s'arrête quand l'humidité a baissé de 3 %.",
+          "mould_cold_temp": "Sous cette température, une pièce compte comme humide dès 5 % sous la limite d'humidité : ses murs sont froids et la moisissure y apparaît d'abord. Dans ce cas HeatWise envoie seulement un message, sans chauffer plus.",
+          "humidity_watch": "Capteurs d'humidité de pièces que HeatWise ne chauffe pas, comme la cuisine ou une salle de bain. Elles reçoivent les mêmes messages et un capteur Risque de moisissure. Le nom vient de la pièce du capteur, la température d'un capteur du même appareil.",
           "ventilation_advice": "Nécessite le capteur d'humidité extérieure. Quand une pièce dépasse 60 % et que l'air extérieur contient nettement moins d'eau, vous recevez un message (au plus toutes les 6 heures, 8:00–22:00, quand quelqu'un est à la maison).",
           "nearby_km": "Utilise les capteurs de distance ci-dessus. 0 : désactivé. Par ex. 5 km pour « quelque part en ville » : la maison reste en éco et est chaude plus vite à votre retour."
         }
@@ -508,6 +512,12 @@
       },
       "anyone_home": {
         "name": "Quelqu'un à la maison"
+      },
+      "mould_risk": {
+        "name": "Risque de moisissure"
+      },
+      "mould_risk_room": {
+        "name": "Risque de moisissure {room}"
       }
     },
     "switch": {

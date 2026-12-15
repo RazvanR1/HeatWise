@@ -64,6 +64,9 @@ from .const import (
     CONF_MOULD_HOURS,
     CONF_MOULD_RH,
     CONF_MOULD_TEMP,
+    CONF_MOULD_COLD,
+    CONF_HUMIDITY_WATCH,
+    DEFAULT_MOULD_COLD,
     CONF_HYBRID_MODE,
     CONF_BOILER_WHILE_AC,
     CONF_VALVE_CEILING,
@@ -191,6 +194,7 @@ TEMP_KEYS = (
     CONF_AC_MIN_OUTDOOR,
     CONF_BOILER_WHILE_AC,
     CONF_MOULD_TEMP,
+    CONF_MOULD_COLD,
 )
 # temperature differences: converted without the 32 °F offset
 INTERVAL_KEYS = (
@@ -266,6 +270,9 @@ TEMP_SENSOR = selector.EntitySelector(
 )
 HUMIDITY = selector.EntitySelector(
     selector.EntitySelectorConfig(domain="sensor", device_class="humidity")
+)
+HUMIDITY_MANY = selector.EntitySelector(
+    selector.EntitySelectorConfig(domain="sensor", device_class="humidity", multiple=True)
 )
 OUTDOOR = selector.EntitySelector(selector.EntitySelectorConfig(domain=["sensor", "weather"]))
 WEATHER = selector.EntitySelector(selector.EntitySelectorConfig(domain="weather"))
@@ -457,6 +464,8 @@ def smart_schema(values: dict[str, Any], unit: str = CELSIUS) -> vol.Schema:
             _req(CONF_MOULD_RH, values, DEFAULT_MOULD_RH): _number(50, 90, 1),
             _req(CONF_MOULD_HOURS, values, DEFAULT_MOULD_HOURS): _number(0.5, 24, 0.5),
             _req(CONF_MOULD_TEMP, values, _default_temp(DEFAULT_MOULD_TEMP, unit)): _temp(12, 24, unit),
+            _req(CONF_MOULD_COLD, values, _default_temp(DEFAULT_MOULD_COLD, unit)): _temp(10, 20, unit),
+            _opt(CONF_HUMIDITY_WATCH, values): HUMIDITY_MANY,
             vol.Required(CONF_VENTILATE, default=values.get(CONF_VENTILATE, True)): selector.BooleanSelector(),
         }
     )

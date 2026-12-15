@@ -314,6 +314,8 @@
           "mould_humidity": "Umiditate mare de la (%)",
           "mould_hours": "Timp de cel puțin (ore)",
           "mould_min_temp": "Atunci ține camera la cel puțin",
+          "mould_cold_temp": "O cameră rece e în risc sub",
+          "humidity_watch": "Urmărește și aceste camere (senzori de umiditate)",
           "ventilation_advice": "Spune-mi când e bine să aerisesc"
         },
         "data_description": {
@@ -322,6 +324,8 @@
           "forecast_hours": "Are nevoie de prognoza meteo (pagina Casa). 0: prognoza nu e folosită pentru alegerea centrală sau AC și nici pentru oprirea din timp.",
           "arrival_sensors": "Câte unul pentru fiecare persoană, de ex. sensor.home_alex_distance. Dacă există, se folosește și senzorul de direcție din aceeași intrare Proximity.",
           "mould_protection": "Are nevoie de senzori de umiditate pe casă sau pe camere. După câteva ore de umiditate mare, HeatWise îți trimite un mesaj să aerisești și nu lasă camera să coboare sub temperatura aleasă, nici când nu e nimeni acasă. Se oprește când umiditatea scade cu 3 %.",
+          "mould_cold_temp": "Sub această temperatură o cameră e considerată umedă deja la 5 % sub pragul de umiditate: pereții ei sunt reci și acolo apare întâi mucegaiul. Pentru asta HeatWise doar trimite un mesaj, nu încălzește mai mult.",
+          "humidity_watch": "Senzori de umiditate din camere pe care HeatWise nu le încălzește, cum ar fi bucătăria sau o baie. Primesc aceleași mesaje și un senzor Risc de mucegai. Numele vine din zona senzorului, temperatura de la un senzor de pe același dispozitiv.",
           "ventilation_advice": "Are nevoie de senzorul de umiditate de afară. Când o cameră e peste 60 % și aerul de afară are clar mai puțină apă, primești un mesaj (cel mult o dată la 6 ore, între 8:00 și 22:00, când e cineva acasă).",
           "nearby_km": "Folosește senzorii de distanță de mai sus. 0: oprit. De ex. 5 km pentru „undeva prin oraș”: casa rămâne pe eco și e caldă mai repede când te întorci."
         }
@@ -508,6 +512,12 @@
       },
       "anyone_home": {
         "name": "E cineva acasă"
+      },
+      "mould_risk": {
+        "name": "Risc de mucegai"
+      },
+      "mould_risk_room": {
+        "name": "Risc de mucegai {room}"
       }
     },
     "switch": {

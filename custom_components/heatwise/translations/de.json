@@ -314,6 +314,8 @@
           "mould_humidity": "Hohe Feuchtigkeit ab (%)",
           "mould_hours": "Mindestens (Stunden)",
           "mould_min_temp": "Dann den Raum mindestens halten auf",
+          "mould_cold_temp": "Ein kalter Raum ist gefährdet unter",
+          "humidity_watch": "Auch diese Räume beobachten (Feuchtesensoren)",
           "ventilation_advice": "Sag mir, wann ein guter Zeitpunkt zum Lüften ist"
         },
         "data_description": {
@@ -322,6 +324,8 @@
           "forecast_hours": "Benötigt eine Wettervorhersage (Seite Haus). 0: die Vorhersage wird weder für die Wahl Kessel/Klimaanlage noch zum frühen Stoppen der Heizung verwendet.",
           "arrival_sensors": "Einer pro Person, z. B. sensor.home_alex_distance. Der Fahrtrichtungssensor desselben Proximity-Eintrags wird verwendet, wenn vorhanden.",
           "mould_protection": "Benötigt Feuchtigkeitssensoren im Haus oder in den Räumen. Nach Stunden hoher Feuchtigkeit schickt HeatWise eine Nachricht zum Lüften und lässt den Raum nicht unter die gewählte Temperatur fallen, auch wenn niemand zu Hause ist. Es endet, wenn die Feuchtigkeit 3 % niedriger ist.",
+          "mould_cold_temp": "Unter dieser Temperatur gilt ein Raum schon 5 % unter der Feuchtegrenze als feucht: Seine Wände sind kalt, dort wächst Schimmel zuerst. Dafür schickt HeatWise nur eine Nachricht und heizt nicht mehr.",
+          "humidity_watch": "Feuchtesensoren von Räumen, die HeatWise nicht heizt, etwa Küche oder Bad. Sie bekommen dieselben Nachrichten und einen Sensor Schimmelgefahr. Der Name kommt aus dem Bereich des Sensors, die Temperatur von einem Sensor am selben Gerät.",
           "ventilation_advice": "Benötigt den Außenfeuchtigkeitssensor. Liegt ein Raum über 60 % und hält die Außenluft deutlich weniger Wasser, bekommst du eine Nachricht (höchstens alle 6 Stunden, 8:00–22:00, wenn jemand zu Hause ist).",
           "nearby_km": "Verwendet die Entfernungssensoren oben. 0: aus. Z. B. 5 km für „irgendwo in der Stadt“: das Haus bleibt auf Eco und ist schneller warm, wenn du zurückkommst."
         }
@@ -508,6 +512,12 @@
       },
       "anyone_home": {
         "name": "Jemand zu Hause"
+      },
+      "mould_risk": {
+        "name": "Schimmelgefahr"
+      },
+      "mould_risk_room": {
+        "name": "Schimmelgefahr {room}"
       }
     },
     "switch": {

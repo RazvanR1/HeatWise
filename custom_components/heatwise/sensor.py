@@ -85,9 +85,11 @@ class DecisionSensor(HeatWiseEntity, SensorEntity):
             "window_suspected": [
                 self.controller.zone_name(zid) for zid, on in self.controller.windows_detected.items() if on
             ],
-            "mould_risk": [
-                self.controller.zone_name(zid) for zid, on in self.controller.mould_risk.items() if on
-            ],
+            "mould_risk": self.controller.mould_risk_names(),
+            "humidity": {
+                v["name"]: {k: v[k] for k in ("humidity", "temperature", "dew_point", "damp", "damp_hours", "risk")}
+                for v in self.controller.humidity_view.values()
+            },
             "good_time_to_air": self.controller.air_rooms,
             "preheating": [
                 self.controller.zone_name(zid) for zid, on in self.controller.preheating.items() if on

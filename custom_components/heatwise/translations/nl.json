@@ -314,6 +314,8 @@
           "mould_humidity": "Hoge vochtigheid vanaf (%)",
           "mould_hours": "Minstens (uren)",
           "mould_min_temp": "Houd de kamer dan minstens op",
+          "mould_cold_temp": "Een koude kamer loopt risico onder",
+          "humidity_watch": "Ook deze kamers volgen (vochtsensoren)",
           "ventilation_advice": "Laat me weten wanneer het een goed moment is om te luchten"
         },
         "data_description": {
@@ -322,6 +324,8 @@
           "forecast_hours": "Vereist een weersverwachting (pagina Huis). 0: de verwachting wordt niet gebruikt voor de keuze ketel/airco of om eerder te stoppen met verwarmen.",
           "arrival_sensors": "Eén per persoon, bijv. sensor.home_alex_distance. De rijrichtingsensor van dezelfde Proximity-vermelding wordt gebruikt als die er is.",
           "mould_protection": "Vereist vochtigheidssensoren in het huis of de kamers. Na uren hoge vochtigheid stuurt HeatWise een bericht om te luchten en laat het de kamer niet onder de gekozen temperatuur zakken, ook als er niemand thuis is. Het stopt als de vochtigheid 3 % lager is.",
+          "mould_cold_temp": "Onder deze temperatuur telt een kamer al als vochtig bij 5 % onder de vochtgrens: de muren zijn koud en daar groeit schimmel het eerst. Hiervoor stuurt HeatWise alleen een bericht en verwarmt het niet meer.",
+          "humidity_watch": "Vochtsensoren van kamers die HeatWise niet verwarmt, zoals de keuken of een badkamer. Ze krijgen dezelfde berichten en een sensor Schimmelrisico. De naam komt uit de ruimte van de sensor, de temperatuur van een sensor op hetzelfde apparaat.",
           "ventilation_advice": "Vereist de buitenvochtigheidssensor. Als een kamer boven 60 % zit en de buitenlucht duidelijk minder water bevat, krijg je een bericht (hooguit elke 6 uur, 8:00–22:00, als er iemand thuis is).",
           "nearby_km": "Gebruikt de afstandssensoren hierboven. 0: uit. Bijv. 5 km voor „ergens in de stad”: het huis blijft op eco en is sneller warm als je terugkomt."
         }
@@ -508,6 +512,12 @@
       },
       "anyone_home": {
         "name": "Iemand thuis"
+      },
+      "mould_risk": {
+        "name": "Schimmelrisico"
+      },
+      "mould_risk_room": {
+        "name": "Schimmelrisico {room}"
       }
     },
     "switch": {
