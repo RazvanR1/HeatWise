@@ -509,6 +509,27 @@
       },
       "efficiency": {
         "name": "Eficiencia de la calefacción"
+      },
+      "ac_energy_total": {
+        "name": "Energía de calefacción del aire total"
+      },
+      "hot_water_total": {
+        "name": "Gas de agua caliente total"
+      },
+      "gas_cost_total": {
+        "name": "Coste del gas total"
+      },
+      "ac_cost_total": {
+        "name": "Coste de calefacción del aire total"
+      },
+      "heating_cost_total": {
+        "name": "Coste de calefacción total"
+      },
+      "gas_price": {
+        "name": "Precio del gas"
+      },
+      "electricity_price": {
+        "name": "Precio de la electricidad"
       }
     },
     "binary_sensor": {

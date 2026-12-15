@@ -509,6 +509,27 @@
       },
       "efficiency": {
         "name": "Heating efficiency"
+      },
+      "ac_energy_total": {
+        "name": "AC heating energy total"
+      },
+      "hot_water_total": {
+        "name": "Hot water gas total"
+      },
+      "gas_cost_total": {
+        "name": "Gas cost total"
+      },
+      "ac_cost_total": {
+        "name": "AC heating cost total"
+      },
+      "heating_cost_total": {
+        "name": "Heating cost total"
+      },
+      "gas_price": {
+        "name": "Gas price"
+      },
+      "electricity_price": {
+        "name": "Electricity price"
       }
     },
     "binary_sensor": {

@@ -184,6 +184,9 @@ two, then disable your old heating automations and turn **HeatWise control** on.
 | `sensor.…_ac_heating_energy_today` / `…_this_month` / `…_this_year` and `…_ac_heating_cost_…` | Energy and cost of the ACs while heating. Only with AC power sensors. |
 | `sensor.…_hot_water_gas_today` / `…_this_month` / `…_this_year` and `…_hot_water_cost_…` | Gas and cost of the hot water (combi boiler with a main thermostat). |
 | `sensor.…_heating_cost_today` / `…_this_month` / `…_this_year` | Gas for heating and AC together; the hot water is left out when it is counted apart. |
+| `sensor.…_gas_cost_total` / `…_ac_heating_energy_total` / `…_ac_heating_cost_total` / `…_hot_water_gas_total` / `…_heating_cost_total` | Running totals that never reset, with long-term statistics: for the Energy dashboard and for statistics graphs over months and years. On the first start they begin with what this year counted. |
+| `sensor.…_gas_price` / `…_electricity_price` | The price HeatWise uses right now, per m³ of gas and per kWh (following the time-of-use tariff), in the units the Energy dashboard asks for. |
+| `binary_sensor.…_mould_risk` / `…_mould_risk_<room>` | On after hours of damp in a room (or a watched room). Attributes: humidity, temperature, dew point, why and for how long. |
 | `number.…_gas_meter_reading` | Type the index of the gas meter whenever you read it; every reading corrects the gas estimate. Also in the panel. |
 | `sensor.…_heating_efficiency` | Burner hours for heating per heating degree-day this week (below 18 °C outside). Lower is better; compares weeks with different weather. Attributes: degree-days and last week. Needs a boiler power plug and an outdoor sensor. |
 | `button.…_send_weekly_report` | Sends the weekly report now. |
@@ -192,6 +195,14 @@ two, then disable your old heating automations and turn **HeatWise control** on.
 | `binary_sensor.…_anyone_home` | Presence as HeatWise sees it (only with people). |
 | `switch.…_heatwise_control` | Off = observe only. |
 | `switch.…_heat_with_air_conditioners` | Allow or block AC heating (only with an AC). |
+
+### In the Energy dashboard
+
+Settings → Dashboards → Energy:
+
+- **Gas consumption**: add `sensor.…_gas_total` and choose "Use an entity with current price" with `sensor.…_gas_price` (or "Use an entity tracking the total costs" with `sensor.…_gas_cost_total`).
+- **Individual devices**: the ACs usually have their own energy sensors already; without them, add `sensor.…_ac_heating_energy_total`. A gas device can use `sensor.…_gas_total` too.
+- For a graph over years, use a Statistics graph card with `sensor.…_heating_cost_total` and the period "month".
 
 ## Privacy
 

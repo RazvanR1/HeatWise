@@ -509,6 +509,27 @@
       },
       "efficiency": {
         "name": "Fűtési hatékonyság"
+      },
+      "ac_energy_total": {
+        "name": "Klíma fűtési energia összesen"
+      },
+      "hot_water_total": {
+        "name": "Melegvíz gáz összesen"
+      },
+      "gas_cost_total": {
+        "name": "Gázköltség összesen"
+      },
+      "ac_cost_total": {
+        "name": "Klíma fűtési költség összesen"
+      },
+      "heating_cost_total": {
+        "name": "Fűtési költség összesen"
+      },
+      "gas_price": {
+        "name": "Gázár"
+      },
+      "electricity_price": {
+        "name": "Áramár"
       }
     },
     "binary_sensor": {

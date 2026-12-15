@@ -509,6 +509,27 @@
       },
       "efficiency": {
         "name": "Sprawność ogrzewania"
+      },
+      "ac_energy_total": {
+        "name": "Energia grzania klimatyzatorów łącznie"
+      },
+      "hot_water_total": {
+        "name": "Gaz na ciepłą wodę łącznie"
+      },
+      "gas_cost_total": {
+        "name": "Koszt gazu łącznie"
+      },
+      "ac_cost_total": {
+        "name": "Koszt grzania klimatyzatorów łącznie"
+      },
+      "heating_cost_total": {
+        "name": "Koszt ogrzewania łącznie"
+      },
+      "gas_price": {
+        "name": "Cena gazu"
+      },
+      "electricity_price": {
+        "name": "Cena prądu"
       }
     },
     "binary_sensor": {

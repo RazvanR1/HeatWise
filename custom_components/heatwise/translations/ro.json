@@ -509,6 +509,27 @@
       },
       "efficiency": {
         "name": "Eficiența încălzirii"
+      },
+      "ac_energy_total": {
+        "name": "Curent AC la încălzire total"
+      },
+      "hot_water_total": {
+        "name": "Gaz apă caldă total"
+      },
+      "gas_cost_total": {
+        "name": "Cost gaz total"
+      },
+      "ac_cost_total": {
+        "name": "Cost AC la încălzire total"
+      },
+      "heating_cost_total": {
+        "name": "Cost încălzire total"
+      },
+      "gas_price": {
+        "name": "Preț gaz"
+      },
+      "electricity_price": {
+        "name": "Preț curent"
       }
     },
     "binary_sensor": {
