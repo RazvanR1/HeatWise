@@ -211,6 +211,8 @@ from .runlog import AC_PREFIX, DEVICE_BOILER, add_slice, run_kind
 from .smart import (
     ArrivalWatcher,
     WindowDetector,
+    distance_sensor_for,
+    person_status,
     add_sample,
     forecast_at,
     forecast_window,
@@ -1526,6 +1528,42 @@ class HeatWiseController:
             nearby=self._near(sensors, home),
             long_away_temp=long_away,
         )
+
+    def people_status(self, zone_id: str = HOUSE_ZONE_ID) -> list[dict[str, Any]]:
+        """The people of the house or of a room, each home, arriving, nearby, away or unknown."""
+        if zone_id == HOUSE_ZONE_ID:
+            source: dict[str, Any] = self.config
+            watcher: ArrivalWatcher | None = self.arrival
+        else:
+            source = self._zone(zone_id) or {}
+            watcher = self.zone_arrival.get(zone_id)
+        persons = list(source.get(CONF_PERSONS, []))
+        sensors = list(source.get(CONF_ARRIVAL_SENSORS, []))
+        nearby_km = float(self.config.get(CONF_NEARBY_KM, DEFAULT_NEARBY_KM) or 0)
+        arriving_sensor = watcher.who if watcher is not None and watcher.until is not None else None
+        people: list[dict[str, Any]] = []
+        for person in persons:
+            state = self._state(person)
+            name = state.attributes.get("friendly_name") if state is not None else None
+            sensor = distance_sensor_for(person, name, sensors, persons)
+            km = None
+            dist = self._state(sensor)
+            if dist is not None and dist.state not in (STATE_UNAVAILABLE, STATE_UNKNOWN):
+                km = ArrivalWatcher.to_km(dist.state, dist.attributes.get("unit_of_measurement"))
+            arriving = arriving_sensor is not None and (
+                arriving_sensor == sensor or (sensor is None and len(persons) == 1)
+            )
+            status = person_status(state.state if state is not None else None, km, nearby_km, arriving)
+            place = state.state if state is not None and status in ("away", "nearby", "arriving") else None
+            people.append({
+                "entity": person,
+                "name": name or person,
+                "status": status,
+                "km": round(km, 1) if km is not None and status != "home" else None,
+                # a named zone (e.g. "Work"); not_home says nothing more than away
+                "place": place if place and place != "not_home" else None,
+            })
+        return people
 
     def room_temperature(self, zone_id: str) -> float | None:
         if zone_id == HOUSE_ZONE_ID:

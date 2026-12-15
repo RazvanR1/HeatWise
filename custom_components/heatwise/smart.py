@@ -279,6 +279,41 @@ class ArrivalWatcher:
         return False
 
 
+def _slug(text: str) -> str:
+    return "".join(c if c.isalnum() else "_" for c in text.lower()).strip("_")
+
+
+def distance_sensor_for(
+    person: str, name: str | None, sensors: list[str], persons: list[str]
+) -> str | None:
+    """The Proximity distance sensor of a person, matched by name (sensor.home_<name>_distance)."""
+    if not sensors:
+        return None
+    keys = {person.split(".", 1)[-1]}
+    if name:
+        keys.add(_slug(name))
+    for key in filter(None, keys):
+        for sensor in sensors:
+            if f"_{key}_" in f"_{sensor.split('.', 1)[-1]}_":
+                return sensor
+    if len(sensors) == 1 and len(persons) == 1:
+        return sensors[0]
+    return None
+
+
+def person_status(state: str | None, km: float | None, nearby_km: float, arriving: bool) -> str:
+    """home, arriving, nearby, away or unknown for one person."""
+    if state in (None, "unavailable", "unknown"):
+        return "unknown"
+    if state == "home":
+        return "home"
+    if arriving:
+        return "arriving"
+    if nearby_km > 0 and km is not None and km <= nearby_km:
+        return "nearby"
+    return "away"
+
+
 class WindowDetector:
     """Guesses an open window from a fast drop of a room's temperature.
 

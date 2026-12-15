@@ -87,6 +87,7 @@ def _house_status(hass: HomeAssistant, entry) -> dict[str, Any]:
             "name": controller.name,
             "kind": "house",
             "climate": _entity(reg, "climate", f"{eid}_{HOUSE_ZONE_ID}_climate"),
+            "people": controller.people_status(HOUSE_ZONE_ID),
         }
     ]
     for zone in controller.zones:
@@ -98,6 +99,7 @@ def _house_status(hass: HomeAssistant, entry) -> dict[str, Any]:
                 "name": controller.zone_name(zone[CONF_ZONE_ID]),
                 "kind": "mixed" if has_ac and has_trv else ("ac" if has_ac else "trv"),
                 "climate": _entity(reg, "climate", f"{eid}_{zone[CONF_ZONE_ID]}_climate"),
+                "people": controller.people_status(zone[CONF_ZONE_ID]),
             }
         )
     plan = controller.plan
