@@ -317,7 +317,7 @@
           "ventilation_advice": "Tell me when it is a good time to air"
         },
         "data_description": {
-          "preheat": "Needs a Schedule helper. Until HeatWise has measured a warm-up it assumes 1.5 °C per hour; after a few warm-ups on colder and milder days it knows how much slower the room warms up when it is cold outside. A room with an AC is started early only through its radiator valve, never with the AC.",
+          "preheat": "Needs a Schedule helper. Until HeatWise has measured a warm-up it assumes 1.5 °C per hour. Once it knows how fast a room cools down, it also learns how strong its heating is and how long the radiators take before the room starts to warm, so on a cold day it starts earlier by itself. After every warm-up it checks whether the room was warm on time and corrects itself. A room with an AC is started early only through its radiator valve, never with the AC.",
           "optimal_stop": "Needs a Schedule helper and an outdoor temperature. HeatWise learns how fast every room cools down while nothing heats it (about a day of normal use) and only then starts doing this: when the room will still be warm enough at the end of comfort, it goes to eco earlier. If the room cools faster than expected it heats again.",
           "forecast_hours": "Needs a weather forecast (House page). 0: the forecast is not used for the boiler or AC choice or to stop the heating early.",
           "arrival_sensors": "One per person, e.g. sensor.home_alex_distance. The direction-of-travel sensor of the same Proximity entry is used when present.",
