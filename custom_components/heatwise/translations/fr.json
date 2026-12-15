@@ -1,0 +1,543 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Configurer HeatWise",
+        "description": "Seul le nom est obligatoire. Tout le reste est facultatif et modifiable plus tard.",
+        "data": {
+          "name": "Nom",
+          "boiler_entity": "Thermostat principal (chaudière)",
+          "house_temp_sensor": "Capteur de température de la maison",
+          "house_humidity_sensor": "Capteur d'humidité",
+          "outdoor_sensor": "Température extérieure (capteur ou météo)",
+          "weather_entity": "Prévisions météo (facultatif)",
+          "outdoor_humidity_sensor": "Capteur d'humidité extérieure",
+          "persons": "Personnes",
+          "schedule_entity": "Planning (allumé = confort, éteint = éco)",
+          "workday_sensor": "Capteur de jour ouvré (intégration Workday)",
+          "schedule_offday": "Planning le week-end et les jours fériés",
+          "window_sensors": "Capteurs de fenêtre",
+          "comfort_temp": "Température confort",
+          "eco_temp": "Température éco",
+          "away_temp": "Température absence",
+          "frost_temp": "Hors-gel",
+          "language": "Langue des textes HeatWise",
+          "fallback_mode": "Quand HeatWise ne pilote pas",
+          "fallback_temp": "Température de repli",
+          "fallback_preset": "Préréglage de repli",
+          "fallback_on_shutdown": "Aussi à l'arrêt de Home Assistant"
+        },
+        "data_description": {
+          "boiler_entity": "Facultatif. Laisser vide pour une maison chauffée uniquement par des climatiseurs.",
+          "house_temp_sensor": "Facultatif. Sans lui, la mesure du thermostat est utilisée.",
+          "persons": "Facultatif. Sans personnes, HeatWise suppose que quelqu'un est à la maison.",
+          "schedule_entity": "Facultatif. Un assistant Planning (Schedule) convient le mieux. Sans lui : confort tant que quelqu'un est à la maison.",
+          "workday_sensor": "Un capteur binaire allumé les jours ouvrés, par ex. binary_sensor.workday_sensor de l'intégration Workday, qui connaît les jours fériés de votre pays.",
+          "schedule_offday": "Facultatif, avec le capteur de jour ouvré. Quand il est éteint (week-end ou jour férié), ce planning est utilisé à la place.",
+          "language": "Automatique suit Home Assistant. Le panneau et les textes de décision utilisent cette langue.",
+          "house_humidity_sensor": "Facultatif. Avec lui, HeatWise garde la maison au chaud contre la moisissure quand l'humidité reste élevée.",
+          "outdoor_humidity_sensor": "Facultatif. Avec lui, HeatWise vous dit quand ouvrir les fenêtres assécherait la maison.",
+          "weather_entity": "Une entité météo avec prévisions horaires (par ex. Met.no). Le démarrage intelligent utilise alors la température attendue au début du planning, le choix entre chaudière et climatiseur regarde les heures suivantes et, avec une température d'arrêt du chauffage, le chauffage s'arrête quand les heures à venir seront chaudes. Vide : une entité météo choisie comme température extérieure est utilisée.",
+          "fallback_mode": "Ce que fait le thermostat principal quand Home Assistant s'arrête, quand le pilotage HeatWise est désactivé ou quand HeatWise est supprimé. Conserver : il reste à la dernière température. Une température fixe, ou un préréglage du thermostat comme son propre programme. Un plantage de Home Assistant ne peut pas être intercepté : pour cela, le programme du thermostat est le filet de sécurité.",
+          "fallback_temp": "Utilisé avec « Une température fixe ».",
+          "fallback_preset": "Utilisé avec « Un préréglage du thermostat » : son nom exactement comme Home Assistant l'affiche, par ex. program ou eco. Quand HeatWise reprend la main, il rétablit le préréglage que le thermostat avait avant.",
+          "fallback_on_shutdown": "Désactivé : seulement quand le pilotage est désactivé ou HeatWise supprimé. Activé : aussi à chaque arrêt, donc à chaque redémarrage. Dans les deux cas, quand HeatWise trouve le thermostat sur le préréglage de repli, il le remet en manuel."
+        }
+      },
+      "equipment": {
+        "title": "Chaudière et climatiseur",
+        "description": "Tout est facultatif. Les valeurs figurent sur la fiche technique ou l'étiquette énergie. Ce que vous laissez vide, HeatWise le remplace par une moyenne pour ce type d'appareil ; vous pourrez le compléter plus tard via Configurer.",
+        "data": {
+          "boiler_model": "Modèle de chaudière",
+          "boiler_type": "Type de chaudière",
+          "boiler_power_kw": "Puissance de chauffage maximale (kW)",
+          "boiler_efficiency_pct": "Rendement de la chaudière selon la fiche (%)",
+          "ac_model": "Modèle de climatiseur",
+          "ac_heat_w": "Puissance calorifique du climatiseur (W)",
+          "ac_input_w": "Puissance absorbée du climatiseur en chauffage (W)",
+          "ac_energy_class": "Classe énergétique du climatiseur (chauffage)"
+        },
+        "data_description": {
+          "boiler_model": "Seulement pour mémoire, par ex. Beretta Quadra Green 25 CSI.",
+          "boiler_power_kw": "Chauffage, pas l'eau chaude. Donne la première estimation du gaz par heure de brûleur.",
+          "boiler_efficiency_pct": "La valeur à pleine charge sur PCI (Hi), par ex. 97,5. Les chaudières à condensation dépassent 100 % à faible charge.",
+          "ac_heat_w": "Puissance calorifique nominale, par ex. 3399 W. Avec la puissance absorbée, elle donne l'efficacité du climatiseur (COP).",
+          "ac_input_w": "Consommation nominale en chauffage, par ex. 916 W.",
+          "ac_energy_class": "Utilisée seulement si les deux valeurs ci-dessus sont vides."
+        }
+      }
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "HeatWise",
+        "description": "Que voulez-vous modifier ?",
+        "menu_options": {
+          "house": "Maison",
+          "equipment": "Chaudière et climatiseur",
+          "hybrid": "Climatiseur et prix",
+          "power": "Prise de la chaudière",
+          "smart": "Démarrage intelligent (préchauffage, retour à la maison)",
+          "notify": "Notifications",
+          "add_zone": "Ajouter une zone",
+          "edit_zone": "Modifier une zone",
+          "remove_zone": "Supprimer une zone"
+        }
+      },
+      "house": {
+        "title": "Maison",
+        "data": {
+          "boiler_entity": "Thermostat principal (chaudière)",
+          "house_temp_sensor": "Capteur de température de la maison",
+          "house_humidity_sensor": "Capteur d'humidité",
+          "outdoor_sensor": "Température extérieure (capteur ou météo)",
+          "weather_entity": "Prévisions météo (facultatif)",
+          "outdoor_humidity_sensor": "Capteur d'humidité extérieure",
+          "persons": "Personnes",
+          "schedule_entity": "Planning (allumé = confort, éteint = éco)",
+          "workday_sensor": "Capteur de jour ouvré (intégration Workday)",
+          "schedule_offday": "Planning le week-end et les jours fériés",
+          "window_sensors": "Capteurs de fenêtre",
+          "comfort_temp": "Température confort",
+          "eco_temp": "Température éco",
+          "away_temp": "Température absence",
+          "frost_temp": "Hors-gel",
+          "warm_off_threshold": "Arrêter le chauffage au-dessus de cette température extérieure",
+          "away_delay": "Absent après (minutes)",
+          "long_away_hours": "Longue absence après (heures)",
+          "long_away_temp": "Température de longue absence",
+          "override_minutes": "Garder les changements manuels pendant (minutes)",
+          "language": "Langue des textes HeatWise",
+          "window_detect": "Détecter les fenêtres ouvertes par une chute rapide de température",
+          "window_drop": "Chute de température signalant une fenêtre (degrés)",
+          "window_drop_minutes": "…en (minutes)",
+          "window_hold_minutes": "Garder le chauffage bas au plus (minutes)",
+          "valve_rooms_house_max": "Température maximale pour le reste de la maison quand une pièce à vanne a besoin de chaleur",
+          "night_temp": "Température de nuit",
+          "night_start": "La nuit commence à",
+          "night_end": "La nuit finit à",
+          "morning_temp": "Température du matin",
+          "morning_start": "Le matin commence à",
+          "morning_end": "Le matin finit à",
+          "fallback_mode": "Quand HeatWise ne pilote pas",
+          "fallback_temp": "Température de repli",
+          "fallback_preset": "Préréglage de repli",
+          "fallback_on_shutdown": "Aussi à l'arrêt de Home Assistant"
+        },
+        "data_description": {
+          "boiler_entity": "Facultatif. Laisser vide pour une maison chauffée uniquement par des climatiseurs.",
+          "house_temp_sensor": "Facultatif. Sans lui, la mesure du thermostat est utilisée.",
+          "persons": "Facultatif. Sans personnes, HeatWise suppose que quelqu'un est à la maison.",
+          "schedule_entity": "Facultatif. Un assistant Planning (Schedule) convient le mieux. Sans lui : confort tant que quelqu'un est à la maison.",
+          "workday_sensor": "Un capteur binaire allumé les jours ouvrés, par ex. binary_sensor.workday_sensor de l'intégration Workday, qui connaît les jours fériés de votre pays.",
+          "schedule_offday": "Facultatif, avec le capteur de jour ouvré. Quand il est éteint (week-end ou jour férié), ce planning est utilisé à la place.",
+          "language": "Automatique suit Home Assistant. Le panneau et les textes de décision utilisent cette langue.",
+          "window_detect": "Fonctionne sans capteurs de fenêtre. Utilise seulement les capteurs de pièce et le thermostat mural, jamais la mesure d'une vanne ou d'un climatiseur.",
+          "window_drop": "Une pièce chauffée perd rarement plus de 0,3–0,5 °C en 10 minutes ; l'air froid d'une fenêtre ouverte, bien plus.",
+          "window_hold_minutes": "Le chauffage revient plus tôt dès que la pièce se réchauffe (fenêtre fermée).",
+          "house_humidity_sensor": "Facultatif. Avec lui, HeatWise garde la maison au chaud contre la moisissure quand l'humidité reste élevée.",
+          "outdoor_humidity_sensor": "Facultatif. Avec lui, HeatWise vous dit quand ouvrir les fenêtres assécherait la maison.",
+          "weather_entity": "Une entité météo avec prévisions horaires (par ex. Met.no). Le démarrage intelligent utilise alors la température attendue au début du planning, le choix entre chaudière et climatiseur regarde les heures suivantes et, avec une température d'arrêt du chauffage, le chauffage s'arrête quand les heures à venir seront chaudes. Vide : une entité météo choisie comme température extérieure est utilisée.",
+          "long_away_hours": "Après autant d'heures sans personne à la maison, la maison est encore abaissée à la température ci-dessous. Le préchauffage au retour de quelqu'un fonctionne toujours. 0 : désactivé.",
+          "valve_rooms_house_max": "Quand une pièce avec vanne de radiateur est froide, HeatWise monte le thermostat principal pour que la chaudière démarre, et chaque radiateur sans vanne chauffe aussi. Avec une valeur ici, le thermostat principal n'est jamais monté au-delà : la pièce à vanne peut rester un peu plus fraîche, le reste de la maison ne devient pas trop chaud. Vide : pas de limite.",
+          "night_temp": "Facultatif. Entre les deux heures ci-dessous, l'éco est abaissé à cette valeur. Vide : désactivé.",
+          "morning_temp": "Facultatif. Entre les deux heures ci-dessous, le confort est plafonné à cette valeur, pour un court matin avant de partir. Vide : désactivé.",
+          "fallback_mode": "Ce que fait le thermostat principal quand Home Assistant s'arrête, quand le pilotage HeatWise est désactivé ou quand HeatWise est supprimé. Conserver : il reste à la dernière température. Une température fixe, ou un préréglage du thermostat comme son propre programme. Un plantage de Home Assistant ne peut pas être intercepté : pour cela, le programme du thermostat est le filet de sécurité.",
+          "fallback_temp": "Utilisé avec « Une température fixe ».",
+          "fallback_preset": "Utilisé avec « Un préréglage du thermostat » : son nom exactement comme Home Assistant l'affiche, par ex. program ou eco. Quand HeatWise reprend la main, il rétablit le préréglage que le thermostat avait avant.",
+          "fallback_on_shutdown": "Désactivé : seulement quand le pilotage est désactivé ou HeatWise supprimé. Activé : aussi à chaque arrêt, donc à chaque redémarrage. Dans les deux cas, quand HeatWise trouve le thermostat sur le préréglage de repli, il le remet en manuel."
+        }
+      },
+      "hybrid": {
+        "title": "Climatiseur et prix",
+        "description": "HeatWise choisit la source la moins chère quand les deux prix sont connus, sinon il utilise le seuil extérieur. Gaz facturé en m³ : 1 m³ ≈ 10,5 kWh.",
+        "data": {
+          "hybrid_mode": "Source de chaleur",
+          "ac_threshold": "Utiliser le climatiseur au-dessus de cette température extérieure (sans prix)",
+          "ac_min_outdoor": "Ne jamais utiliser le climatiseur en dessous de",
+          "ac_offset": "Consigne du climatiseur au-dessus de la cible",
+          "gas_price_entity": "Capteur du prix du gaz (par kWh)",
+          "gas_price": "Prix du gaz par kWh (sans capteur)",
+          "electricity_price_entity": "Capteur du prix de l'électricité (par kWh)",
+          "electricity_price": "Prix de l'électricité par kWh (sans capteur)",
+          "boiler_while_ac": "Reste de la maison pendant que les climatiseurs chauffent",
+          "ac_start_below": "Démarrer le climatiseur à tant sous la cible (degrés)",
+          "ac_stop_above": "Arrêter le climatiseur à tant au-dessus de la cible (degrés)",
+          "ac_once_per_period": "Chauffer avec le climatiseur une fois par période du planning"
+        },
+        "data_description": {
+          "boiler_while_ac": "Ce que garde le thermostat principal pendant que les climatiseurs chauffent leurs pièces. Vide : la température d'absence. Jamais plus que ce que demande le planning de la maison.",
+          "ac_start_below": "Le climatiseur démarre quand la pièce est à tant sous sa cible. Gardez au moins 0,3 pour qu'il ne démarre et s'arrête pas trop souvent.",
+          "ac_stop_above": "Le climatiseur s'arrête quand la pièce atteint sa cible plus cette valeur. 0 : il s'arrête pile à la cible.",
+          "ac_once_per_period": "Quand une pièce atteint sa cible, son climatiseur reste éteint jusqu'à la période suivante de son planning (le matin ou le soir suivant), même si la pièce refroidit entre-temps."
+        }
+      },
+      "power": {
+        "title": "Prise de la chaudière",
+        "description": "Une prise connectée avec mesure de puissance sur la chaudière montre quand le brûleur fonctionne. Avec elle, HeatWise estime aussi le gaz consommé et son coût.",
+        "data": {
+          "boiler_power_sensor": "Capteur de puissance de la chaudière",
+          "burner_threshold": "Brûleur allumé au-dessus de (W)",
+          "gas_meter_entity": "Index du compteur de gaz (facultatif)",
+          "gas_rate": "Gaz par heure de brûleur (m³/h)",
+          "gas_kwh_per_m3": "Énergie dans 1 m³ de gaz (kWh)",
+          "gas_by_power": "Compter le gaz selon la puissance de la prise (modulation)",
+          "split_hot_water": "Compter l'eau chaude à part",
+          "flame_sensor": "Capteur de flamme (au lieu de la prise)",
+          "modulation_sensor": "Modulation du brûleur (%)",
+          "hot_water_sensor": "Capteur d'eau chaude",
+          "burner_from_thermostat": "Ni prise ni capteur de flamme : utiliser le thermostat"
+        },
+        "data_description": {
+          "gas_meter_entity": "Un capteur avec l'index du compteur en m³, par ex. de l'intégration de votre fournisseur de gaz ou d'un compteur d'impulsions. HeatWise apprend la vraie consommation de gaz par heure de brûleur à chaque nouveau relevé. Vous pouvez aussi saisir un relevé à tout moment dans le panneau HeatWise ou dans l'entité Relevé du compteur de gaz.",
+          "gas_rate": "Valeur de départ jusqu'à ce que HeatWise l'apprenne du compteur. Une chaudière de 24 kW brûle jusqu'à environ 2,5 m³/h.",
+          "gas_kwh_per_m3": "Indiqué sur la facture de gaz (pouvoir calorifique) ; généralement 10–11 kWh environ.",
+          "gas_by_power": "Le ventilateur d'une chaudière modulante consomme plus quand elle brûle plus de gaz, donc une combustion à puissance plus élevée compte davantage. Chaque relevé du compteur corrige l'échelle.",
+          "split_hot_water": "Pour une chaudière mixte : le temps de brûleur pendant que le thermostat principal ne demande pas de chaleur est de l'eau chaude (douche, robinet). Le coût du chauffage l'exclut alors. Nécessite le thermostat principal.",
+          "flame_sensor": "Un capteur binaire allumé pendant que le brûleur brûle, via OpenTherm, ems-esp, ebusd ou l'intégration de la chaudière. Utilisé quand il n'y a pas de prise.",
+          "modulation_sensor": "Facultatif, des mêmes sources. Une combustion à 80 % compte plus de gaz qu'une à 30 %.",
+          "hot_water_sensor": "Facultatif. Un capteur binaire allumé pendant que la chaudière chauffe l'eau sanitaire (OpenTherm, ems-esp, ebusd) : l'eau chaude est alors comptée exactement.",
+          "burner_from_thermostat": "En dernier recours. Le temps de brûleur est pris du temps où le thermostat principal indique qu'il chauffe. Plus approximatif, et l'eau chaude ne peut pas être distinguée."
+        }
+      },
+      "add_zone": {
+        "title": "Ajouter une zone",
+        "description": "Une zone a besoin d'au moins des vannes de radiateur ou d'un climatiseur.",
+        "data": {
+          "zone_name": "Nom de la zone",
+          "temp_sensor": "Capteur de température de la pièce",
+          "trvs": "Vannes de radiateur (TRV)",
+          "acs": "Climatiseurs",
+          "window_sensors": "Capteurs de fenêtre",
+          "schedule_entity": "Planning propre (vide = suivre la maison)",
+          "schedule_offday": "Planning propre le week-end et les jours fériés",
+          "persons": "Personnes de cette pièce",
+          "arrival_sensors": "Distance des personnes de cette pièce",
+          "comfort_temp": "Confort (vide = maison)",
+          "eco_temp": "Éco (vide = maison)",
+          "away_temp": "Absence (vide = maison)",
+          "trv_follow_boiler": "Les vannes copient le thermostat principal",
+          "ac_power_sensors": "Capteurs de puissance des climatiseurs (facultatif)",
+          "trv_calibrate": "Corriger les vannes avec le capteur de la pièce",
+          "trv_exercise": "Ouvrir complètement les vannes une fois par semaine"
+        },
+        "data_description": {
+          "ac_power_sensors": "Prises connectées ou compteurs avec la puissance des climatiseurs de cette pièce. HeatWise compte leur énergie et leur coût pendant qu'ils chauffent.",
+          "trv_calibrate": "Avec un capteur de température de pièce : une vanne sur le radiateur mesure plus chaud que la pièce et ferme trop tôt. HeatWise décale sa consigne de la différence (au plus 3 °C) pour que la pièce atteigne la cible. Désactivez-le pour une vanne qui utilise déjà le capteur de la pièce (mode capteur externe).",
+          "trv_exercise": "Le lundi à 10:00 pendant 5 minutes, pour que les pointeaux des vannes ne se bloquent pas, aussi en été.",
+          "schedule_offday": "Facultatif, avec le capteur de jour ouvré. Quand il est éteint (week-end ou jour férié), ce planning est utilisé à la place.",
+          "persons": "Facultatif. Reliez les personnes qui utilisent cette pièce (par ex. un enfant parti à l'université) : la pièce passe alors en absence, en éco à proximité et en préchauffage au retour selon leur seule présence, quels que soient les autres à la maison. Vide : la pièce suit toute la maison.",
+          "arrival_sensors": "Facultatif. Leurs capteurs de distance Proximity, pour l'éco à proximité et le préchauffage à leur retour. Les limites sont celles du Démarrage intelligent."
+        }
+      },
+      "zone": {
+        "title": "Modifier une zone",
+        "description": "Une zone a besoin d'au moins des vannes de radiateur ou d'un climatiseur.",
+        "data": {
+          "zone_name": "Nom de la zone",
+          "temp_sensor": "Capteur de température de la pièce",
+          "humidity_sensor": "Capteur d'humidité de la pièce",
+          "trvs": "Vannes de radiateur (TRV)",
+          "acs": "Climatiseurs",
+          "window_sensors": "Capteurs de fenêtre",
+          "schedule_entity": "Planning propre (vide = suivre la maison)",
+          "schedule_offday": "Planning propre le week-end et les jours fériés",
+          "persons": "Personnes de cette pièce",
+          "arrival_sensors": "Distance des personnes de cette pièce",
+          "comfort_temp": "Confort (vide = maison)",
+          "eco_temp": "Éco (vide = maison)",
+          "away_temp": "Absence (vide = maison)",
+          "trv_follow_boiler": "Les vannes copient le thermostat principal",
+          "ac_power_sensors": "Capteurs de puissance des climatiseurs (facultatif)",
+          "trv_calibrate": "Corriger les vannes avec le capteur de la pièce",
+          "trv_exercise": "Ouvrir complètement les vannes une fois par semaine"
+        },
+        "data_description": {
+          "ac_power_sensors": "Prises connectées ou compteurs avec la puissance des climatiseurs de cette pièce. HeatWise compte leur énergie et leur coût pendant qu'ils chauffent.",
+          "humidity_sensor": "Facultatif. Avec lui, HeatWise garde cette pièce au chaud contre la moisissure quand l'humidité reste élevée.",
+          "trv_calibrate": "Avec un capteur de température de pièce : une vanne sur le radiateur mesure plus chaud que la pièce et ferme trop tôt. HeatWise décale sa consigne de la différence (au plus 3 °C) pour que la pièce atteigne la cible. Désactivez-le pour une vanne qui utilise déjà le capteur de la pièce (mode capteur externe).",
+          "trv_exercise": "Le lundi à 10:00 pendant 5 minutes, pour que les pointeaux des vannes ne se bloquent pas, aussi en été.",
+          "schedule_offday": "Facultatif, avec le capteur de jour ouvré. Quand il est éteint (week-end ou jour férié), ce planning est utilisé à la place.",
+          "persons": "Facultatif. Reliez les personnes qui utilisent cette pièce (par ex. un enfant parti à l'université) : la pièce passe alors en absence, en éco à proximité et en préchauffage au retour selon leur seule présence, quels que soient les autres à la maison. Vide : la pièce suit toute la maison.",
+          "arrival_sensors": "Facultatif. Leurs capteurs de distance Proximity, pour l'éco à proximité et le préchauffage à leur retour. Les limites sont celles du Démarrage intelligent."
+        }
+      },
+      "edit_zone": {
+        "title": "Modifier une zone",
+        "data": {
+          "zone_id": "Zone"
+        }
+      },
+      "remove_zone": {
+        "title": "Supprimer une zone",
+        "data": {
+          "zone_id": "Zone"
+        }
+      },
+      "equipment": {
+        "title": "Chaudière et climatiseur",
+        "description": "Tout est facultatif. Les valeurs figurent sur la fiche technique ou l'étiquette énergie. Ce que vous laissez vide, HeatWise le remplace par une moyenne pour ce type d'appareil ; vous pourrez le compléter plus tard via Configurer.",
+        "data": {
+          "boiler_model": "Modèle de chaudière",
+          "boiler_type": "Type de chaudière",
+          "boiler_power_kw": "Puissance de chauffage maximale (kW)",
+          "boiler_efficiency_pct": "Rendement de la chaudière selon la fiche (%)",
+          "ac_model": "Modèle de climatiseur",
+          "ac_heat_w": "Puissance calorifique du climatiseur (W)",
+          "ac_input_w": "Puissance absorbée du climatiseur en chauffage (W)",
+          "ac_energy_class": "Classe énergétique du climatiseur (chauffage)"
+        },
+        "data_description": {
+          "boiler_model": "Seulement pour mémoire, par ex. Beretta Quadra Green 25 CSI.",
+          "boiler_power_kw": "Chauffage, pas l'eau chaude. Donne la première estimation du gaz par heure de brûleur.",
+          "boiler_efficiency_pct": "La valeur à pleine charge sur PCI (Hi), par ex. 97,5. Les chaudières à condensation dépassent 100 % à faible charge.",
+          "ac_heat_w": "Puissance calorifique nominale, par ex. 3399 W. Avec la puissance absorbée, elle donne l'efficacité du climatiseur (COP).",
+          "ac_input_w": "Consommation nominale en chauffage, par ex. 916 W.",
+          "ac_energy_class": "Utilisée seulement si les deux valeurs ci-dessus sont vides."
+        }
+      },
+      "smart": {
+        "title": "Démarrage intelligent",
+        "description": "HeatWise apprend à quelle vitesse chaque pièce se réchauffe et commence à chauffer plus tôt, pour qu'il fasse chaud quand le planning passe en confort. Avec des capteurs de distance de l'intégration Proximity, il réchauffe aussi la maison quand quelqu'un rentre.",
+        "data": {
+          "preheat": "Démarrer plus tôt avant le planning",
+          "preheat_max_minutes": "Démarrer au plus tôt de (minutes)",
+          "optimal_stop": "Arrêter plus tôt avant la fin du confort",
+          "optimal_stop_max_minutes": "Arrêter au plus tôt de (minutes)",
+          "optimal_stop_margin": "La pièce peut être à tant sous le confort à la fin",
+          "forecast_hours": "Regarder autant d'heures à l'avance dans les prévisions",
+          "arrival_sensors": "Distance jusqu'à la maison (capteurs Proximity)",
+          "arrival_km": "Préchauffer quand quelqu'un qui rentre est plus près que (km)",
+          "nearby_km": "Personne à la maison mais quelqu'un plus près que (km) : éco au lieu d'absence",
+          "mould_protection": "Protéger contre la moisissure",
+          "mould_humidity": "Humidité élevée à partir de (%)",
+          "mould_hours": "Pendant au moins (heures)",
+          "mould_min_temp": "Puis garder la pièce au moins à",
+          "ventilation_advice": "Me dire quand c'est le bon moment pour aérer"
+        },
+        "data_description": {
+          "preheat": "Nécessite un assistant Planning. Tant que HeatWise n'a pas mesuré de montée en température, il suppose 1,5 °C par heure. Dès qu'il sait à quelle vitesse une pièce refroidit, il apprend aussi la puissance de son chauffage et le temps que mettent les radiateurs avant que la pièce commence à se réchauffer ; un jour froid, il démarre donc plus tôt de lui-même. Après chaque montée, il vérifie si la pièce était chaude à temps et se corrige. Une pièce avec climatiseur n'est préchauffée que par sa vanne de radiateur, jamais avec le climatiseur.",
+          "optimal_stop": "Nécessite un assistant Planning et une température extérieure. HeatWise apprend à quelle vitesse chaque pièce refroidit quand rien ne la chauffe (environ une journée d'utilisation normale) et seulement ensuite fait ceci : si la pièce sera encore assez chaude à la fin du confort, elle passe plus tôt en éco. Si la pièce refroidit plus vite que prévu, elle chauffe de nouveau.",
+          "forecast_hours": "Nécessite des prévisions météo (page Maison). 0 : les prévisions ne servent ni au choix chaudière/climatiseur ni à arrêter le chauffage plus tôt.",
+          "arrival_sensors": "Un par personne, par ex. sensor.home_alex_distance. Le capteur de direction de la même entrée Proximity est utilisé s'il existe.",
+          "mould_protection": "Nécessite des capteurs d'humidité dans la maison ou les pièces. Après des heures d'humidité élevée, HeatWise envoie un message pour aérer et ne laisse pas la pièce descendre sous la température choisie, même sans personne à la maison. Cela s'arrête quand l'humidité a baissé de 3 %.",
+          "ventilation_advice": "Nécessite le capteur d'humidité extérieure. Quand une pièce dépasse 60 % et que l'air extérieur contient nettement moins d'eau, vous recevez un message (au plus toutes les 6 heures, 8:00–22:00, quand quelqu'un est à la maison).",
+          "nearby_km": "Utilise les capteurs de distance ci-dessus. 0 : désactivé. Par ex. 5 km pour « quelque part en ville » : la maison reste en éco et est chaude plus vite à votre retour."
+        }
+      },
+      "notify": {
+        "title": "Notifications",
+        "description": "Les messages vont aux services de notification choisis (l'application mobile, Telegram, notification persistante…).",
+        "data": {
+          "notify_targets": "Envoyer à",
+          "notify_window_targets": "Envoyer aussi les alertes fenêtre, humidité et aération à",
+          "notify_window": "Fenêtre ouverte",
+          "notify_offline": "Thermostat, vanne ou climatiseur ne répond plus (15 min) ou ne prend pas une température",
+          "notify_battery": "Pile faible sur une vanne, un capteur ou un thermostat (sous 20 %)",
+          "weekly_report": "Rapport hebdomadaire le dimanche à 19:00 (gaz, électricité, coût)",
+          "monthly_report": "Rapport mensuel le 1er à 19:00 (gaz contre climatiseur, coût, économies)",
+          "meter_reminder_days": "Me rappeler de relever le compteur de gaz tous les (jours)"
+        },
+        "data_description": {
+          "notify_window_targets": "Seuls les messages de fenêtre vont ici, par ex. au téléphone d'une autre personne de la maison. Les destinataires ci-dessus reçoivent tous les messages.",
+          "meter_reminder_days": "Un message quand aucun relevé du compteur de gaz n'a été saisi depuis autant de jours, à 19:00. 0 : désactivé."
+        }
+      }
+    },
+    "error": {
+      "zone_needs_device": "Ajoutez au moins une vanne de radiateur ou un climatiseur."
+    }
+  },
+  "selector": {
+    "hybrid_mode": {
+      "options": {
+        "auto": "Automatique (le moins cher / température extérieure)",
+        "boiler_only": "Chaudière seulement",
+        "ac_only": "Climatiseur seulement"
+      }
+    },
+    "boiler_type": {
+      "options": {
+        "condensing": "À condensation",
+        "conventional": "Classique (sans condensation)",
+        "unknown": "Je ne sais pas"
+      }
+    },
+    "ac_energy_class": {
+      "options": {
+        "a3p": "A+++",
+        "a2p": "A++",
+        "a1p": "A+",
+        "a": "A",
+        "b": "B",
+        "unknown": "Je ne sais pas"
+      }
+    },
+    "language": {
+      "options": {
+        "auto": "Automatique (Home Assistant)",
+        "en": "English",
+        "ro": "Română",
+        "de": "Deutsch",
+        "fr": "Français",
+        "hu": "Magyar",
+        "it": "Italiano",
+        "es": "Español",
+        "pl": "Polski",
+        "nl": "Nederlands"
+      }
+    },
+    "fallback_mode": {
+      "options": {
+        "keep": "Garder la dernière température",
+        "temperature": "Une température fixe",
+        "preset": "Un préréglage du thermostat"
+      }
+    }
+  },
+  "entity": {
+    "climate": {
+      "heatwise": {
+        "state_attributes": {
+          "preset_mode": {
+            "state": {
+              "schedule": "Planning",
+              "comfort": "Confort",
+              "eco": "Éco",
+              "away": "Absence",
+              "boost": "Boost"
+            }
+          }
+        }
+      }
+    },
+    "sensor": {
+      "decision": {
+        "name": "Décision"
+      },
+      "boiler_target": {
+        "name": "Consigne du thermostat principal"
+      },
+      "heat_source": {
+        "name": "Source de chaleur",
+        "state": {
+          "boiler": "Chaudière",
+          "ac": "Climatiseur"
+        }
+      },
+      "burner_runtime": {
+        "name": "Temps de brûleur aujourd'hui"
+      },
+      "gas_today": {
+        "name": "Gaz aujourd'hui"
+      },
+      "gas_total": {
+        "name": "Gaz total"
+      },
+      "gas_cost_today": {
+        "name": "Coût du gaz aujourd'hui"
+      },
+      "gas_rate": {
+        "name": "Gaz par heure de brûleur"
+      },
+      "gas_month": {
+        "name": "Gaz ce mois-ci"
+      },
+      "gas_year": {
+        "name": "Gaz cette année"
+      },
+      "gas_cost_month": {
+        "name": "Coût du gaz ce mois-ci"
+      },
+      "gas_cost_year": {
+        "name": "Coût du gaz cette année"
+      },
+      "ac_energy_today": {
+        "name": "Énergie de chauffage clim aujourd'hui"
+      },
+      "ac_energy_month": {
+        "name": "Énergie de chauffage clim ce mois-ci"
+      },
+      "ac_energy_year": {
+        "name": "Énergie de chauffage clim cette année"
+      },
+      "ac_cost_today": {
+        "name": "Coût de chauffage clim aujourd'hui"
+      },
+      "ac_cost_month": {
+        "name": "Coût de chauffage clim ce mois-ci"
+      },
+      "ac_cost_year": {
+        "name": "Coût de chauffage clim cette année"
+      },
+      "heating_cost_today": {
+        "name": "Coût du chauffage aujourd'hui"
+      },
+      "heating_cost_month": {
+        "name": "Coût du chauffage ce mois-ci"
+      },
+      "heating_cost_year": {
+        "name": "Coût du chauffage cette année"
+      },
+      "hot_water_today": {
+        "name": "Gaz eau chaude aujourd'hui"
+      },
+      "hot_water_month": {
+        "name": "Gaz eau chaude ce mois-ci"
+      },
+      "hot_water_year": {
+        "name": "Gaz eau chaude cette année"
+      },
+      "hot_water_cost_today": {
+        "name": "Coût eau chaude aujourd'hui"
+      },
+      "hot_water_cost_month": {
+        "name": "Coût eau chaude ce mois-ci"
+      },
+      "hot_water_cost_year": {
+        "name": "Coût eau chaude cette année"
+      },
+      "efficiency": {
+        "name": "Efficacité du chauffage"
+      }
+    },
+    "binary_sensor": {
+      "burner_running": {
+        "name": "Brûleur en marche"
+      },
+      "anyone_home": {
+        "name": "Quelqu'un à la maison"
+      }
+    },
+    "switch": {
+      "control": {
+        "name": "Pilotage HeatWise"
+      },
+      "use_ac": {
+        "name": "Chauffer avec les climatiseurs"
+      }
+    },
+    "number": {
+      "gas_meter_reading": {
+        "name": "Relevé du compteur de gaz"
+      }
+    },
+    "button": {
+      "send_report": {
+        "name": "Envoyer le rapport hebdomadaire"
+      },
+      "send_monthly_report": {
+        "name": "Envoyer le rapport mensuel"
+      }
+    }
+  },
+  "exceptions": {
+    "meter_negative": {
+      "message": "L'index du compteur de gaz ne peut pas être négatif."
+    },
+    "meter_too_low": {
+      "message": "Cet index est inférieur au dernier relevé ({last} m³). Vérifiez les chiffres ; un nouveau compteur commence à un index bien plus bas."
+    }
+  }
+}

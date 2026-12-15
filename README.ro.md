@@ -47,7 +47,7 @@ sau AC pe care îl vede Home Assistant, și totul rulează local.
 | 🧠 **Se explică** | Senzorul *Decizie* și panoul spun pe înțelesul tuturor de ce casa are temperatura pe care o are. |
 | 🖥️ **Panou în bara laterală** | Casa și fiecare cameră, preseturi și temperaturi, sursa de căldură, cât a mers arzătorul, cât costă căldura din gaz și din AC, ultimele 24 de ore și jurnalul fiecărei porniri a centralei și a climelor: când a pornit, cât a mers, pentru ce, gazul sau curentul și costul. |
 | 🔧 **Îți cunoaște aparatele** (opțional) | Îi spui centrala și clima din fișa tehnică sau de pe eticheta energetică – câteva cifre, fără o bază de date de modele care să se învechească – și comparația de cost și estimarea gazului folosesc randamentele tale reale. Ce lași gol primește media pentru tipul de aparat. |
-| 🌍 **Română și engleză** | Urmează limba din Home Assistant sau alegi una doar pentru HeatWise. |
+| 🌍 **Nouă limbi** | Română, engleză, germană, franceză, maghiară, italiană, spaniolă, poloneză și olandeză: configurare, entități, panou, decizii și notificări. Urmează limba din Home Assistant sau alegi una doar pentru HeatWise. |
 
 ### Capturi
 
@@ -198,8 +198,10 @@ dezactivează automatizările vechi de încălzire și pornește **Control HeatW
 
 ## Limitări actuale
 
-- Limbi: română și engleză. Una nouă înseamnă un fișier în `translations/` și un dicționar în
-  `frontend/heatwise-panel.js` — PR-urile sunt binevenite.
+- Limbi: română, engleză, germană, franceză, maghiară, italiană, spaniolă, poloneză și olandeză. Doar
+  româna și engleza sunt scrise de un vorbitor nativ: corecturile la celelalte sunt binevenite. O limbă nouă
+  înseamnă un fișier în `translations/`, un dicționar în `frontend/heatwise-panel.js` și textele din
+  `engine.py` (`REASONS`) și `smart.py` (`MESSAGES`, `MONTHS`) — PR-urile sunt binevenite.
 - Consumul de gaz e o estimare din timpul și puterea arzătorului (±10 %) și se îmbunătățește cu fiecare
   citire a contorului. Pentru valori exacte, dă-i ca index un numărător de impulsuri de pe contor.
 - Apa caldă folosită cât merge încălzirea se numără la încălzire: centrala nu-i poate spune lui HeatWise.

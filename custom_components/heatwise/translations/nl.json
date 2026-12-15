@@ -1,0 +1,543 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "HeatWise instellen",
+        "description": "Alleen de naam is verplicht. Al het andere is optioneel en kan later worden gewijzigd.",
+        "data": {
+          "name": "Naam",
+          "boiler_entity": "Hoofdthermostaat (ketel)",
+          "house_temp_sensor": "Temperatuursensor van het huis",
+          "house_humidity_sensor": "Vochtigheidssensor",
+          "outdoor_sensor": "Buitentemperatuur (sensor of weer)",
+          "weather_entity": "Weersverwachting (optioneel)",
+          "outdoor_humidity_sensor": "Buitenvochtigheidssensor",
+          "persons": "Personen",
+          "schedule_entity": "Schema (aan = comfort, uit = eco)",
+          "workday_sensor": "Werkdagsensor (Workday-integratie)",
+          "schedule_offday": "Schema in weekenden en op feestdagen",
+          "window_sensors": "Raamsensoren",
+          "comfort_temp": "Comforttemperatuur",
+          "eco_temp": "Ecotemperatuur",
+          "away_temp": "Afwezigheidstemperatuur",
+          "frost_temp": "Vorstbeveiliging",
+          "language": "Taal van de HeatWise-teksten",
+          "fallback_mode": "Wanneer HeatWise niet regelt",
+          "fallback_temp": "Terugvaltemperatuur",
+          "fallback_preset": "Terugval-voorinstelling",
+          "fallback_on_shutdown": "Ook wanneer Home Assistant afsluit"
+        },
+        "data_description": {
+          "boiler_entity": "Optioneel. Laat leeg voor een huis dat alleen met airco's wordt verwarmd.",
+          "house_temp_sensor": "Optioneel. Zonder deze wordt de meting van de thermostaat zelf gebruikt.",
+          "persons": "Optioneel. Zonder personen gaat HeatWise ervan uit dat er iemand thuis is.",
+          "schedule_entity": "Optioneel. Een Schema-helper (Schedule) werkt het best. Zonder: comfort zolang er iemand thuis is.",
+          "workday_sensor": "Een binaire sensor die op werkdagen aan is, bijv. binary_sensor.workday_sensor van de Workday-integratie, die de feestdagen van je land kent.",
+          "schedule_offday": "Optioneel, met de werkdagsensor. Als de werkdagsensor uit is (weekend of feestdag), wordt in plaats daarvan dit schema gebruikt.",
+          "language": "Automatisch volgt Home Assistant. Het paneel en de beslissingsteksten gebruiken deze taal.",
+          "house_humidity_sensor": "Optioneel. Hiermee houdt HeatWise het huis warm tegen schimmel als de vochtigheid hoog blijft.",
+          "outdoor_humidity_sensor": "Optioneel. Hiermee vertelt HeatWise je wanneer de ramen openzetten het huis zou drogen.",
+          "weather_entity": "Een weerentiteit met een verwachting per uur (bijv. Met.no). Slimme start gebruikt dan de temperatuur die verwacht wordt als het schema aangaat, de keuze tussen ketel en airco kijkt naar de komende uren, en met een stooklijn-temperatuur stopt de verwarming als de komende uren warm worden. Leeg: een weerentiteit die als buitentemperatuur is gekozen wordt gebruikt.",
+          "fallback_mode": "Wat de hoofdthermostaat doet als Home Assistant afsluit, als de HeatWise-regeling uit staat of als HeatWise wordt verwijderd. Behouden: hij blijft op de laatste temperatuur. Een vaste temperatuur, of een voorinstelling van de thermostaat zoals zijn eigen programma. Een crash van Home Assistant valt niet op te vangen: daarvoor is het eigen programma van de thermostaat het vangnet.",
+          "fallback_temp": "Gebruikt bij „Een vaste temperatuur”.",
+          "fallback_preset": "Gebruikt bij „Een voorinstelling van de thermostaat”: de naam precies zoals Home Assistant hem toont, bijv. program of eco. Als HeatWise weer regelt, zet het de voorinstelling terug die de thermostaat eerder had.",
+          "fallback_on_shutdown": "Uit: alleen als de regeling uit staat of HeatWise wordt verwijderd. Aan: ook bij elke afsluiting, dus bij elke herstart. In beide gevallen zet HeatWise de thermostaat terug op handmatig als het hem in de terugval-voorinstelling aantreft."
+        }
+      },
+      "equipment": {
+        "title": "Ketel en airco",
+        "description": "Alles optioneel. De waarden staan op het datablad of het energielabel. Wat je leeg laat, vervangt HeatWise door een gemiddelde voor dat soort apparaat; je kunt het later aanvullen via Configureren.",
+        "data": {
+          "boiler_model": "Ketelmodel",
+          "boiler_type": "Keteltype",
+          "boiler_power_kw": "Maximaal verwarmingsvermogen (kW)",
+          "boiler_efficiency_pct": "Ketelrendement volgens datablad (%)",
+          "ac_model": "Aircomodel",
+          "ac_heat_w": "Verwarmingsvermogen van de airco (W)",
+          "ac_input_w": "Opgenomen vermogen van de airco bij verwarmen (W)",
+          "ac_energy_class": "Energieklasse van de airco (verwarmen)"
+        },
+        "data_description": {
+          "boiler_model": "Alleen ter herinnering, bijv. Beretta Quadra Green 25 CSI.",
+          "boiler_power_kw": "Verwarming, geen warm water. Geeft de eerste schatting van gas per branderuur.",
+          "boiler_efficiency_pct": "De vollastwaarde ten opzichte van Hi, bijv. 97,5. HR-ketels tonen bij lage last meer dan 100 %.",
+          "ac_heat_w": "Nominaal verwarmingsvermogen, bijv. 3399 W. Samen met het opgenomen vermogen geeft het de efficiëntie van de airco (COP).",
+          "ac_input_w": "Nominaal opgenomen vermogen bij verwarmen, bijv. 916 W.",
+          "ac_energy_class": "Alleen gebruikt als de twee waarden hierboven leeg zijn."
+        }
+      }
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "HeatWise",
+        "description": "Wat wil je wijzigen?",
+        "menu_options": {
+          "house": "Huis",
+          "equipment": "Ketel en airco",
+          "hybrid": "Airco en prijzen",
+          "power": "Stekker van de ketel",
+          "smart": "Slimme start (voorverwarmen, thuiskomen)",
+          "notify": "Meldingen",
+          "add_zone": "Zone toevoegen",
+          "edit_zone": "Zone bewerken",
+          "remove_zone": "Zone verwijderen"
+        }
+      },
+      "house": {
+        "title": "Huis",
+        "data": {
+          "boiler_entity": "Hoofdthermostaat (ketel)",
+          "house_temp_sensor": "Temperatuursensor van het huis",
+          "house_humidity_sensor": "Vochtigheidssensor",
+          "outdoor_sensor": "Buitentemperatuur (sensor of weer)",
+          "weather_entity": "Weersverwachting (optioneel)",
+          "outdoor_humidity_sensor": "Buitenvochtigheidssensor",
+          "persons": "Personen",
+          "schedule_entity": "Schema (aan = comfort, uit = eco)",
+          "workday_sensor": "Werkdagsensor (Workday-integratie)",
+          "schedule_offday": "Schema in weekenden en op feestdagen",
+          "window_sensors": "Raamsensoren",
+          "comfort_temp": "Comforttemperatuur",
+          "eco_temp": "Ecotemperatuur",
+          "away_temp": "Afwezigheidstemperatuur",
+          "frost_temp": "Vorstbeveiliging",
+          "warm_off_threshold": "Stop met verwarmen boven deze buitentemperatuur",
+          "away_delay": "Afwezig na (minuten)",
+          "long_away_hours": "Lange afwezigheid na (uren)",
+          "long_away_temp": "Temperatuur bij lange afwezigheid",
+          "override_minutes": "Handmatige wijzigingen behouden voor (minuten)",
+          "language": "Taal van de HeatWise-teksten",
+          "window_detect": "Open ramen herkennen aan een snelle temperatuurdaling",
+          "window_drop": "Temperatuurdaling die een raam betekent (graden)",
+          "window_drop_minutes": "…binnen (minuten)",
+          "window_hold_minutes": "Verwarming hooguit zo lang laag houden (minuten)",
+          "valve_rooms_house_max": "Hoogste temperatuur voor de rest van het huis als een kamer met radiatorkraan warmte vraagt",
+          "night_temp": "Nachttemperatuur",
+          "night_start": "Nacht begint om",
+          "night_end": "Nacht eindigt om",
+          "morning_temp": "Ochtendtemperatuur",
+          "morning_start": "Ochtend begint om",
+          "morning_end": "Ochtend eindigt om",
+          "fallback_mode": "Wanneer HeatWise niet regelt",
+          "fallback_temp": "Terugvaltemperatuur",
+          "fallback_preset": "Terugval-voorinstelling",
+          "fallback_on_shutdown": "Ook wanneer Home Assistant afsluit"
+        },
+        "data_description": {
+          "boiler_entity": "Optioneel. Laat leeg voor een huis dat alleen met airco's wordt verwarmd.",
+          "house_temp_sensor": "Optioneel. Zonder deze wordt de meting van de thermostaat zelf gebruikt.",
+          "persons": "Optioneel. Zonder personen gaat HeatWise ervan uit dat er iemand thuis is.",
+          "schedule_entity": "Optioneel. Een Schema-helper (Schedule) werkt het best. Zonder: comfort zolang er iemand thuis is.",
+          "workday_sensor": "Een binaire sensor die op werkdagen aan is, bijv. binary_sensor.workday_sensor van de Workday-integratie, die de feestdagen van je land kent.",
+          "schedule_offday": "Optioneel, met de werkdagsensor. Als de werkdagsensor uit is (weekend of feestdag), wordt in plaats daarvan dit schema gebruikt.",
+          "language": "Automatisch volgt Home Assistant. Het paneel en de beslissingsteksten gebruiken deze taal.",
+          "window_detect": "Werkt zonder raamsensoren. Gebruikt alleen kamersensoren en de wandthermostaat, nooit de meting van een kraan of airco.",
+          "window_drop": "Een verwarmde kamer koelt in 10 minuten zelden meer dan 0,3–0,5 °C af; koude lucht door een open raam veel meer.",
+          "window_hold_minutes": "De verwarming komt eerder terug zodra de kamer weer opwarmt (raam dicht).",
+          "house_humidity_sensor": "Optioneel. Hiermee houdt HeatWise het huis warm tegen schimmel als de vochtigheid hoog blijft.",
+          "outdoor_humidity_sensor": "Optioneel. Hiermee vertelt HeatWise je wanneer de ramen openzetten het huis zou drogen.",
+          "weather_entity": "Een weerentiteit met een verwachting per uur (bijv. Met.no). Slimme start gebruikt dan de temperatuur die verwacht wordt als het schema aangaat, de keuze tussen ketel en airco kijkt naar de komende uren, en met een stooklijn-temperatuur stopt de verwarming als de komende uren warm worden. Leeg: een weerentiteit die als buitentemperatuur is gekozen wordt gebruikt.",
+          "long_away_hours": "Na zoveel uur zonder iemand thuis gaat het huis verder omlaag naar de temperatuur hieronder. Opwarmen als iemand naar huis komt werkt nog steeds. 0: uit.",
+          "valve_rooms_house_max": "Als een kamer met radiatorkraan koud is, zet HeatWise de hoofdthermostaat hoger zodat de ketel start, en dan verwarmt ook elke radiator zonder kraan. Met een waarde hier wordt de hoofdthermostaat nooit hoger gezet: de kamer met kraan blijft misschien iets koeler, de rest van het huis wordt niet te warm. Leeg: geen grens.",
+          "night_temp": "Optioneel. Tussen de twee tijden hieronder gaat eco omlaag naar deze waarde. Leeg: uit.",
+          "morning_temp": "Optioneel. Tussen de twee tijden hieronder wordt comfort hierop begrensd, voor een korte ochtend voor vertrek. Leeg: uit.",
+          "fallback_mode": "Wat de hoofdthermostaat doet als Home Assistant afsluit, als de HeatWise-regeling uit staat of als HeatWise wordt verwijderd. Behouden: hij blijft op de laatste temperatuur. Een vaste temperatuur, of een voorinstelling van de thermostaat zoals zijn eigen programma. Een crash van Home Assistant valt niet op te vangen: daarvoor is het eigen programma van de thermostaat het vangnet.",
+          "fallback_temp": "Gebruikt bij „Een vaste temperatuur”.",
+          "fallback_preset": "Gebruikt bij „Een voorinstelling van de thermostaat”: de naam precies zoals Home Assistant hem toont, bijv. program of eco. Als HeatWise weer regelt, zet het de voorinstelling terug die de thermostaat eerder had.",
+          "fallback_on_shutdown": "Uit: alleen als de regeling uit staat of HeatWise wordt verwijderd. Aan: ook bij elke afsluiting, dus bij elke herstart. In beide gevallen zet HeatWise de thermostaat terug op handmatig als het hem in de terugval-voorinstelling aantreft."
+        }
+      },
+      "hybrid": {
+        "title": "Airco en prijzen",
+        "description": "HeatWise kiest de goedkoopste bron als beide prijzen bekend zijn, anders de buitentemperatuurgrens. Gas gefactureerd in m³: 1 m³ ≈ 10,5 kWh.",
+        "data": {
+          "hybrid_mode": "Warmtebron",
+          "ac_threshold": "Airco gebruiken boven deze buitentemperatuur (zonder prijzen)",
+          "ac_min_outdoor": "Airco nooit gebruiken onder",
+          "ac_offset": "Instelpunt van de airco boven het doel",
+          "gas_price_entity": "Gasprijssensor (per kWh)",
+          "gas_price": "Gasprijs per kWh (zonder sensor)",
+          "electricity_price_entity": "Stroomprijssensor (per kWh)",
+          "electricity_price": "Stroomprijs per kWh (zonder sensor)",
+          "boiler_while_ac": "Rest van het huis terwijl de airco's verwarmen",
+          "ac_start_below": "Airco starten zoveel onder het doel (graden)",
+          "ac_stop_above": "Airco stoppen zoveel boven het doel (graden)",
+          "ac_once_per_period": "Eén keer per schemaperiode met de airco verwarmen"
+        },
+        "data_description": {
+          "boiler_while_ac": "Wat de hoofdthermostaat aanhoudt terwijl de airco's hun kamers verwarmen. Leeg: de afwezigheidstemperatuur. Nooit hoger dan het schema van het huis vraagt.",
+          "ac_start_below": "De airco start als de kamer zoveel onder het doel zit. Minstens 0,3, zodat de airco niet te vaak start en stopt.",
+          "ac_stop_above": "De airco stopt als de kamer het doel plus deze waarde bereikt. 0: hij stopt precies bij het doel.",
+          "ac_once_per_period": "Als een kamer haar doel bereikt, blijft haar airco uit tot de volgende periode van haar schema (de volgende ochtend of avond), ook als de kamer intussen afkoelt."
+        }
+      },
+      "power": {
+        "title": "Stekker van de ketel",
+        "description": "Een slimme stekker met vermogensmeting op de ketel laat zien wanneer de brander brandt. Daarmee schat HeatWise ook het gasverbruik en de kosten.",
+        "data": {
+          "boiler_power_sensor": "Vermogenssensor van de ketel",
+          "burner_threshold": "Brander aan boven (W)",
+          "gas_meter_entity": "Gasmeterstand (optioneel)",
+          "gas_rate": "Gas per branderuur (m³/h)",
+          "gas_kwh_per_m3": "Energie in 1 m³ gas (kWh)",
+          "gas_by_power": "Gas tellen op het vermogen van de stekker (modulatie)",
+          "split_hot_water": "Warm water apart tellen",
+          "flame_sensor": "Vlamsensor (in plaats van de stekker)",
+          "modulation_sensor": "Brandermodulatie (%)",
+          "hot_water_sensor": "Warmwatersensor",
+          "burner_from_thermostat": "Geen stekker en geen vlamsensor: de thermostaat gebruiken"
+        },
+        "data_description": {
+          "gas_meter_entity": "Een sensor met de meterstand in m³, bijv. uit de integratie van je gasleverancier of een pulsteller. HeatWise leert bij elke nieuwe stand het echte gasverbruik per branderuur. Je kunt ook op elk moment een stand invoeren in het HeatWise-paneel of in de entiteit Gasmeterstand.",
+          "gas_rate": "Startwaarde tot HeatWise het van de meter leert. Een ketel van 24 kW verbruikt tot ongeveer 2,5 m³/h.",
+          "gas_kwh_per_m3": "Staat op de gasrekening (calorische waarde); meestal ongeveer 10–11 kWh.",
+          "gas_by_power": "De ventilator van een modulerende ketel verbruikt meer stroom als hij meer gas verbrandt, dus branden op hoger vermogen telt zwaarder. Elke meterstand corrigeert de schaal.",
+          "split_hot_water": "Voor een combiketel: branderttijd terwijl de hoofdthermostaat geen warmte vraagt, is warm water (douche, kraan). De verwarmingskosten laten het dan weg. Vereist de hoofdthermostaat.",
+          "flame_sensor": "Een binaire sensor die aan is terwijl de brander brandt, via OpenTherm, ems-esp, ebusd of de eigen integratie van de ketel. Gebruikt als er geen stekker is.",
+          "modulation_sensor": "Optioneel, uit dezelfde bronnen. Een brand op 80 % telt meer gas dan een op 30 %.",
+          "hot_water_sensor": "Optioneel. Een binaire sensor die aan is terwijl de ketel tapwater verwarmt (OpenTherm, ems-esp, ebusd): het warme water wordt dan exact geteld.",
+          "burner_from_thermostat": "Laatste redmiddel. De branderttijd wordt genomen uit de tijd dat de hoofdthermostaat zegt te verwarmen. Ruwer, en warm water is niet te onderscheiden."
+        }
+      },
+      "add_zone": {
+        "title": "Zone toevoegen",
+        "description": "Een zone heeft minstens radiatorkranen of een airco nodig.",
+        "data": {
+          "zone_name": "Naam van de zone",
+          "temp_sensor": "Kamertemperatuursensor",
+          "trvs": "Radiatorkranen (TRV)",
+          "acs": "Airco's",
+          "window_sensors": "Raamsensoren",
+          "schedule_entity": "Eigen schema (leeg = huis volgen)",
+          "schedule_offday": "Eigen schema in weekenden en op feestdagen",
+          "persons": "Personen van deze kamer",
+          "arrival_sensors": "Afstand van de personen van deze kamer",
+          "comfort_temp": "Comfort (leeg = huis)",
+          "eco_temp": "Eco (leeg = huis)",
+          "away_temp": "Afwezig (leeg = huis)",
+          "trv_follow_boiler": "Kranen volgen de hoofdthermostaat",
+          "ac_power_sensors": "Vermogenssensoren van de airco's (optioneel)",
+          "trv_calibrate": "Kranen corrigeren met de kamersensor",
+          "trv_exercise": "Kranen eens per week helemaal openen"
+        },
+        "data_description": {
+          "ac_power_sensors": "Slimme stekkers of meters met het vermogen van de airco's in deze kamer. HeatWise telt hun energie en kosten terwijl ze verwarmen.",
+          "trv_calibrate": "Met een kamertemperatuursensor: een kraan op de radiator meet warmer dan de kamer en sluit te vroeg. HeatWise verschuift het instelpunt met het verschil (hooguit 3 °C), zodat de kamer het doel haalt. Zet het uit voor een kraan die de kamersensor al gebruikt (externe-sensormodus).",
+          "trv_exercise": "Op maandag om 10:00 gedurende 5 minuten, zodat de pennen van de kranen niet vastzitten, ook in de zomer.",
+          "schedule_offday": "Optioneel, met de werkdagsensor. Als de werkdagsensor uit is (weekend of feestdag), wordt in plaats daarvan dit schema gebruikt.",
+          "persons": "Optioneel. Koppel de personen die deze kamer gebruiken (bijv. een kind dat op kamers studeert): de kamer gaat dan alleen op hun aanwezigheid naar afwezig, naar eco als ze dichtbij zijn en warmt op als ze naar huis komen, wie er verder ook thuis is. Leeg: de kamer volgt het hele huis.",
+          "arrival_sensors": "Optioneel. Hun Proximity-afstandssensoren, voor eco als ze dichtbij zijn en opwarmen als ze naar huis komen. De grenzen zijn die onder Slimme start."
+        }
+      },
+      "zone": {
+        "title": "Zone bewerken",
+        "description": "Een zone heeft minstens radiatorkranen of een airco nodig.",
+        "data": {
+          "zone_name": "Naam van de zone",
+          "temp_sensor": "Kamertemperatuursensor",
+          "humidity_sensor": "Vochtigheidssensor van de kamer",
+          "trvs": "Radiatorkranen (TRV)",
+          "acs": "Airco's",
+          "window_sensors": "Raamsensoren",
+          "schedule_entity": "Eigen schema (leeg = huis volgen)",
+          "schedule_offday": "Eigen schema in weekenden en op feestdagen",
+          "persons": "Personen van deze kamer",
+          "arrival_sensors": "Afstand van de personen van deze kamer",
+          "comfort_temp": "Comfort (leeg = huis)",
+          "eco_temp": "Eco (leeg = huis)",
+          "away_temp": "Afwezig (leeg = huis)",
+          "trv_follow_boiler": "Kranen volgen de hoofdthermostaat",
+          "ac_power_sensors": "Vermogenssensoren van de airco's (optioneel)",
+          "trv_calibrate": "Kranen corrigeren met de kamersensor",
+          "trv_exercise": "Kranen eens per week helemaal openen"
+        },
+        "data_description": {
+          "ac_power_sensors": "Slimme stekkers of meters met het vermogen van de airco's in deze kamer. HeatWise telt hun energie en kosten terwijl ze verwarmen.",
+          "humidity_sensor": "Optioneel. Hiermee houdt HeatWise deze kamer warm tegen schimmel als de vochtigheid hoog blijft.",
+          "trv_calibrate": "Met een kamertemperatuursensor: een kraan op de radiator meet warmer dan de kamer en sluit te vroeg. HeatWise verschuift het instelpunt met het verschil (hooguit 3 °C), zodat de kamer het doel haalt. Zet het uit voor een kraan die de kamersensor al gebruikt (externe-sensormodus).",
+          "trv_exercise": "Op maandag om 10:00 gedurende 5 minuten, zodat de pennen van de kranen niet vastzitten, ook in de zomer.",
+          "schedule_offday": "Optioneel, met de werkdagsensor. Als de werkdagsensor uit is (weekend of feestdag), wordt in plaats daarvan dit schema gebruikt.",
+          "persons": "Optioneel. Koppel de personen die deze kamer gebruiken (bijv. een kind dat op kamers studeert): de kamer gaat dan alleen op hun aanwezigheid naar afwezig, naar eco als ze dichtbij zijn en warmt op als ze naar huis komen, wie er verder ook thuis is. Leeg: de kamer volgt het hele huis.",
+          "arrival_sensors": "Optioneel. Hun Proximity-afstandssensoren, voor eco als ze dichtbij zijn en opwarmen als ze naar huis komen. De grenzen zijn die onder Slimme start."
+        }
+      },
+      "edit_zone": {
+        "title": "Zone bewerken",
+        "data": {
+          "zone_id": "Zone"
+        }
+      },
+      "remove_zone": {
+        "title": "Zone verwijderen",
+        "data": {
+          "zone_id": "Zone"
+        }
+      },
+      "equipment": {
+        "title": "Ketel en airco",
+        "description": "Alles optioneel. De waarden staan op het datablad of het energielabel. Wat je leeg laat, vervangt HeatWise door een gemiddelde voor dat soort apparaat; je kunt het later aanvullen via Configureren.",
+        "data": {
+          "boiler_model": "Ketelmodel",
+          "boiler_type": "Keteltype",
+          "boiler_power_kw": "Maximaal verwarmingsvermogen (kW)",
+          "boiler_efficiency_pct": "Ketelrendement volgens datablad (%)",
+          "ac_model": "Aircomodel",
+          "ac_heat_w": "Verwarmingsvermogen van de airco (W)",
+          "ac_input_w": "Opgenomen vermogen van de airco bij verwarmen (W)",
+          "ac_energy_class": "Energieklasse van de airco (verwarmen)"
+        },
+        "data_description": {
+          "boiler_model": "Alleen ter herinnering, bijv. Beretta Quadra Green 25 CSI.",
+          "boiler_power_kw": "Verwarming, geen warm water. Geeft de eerste schatting van gas per branderuur.",
+          "boiler_efficiency_pct": "De vollastwaarde ten opzichte van Hi, bijv. 97,5. HR-ketels tonen bij lage last meer dan 100 %.",
+          "ac_heat_w": "Nominaal verwarmingsvermogen, bijv. 3399 W. Samen met het opgenomen vermogen geeft het de efficiëntie van de airco (COP).",
+          "ac_input_w": "Nominaal opgenomen vermogen bij verwarmen, bijv. 916 W.",
+          "ac_energy_class": "Alleen gebruikt als de twee waarden hierboven leeg zijn."
+        }
+      },
+      "smart": {
+        "title": "Slimme start",
+        "description": "HeatWise leert hoe snel elke kamer opwarmt en begint eerder met verwarmen, zodat het warm is als het schema naar comfort gaat. Met afstandssensoren van de Proximity-integratie warmt het ook het huis op als iemand onderweg naar huis is.",
+        "data": {
+          "preheat": "Eerder starten voor het schema",
+          "preheat_max_minutes": "Hooguit zoveel eerder starten (minuten)",
+          "optimal_stop": "Eerder stoppen voor het einde van comfort",
+          "optimal_stop_max_minutes": "Hooguit zoveel eerder stoppen (minuten)",
+          "optimal_stop_margin": "De kamer mag aan het einde zoveel onder comfort zijn",
+          "forecast_hours": "Zoveel uur vooruitkijken in de verwachting",
+          "arrival_sensors": "Afstand tot huis (Proximity-sensoren)",
+          "arrival_km": "Opwarmen als iemand onderweg naar huis dichterbij is dan (km)",
+          "nearby_km": "Niemand thuis maar iemand dichterbij dan (km): eco in plaats van afwezig",
+          "mould_protection": "Beschermen tegen schimmel",
+          "mould_humidity": "Hoge vochtigheid vanaf (%)",
+          "mould_hours": "Minstens (uren)",
+          "mould_min_temp": "Houd de kamer dan minstens op",
+          "ventilation_advice": "Laat me weten wanneer het een goed moment is om te luchten"
+        },
+        "data_description": {
+          "preheat": "Vereist een Schema-helper. Tot HeatWise een opwarming heeft gemeten, gaat het uit van 1,5 °C per uur. Zodra het weet hoe snel een kamer afkoelt, leert het ook hoe sterk de verwarming is en hoe lang de radiatoren nodig hebben voordat de kamer begint op te warmen, zodat het op een koude dag vanzelf eerder start. Na elke opwarming controleert het of de kamer op tijd warm was en corrigeert het zich. Een kamer met airco wordt alleen via de radiatorkraan eerder gestart, nooit met de airco.",
+          "optimal_stop": "Vereist een Schema-helper en een buitentemperatuur. HeatWise leert hoe snel elke kamer afkoelt als niets haar verwarmt (ongeveer een dag normaal gebruik) en pas dan doet het dit: als de kamer aan het einde van comfort nog warm genoeg is, gaat ze eerder naar eco. Koelt de kamer sneller af dan verwacht, dan verwarmt ze weer.",
+          "forecast_hours": "Vereist een weersverwachting (pagina Huis). 0: de verwachting wordt niet gebruikt voor de keuze ketel/airco of om eerder te stoppen met verwarmen.",
+          "arrival_sensors": "Eén per persoon, bijv. sensor.home_alex_distance. De rijrichtingsensor van dezelfde Proximity-vermelding wordt gebruikt als die er is.",
+          "mould_protection": "Vereist vochtigheidssensoren in het huis of de kamers. Na uren hoge vochtigheid stuurt HeatWise een bericht om te luchten en laat het de kamer niet onder de gekozen temperatuur zakken, ook als er niemand thuis is. Het stopt als de vochtigheid 3 % lager is.",
+          "ventilation_advice": "Vereist de buitenvochtigheidssensor. Als een kamer boven 60 % zit en de buitenlucht duidelijk minder water bevat, krijg je een bericht (hooguit elke 6 uur, 8:00–22:00, als er iemand thuis is).",
+          "nearby_km": "Gebruikt de afstandssensoren hierboven. 0: uit. Bijv. 5 km voor „ergens in de stad”: het huis blijft op eco en is sneller warm als je terugkomt."
+        }
+      },
+      "notify": {
+        "title": "Meldingen",
+        "description": "Berichten gaan naar de meldingsdiensten die je kiest (de mobiele app, Telegram, blijvende melding…).",
+        "data": {
+          "notify_targets": "Versturen naar",
+          "notify_window_targets": "Raam-, vochtigheids- en luchtmeldingen ook versturen naar",
+          "notify_window": "Raam geopend",
+          "notify_offline": "Thermostaat, kraan of airco reageert niet meer (15 min) of neemt een temperatuur niet over",
+          "notify_battery": "Lege batterij in een kraan, sensor of thermostaat (onder 20 %)",
+          "weekly_report": "Weekrapport op zondag om 19:00 (gas, stroom, kosten)",
+          "monthly_report": "Maandrapport op de 1e om 19:00 (gas tegen airco, kosten, besparing)",
+          "meter_reminder_days": "Herinner me elke (dagen) de gasmeter af te lezen"
+        },
+        "data_description": {
+          "notify_window_targets": "Alleen de raammeldingen gaan hierheen, bijv. naar de telefoon van iemand anders in huis. De ontvangers hierboven krijgen elk bericht.",
+          "meter_reminder_days": "Een bericht om 19:00 als er zoveel dagen geen gasmeterstand is ingevoerd. 0: uit."
+        }
+      }
+    },
+    "error": {
+      "zone_needs_device": "Voeg minstens één radiatorkraan of airco toe."
+    }
+  },
+  "selector": {
+    "hybrid_mode": {
+      "options": {
+        "auto": "Automatisch (goedkoopst / buitentemperatuur)",
+        "boiler_only": "Alleen ketel",
+        "ac_only": "Alleen airco"
+      }
+    },
+    "boiler_type": {
+      "options": {
+        "condensing": "HR (condenserend)",
+        "conventional": "Conventioneel (niet condenserend)",
+        "unknown": "Weet ik niet"
+      }
+    },
+    "ac_energy_class": {
+      "options": {
+        "a3p": "A+++",
+        "a2p": "A++",
+        "a1p": "A+",
+        "a": "A",
+        "b": "B",
+        "unknown": "Weet ik niet"
+      }
+    },
+    "language": {
+      "options": {
+        "auto": "Automatisch (Home Assistant)",
+        "en": "English",
+        "ro": "Română",
+        "de": "Deutsch",
+        "fr": "Français",
+        "hu": "Magyar",
+        "it": "Italiano",
+        "es": "Español",
+        "pl": "Polski",
+        "nl": "Nederlands"
+      }
+    },
+    "fallback_mode": {
+      "options": {
+        "keep": "Laatste temperatuur behouden",
+        "temperature": "Een vaste temperatuur",
+        "preset": "Een voorinstelling van de thermostaat"
+      }
+    }
+  },
+  "entity": {
+    "climate": {
+      "heatwise": {
+        "state_attributes": {
+          "preset_mode": {
+            "state": {
+              "schedule": "Schema",
+              "comfort": "Comfort",
+              "eco": "Eco",
+              "away": "Afwezig",
+              "boost": "Boost"
+            }
+          }
+        }
+      }
+    },
+    "sensor": {
+      "decision": {
+        "name": "Beslissing"
+      },
+      "boiler_target": {
+        "name": "Doel van de hoofdthermostaat"
+      },
+      "heat_source": {
+        "name": "Warmtebron",
+        "state": {
+          "boiler": "Ketel",
+          "ac": "Airco"
+        }
+      },
+      "burner_runtime": {
+        "name": "Branderttijd vandaag"
+      },
+      "gas_today": {
+        "name": "Gas vandaag"
+      },
+      "gas_total": {
+        "name": "Gas totaal"
+      },
+      "gas_cost_today": {
+        "name": "Gaskosten vandaag"
+      },
+      "gas_rate": {
+        "name": "Gas per branderuur"
+      },
+      "gas_month": {
+        "name": "Gas deze maand"
+      },
+      "gas_year": {
+        "name": "Gas dit jaar"
+      },
+      "gas_cost_month": {
+        "name": "Gaskosten deze maand"
+      },
+      "gas_cost_year": {
+        "name": "Gaskosten dit jaar"
+      },
+      "ac_energy_today": {
+        "name": "Verwarmingsenergie airco vandaag"
+      },
+      "ac_energy_month": {
+        "name": "Verwarmingsenergie airco deze maand"
+      },
+      "ac_energy_year": {
+        "name": "Verwarmingsenergie airco dit jaar"
+      },
+      "ac_cost_today": {
+        "name": "Verwarmingskosten airco vandaag"
+      },
+      "ac_cost_month": {
+        "name": "Verwarmingskosten airco deze maand"
+      },
+      "ac_cost_year": {
+        "name": "Verwarmingskosten airco dit jaar"
+      },
+      "heating_cost_today": {
+        "name": "Verwarmingskosten vandaag"
+      },
+      "heating_cost_month": {
+        "name": "Verwarmingskosten deze maand"
+      },
+      "heating_cost_year": {
+        "name": "Verwarmingskosten dit jaar"
+      },
+      "hot_water_today": {
+        "name": "Gas warm water vandaag"
+      },
+      "hot_water_month": {
+        "name": "Gas warm water deze maand"
+      },
+      "hot_water_year": {
+        "name": "Gas warm water dit jaar"
+      },
+      "hot_water_cost_today": {
+        "name": "Kosten warm water vandaag"
+      },
+      "hot_water_cost_month": {
+        "name": "Kosten warm water deze maand"
+      },
+      "hot_water_cost_year": {
+        "name": "Kosten warm water dit jaar"
+      },
+      "efficiency": {
+        "name": "Verwarmingsefficiëntie"
+      }
+    },
+    "binary_sensor": {
+      "burner_running": {
+        "name": "Brander aan"
+      },
+      "anyone_home": {
+        "name": "Iemand thuis"
+      }
+    },
+    "switch": {
+      "control": {
+        "name": "HeatWise-regeling"
+      },
+      "use_ac": {
+        "name": "Verwarmen met airco's"
+      }
+    },
+    "number": {
+      "gas_meter_reading": {
+        "name": "Gasmeterstand"
+      }
+    },
+    "button": {
+      "send_report": {
+        "name": "Weekrapport versturen"
+      },
+      "send_monthly_report": {
+        "name": "Maandrapport versturen"
+      }
+    }
+  },
+  "exceptions": {
+    "meter_negative": {
+      "message": "De gasmeterstand kan niet negatief zijn."
+    },
+    "meter_too_low": {
+      "message": "Deze stand is lager dan de laatste ({last} m³). Controleer de cijfers; een nieuwe meter begint bij een veel lagere stand."
+    }
+  }
+}

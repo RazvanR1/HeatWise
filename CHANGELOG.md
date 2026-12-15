@@ -8,6 +8,7 @@
 - Self-correcting preheat: when comfort starts after a warm-up, HeatWise checks whether the room was warm on time. Late, it starts earlier next time; warm long before, it starts later (bounded between 0.7× and 1.6×)
 - Preheat and optimal stop use the mean forecast temperature of the whole time until the schedule changes, not only the hour at its end
 - Decision sensor: new `thermal_model` attribute per room; rooms that were removed no longer show in `cooling_rate` and `heat_up_rate`
+
 ### Who is where, in the panel
 
 - The house card shows the people of the house, and every room card the people linked to that room, each with their status: home, on the way home, nearby or away, with the distance (from the Proximity sensors, matched by name, e.g. `sensor.home_maria_distance` for `person.maria`) and the zone they are in (e.g. Work). The panel refreshes a few seconds after anyone's location changes
@@ -16,6 +17,12 @@
 
 - On the 1st of every month at 19:00 a notification about the month that ended: gas for heating (and hot water apart, when it can be told), AC electricity, the total, how much the ACs saved (or cost more) against making the same heat with gas (from the AC's efficiency at the outdoor temperature of the time and the boiler's efficiency), and the cost per degree-day against the month before, so a colder month is not mistaken for a worse one
 - New option "Monthly report" (Notifications, on by default) and button "Send monthly report". The savings are counted from this version on, so the first report (1 January) has them only for the part of December after the update
+
+### Seven more languages
+
+- HeatWise now speaks German, French, Hungarian, Italian, Spanish, Polish and Dutch, besides English and Romanian: setup and options, entity names, the panel, the decision texts, the notifications and the weekly and monthly reports. Automatic follows Home Assistant's language; the language option lists all nine
+- Numbers in the reports use the decimal comma and thousands separator of the language, and month names their own form (e.g. "2026. november", "noviembre de 2026")
+- The new translations were not written by native speakers: corrections are welcome
 
 ## 1.5.0 - unreleased
 

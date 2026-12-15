@@ -1,0 +1,543 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "HeatWise beállítása",
+        "description": "Csak a név kötelező. Minden más opcionális, és később módosítható.",
+        "data": {
+          "name": "Név",
+          "boiler_entity": "Fő termosztát (kazán)",
+          "house_temp_sensor": "A ház hőmérséklet-érzékelője",
+          "house_humidity_sensor": "Páratartalom-érzékelő",
+          "outdoor_sensor": "Külső hőmérséklet (érzékelő vagy időjárás)",
+          "weather_entity": "Időjárás-előrejelzés (opcionális)",
+          "outdoor_humidity_sensor": "Külső páratartalom-érzékelő",
+          "persons": "Személyek",
+          "schedule_entity": "Ütemezés (be = komfort, ki = eco)",
+          "workday_sensor": "Munkanap-érzékelő (Workday integráció)",
+          "schedule_offday": "Ütemezés hétvégén és ünnepnapokon",
+          "window_sensors": "Ablakérzékelők",
+          "comfort_temp": "Komfort hőmérséklet",
+          "eco_temp": "Eco hőmérséklet",
+          "away_temp": "Távollét hőmérséklet",
+          "frost_temp": "Fagyvédelem",
+          "language": "A HeatWise szövegeinek nyelve",
+          "fallback_mode": "Amikor nem a HeatWise irányít",
+          "fallback_temp": "Tartalék hőmérséklet",
+          "fallback_preset": "Tartalék előbeállítás",
+          "fallback_on_shutdown": "Akkor is, amikor a Home Assistant leáll"
+        },
+        "data_description": {
+          "boiler_entity": "Opcionális. Hagyd üresen, ha a házat csak klímák fűtik.",
+          "house_temp_sensor": "Opcionális. Nélküle a termosztát saját mérését használja.",
+          "persons": "Opcionális. Személyek nélkül a HeatWise úgy veszi, hogy valaki otthon van.",
+          "schedule_entity": "Opcionális. Egy Ütemezés (Schedule) segéd a legjobb. Nélküle: komfort, amíg valaki otthon van.",
+          "workday_sensor": "Bináris érzékelő, amely munkanapokon be van kapcsolva, pl. a Workday integráció binary_sensor.workday_sensor érzékelője, amely ismeri az országod ünnepnapjait.",
+          "schedule_offday": "Opcionális, a munkanap-érzékelővel. Amikor a munkanap-érzékelő ki van kapcsolva (hétvége vagy ünnepnap), ez az ütemezés érvényes helyette.",
+          "language": "Az Automatikus a Home Assistantot követi. A panel és a döntési szövegek ezt a nyelvet használják.",
+          "house_humidity_sensor": "Opcionális. Vele a HeatWise melegen tartja a házat a penész ellen, ha a páratartalom magas marad.",
+          "outdoor_humidity_sensor": "Opcionális. Vele a HeatWise szól, mikor szárítaná ki a házat az ablaknyitás.",
+          "weather_entity": "Egy óránkénti előrejelzéssel rendelkező időjárás-entitás (pl. Met.no). Az okos indítás ekkor az ütemezés bekapcsolásakor várható hőmérsékletet használja, a kazán és a klíma közötti választás a következő órákat is nézi, és fűtésleállítási hőmérséklettel a fűtés leáll, ha a következő órák melegek lesznek. Üres: a külső hőmérsékletként választott időjárás-entitást használja.",
+          "fallback_mode": "Mit tesz a fő termosztát, amikor a Home Assistant leáll, amikor a HeatWise vezérlés ki van kapcsolva, vagy amikor a HeatWise-t eltávolítják. Megtartás: az utolsó hőmérsékleten marad. Egy fix hőmérséklet, vagy a termosztát egy előbeállítása, például a saját programja. A Home Assistant összeomlását nem lehet elkapni: arra a termosztát saját programja a biztonsági háló.",
+          "fallback_temp": "Az „Egy fix hőmérséklet” beállítással használt.",
+          "fallback_preset": "A „A termosztát egy előbeállítása” beállítással használt: a neve pontosan úgy, ahogy a Home Assistant mutatja, pl. program vagy eco. Amikor a HeatWise újra irányít, visszaállítja a termosztát korábbi előbeállítását.",
+          "fallback_on_shutdown": "Ki: csak amikor a vezérlést kikapcsolják vagy a HeatWise-t eltávolítják. Be: minden leálláskor is, vagyis minden újraindításkor is. Mindkét esetben, ha a HeatWise a tartalék előbeállításban találja a termosztátot, visszaállítja kézire."
+        }
+      },
+      "equipment": {
+        "title": "Kazán és klíma",
+        "description": "Minden opcionális. Az értékek az adatlapon vagy az energiacímkén vannak. Amit üresen hagysz, azt a HeatWise az adott eszköztípus átlagával helyettesíti; később a Konfigurálás menüben kitöltheted.",
+        "data": {
+          "boiler_model": "Kazán típusa (modell)",
+          "boiler_type": "Kazán fajtája",
+          "boiler_power_kw": "Legnagyobb fűtőteljesítmény (kW)",
+          "boiler_efficiency_pct": "A kazán hatásfoka az adatlap szerint (%)",
+          "ac_model": "Klíma modell",
+          "ac_heat_w": "A klíma fűtőteljesítménye (W)",
+          "ac_input_w": "A klíma felvett teljesítménye fűtéskor (W)",
+          "ac_energy_class": "A klíma energiaosztálya fűtésre"
+        },
+        "data_description": {
+          "boiler_model": "Csak emlékeztetőnek, pl. Beretta Quadra Green 25 CSI.",
+          "boiler_power_kw": "Fűtés, nem melegvíz. Ebből jön az első becslés a gázra égőóránként.",
+          "boiler_efficiency_pct": "A teljes terhelésű érték Hi-re vonatkoztatva, pl. 97,5. A kondenzációs kazánok kis terhelésen 100 % fölött mutatnak.",
+          "ac_heat_w": "Névleges fűtőteljesítmény, pl. 3399 W. A felvett teljesítménnyel együtt adja a klíma hatékonyságát (COP).",
+          "ac_input_w": "Névleges teljesítményfelvétel fűtéskor, pl. 916 W.",
+          "ac_energy_class": "Csak akkor használt, ha a fenti két érték üres."
+        }
+      }
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "HeatWise",
+        "description": "Mit szeretnél módosítani?",
+        "menu_options": {
+          "house": "Ház",
+          "equipment": "Kazán és klíma",
+          "hybrid": "Klíma és árak",
+          "power": "A kazán okosdugalja",
+          "smart": "Okos indítás (előfűtés, hazaérkezés)",
+          "notify": "Értesítések",
+          "add_zone": "Zóna hozzáadása",
+          "edit_zone": "Zóna szerkesztése",
+          "remove_zone": "Zóna eltávolítása"
+        }
+      },
+      "house": {
+        "title": "Ház",
+        "data": {
+          "boiler_entity": "Fő termosztát (kazán)",
+          "house_temp_sensor": "A ház hőmérséklet-érzékelője",
+          "house_humidity_sensor": "Páratartalom-érzékelő",
+          "outdoor_sensor": "Külső hőmérséklet (érzékelő vagy időjárás)",
+          "weather_entity": "Időjárás-előrejelzés (opcionális)",
+          "outdoor_humidity_sensor": "Külső páratartalom-érzékelő",
+          "persons": "Személyek",
+          "schedule_entity": "Ütemezés (be = komfort, ki = eco)",
+          "workday_sensor": "Munkanap-érzékelő (Workday integráció)",
+          "schedule_offday": "Ütemezés hétvégén és ünnepnapokon",
+          "window_sensors": "Ablakérzékelők",
+          "comfort_temp": "Komfort hőmérséklet",
+          "eco_temp": "Eco hőmérséklet",
+          "away_temp": "Távollét hőmérséklet",
+          "frost_temp": "Fagyvédelem",
+          "warm_off_threshold": "Fűtés leállítása e külső hőmérséklet fölött",
+          "away_delay": "Távol ennyi idő után (perc)",
+          "long_away_hours": "Hosszú távollét ennyi idő után (óra)",
+          "long_away_temp": "Hőmérséklet hosszú távollétkor",
+          "override_minutes": "Kézi változtatások megtartása (perc)",
+          "language": "A HeatWise szövegeinek nyelve",
+          "window_detect": "Nyitott ablak felismerése gyors hőmérséklet-esésből",
+          "window_drop": "Ablakot jelentő hőmérséklet-esés (fok)",
+          "window_drop_minutes": "…ennyi időn belül (perc)",
+          "window_hold_minutes": "Fűtés legfeljebb ennyi ideig alacsonyan (perc)",
+          "valve_rooms_house_max": "Legmagasabb hőmérséklet a ház többi részének, ha egy szelepes szobának hő kell",
+          "night_temp": "Éjszakai hőmérséklet",
+          "night_start": "Éjszaka kezdete",
+          "night_end": "Éjszaka vége",
+          "morning_temp": "Reggeli hőmérséklet",
+          "morning_start": "Reggel kezdete",
+          "morning_end": "Reggel vége",
+          "fallback_mode": "Amikor nem a HeatWise irányít",
+          "fallback_temp": "Tartalék hőmérséklet",
+          "fallback_preset": "Tartalék előbeállítás",
+          "fallback_on_shutdown": "Akkor is, amikor a Home Assistant leáll"
+        },
+        "data_description": {
+          "boiler_entity": "Opcionális. Hagyd üresen, ha a házat csak klímák fűtik.",
+          "house_temp_sensor": "Opcionális. Nélküle a termosztát saját mérését használja.",
+          "persons": "Opcionális. Személyek nélkül a HeatWise úgy veszi, hogy valaki otthon van.",
+          "schedule_entity": "Opcionális. Egy Ütemezés (Schedule) segéd a legjobb. Nélküle: komfort, amíg valaki otthon van.",
+          "workday_sensor": "Bináris érzékelő, amely munkanapokon be van kapcsolva, pl. a Workday integráció binary_sensor.workday_sensor érzékelője, amely ismeri az országod ünnepnapjait.",
+          "schedule_offday": "Opcionális, a munkanap-érzékelővel. Amikor a munkanap-érzékelő ki van kapcsolva (hétvége vagy ünnepnap), ez az ütemezés érvényes helyette.",
+          "language": "Az Automatikus a Home Assistantot követi. A panel és a döntési szövegek ezt a nyelvet használják.",
+          "window_detect": "Ablakérzékelők nélkül is működik. Csak a szobaérzékelőket és a fali termosztátot használja, soha nem egy szelep vagy klíma mérését.",
+          "window_drop": "Egy fűtött szoba ritkán hűl többet 0,3–0,5 °C-nál 10 perc alatt; a nyitott ablakon beáramló hideg levegő sokkal többet hűt.",
+          "window_hold_minutes": "A fűtés hamarabb visszajön, amint a szoba újra melegedni kezd (ablak bezárva).",
+          "house_humidity_sensor": "Opcionális. Vele a HeatWise melegen tartja a házat a penész ellen, ha a páratartalom magas marad.",
+          "outdoor_humidity_sensor": "Opcionális. Vele a HeatWise szól, mikor szárítaná ki a házat az ablaknyitás.",
+          "weather_entity": "Egy óránkénti előrejelzéssel rendelkező időjárás-entitás (pl. Met.no). Az okos indítás ekkor az ütemezés bekapcsolásakor várható hőmérsékletet használja, a kazán és a klíma közötti választás a következő órákat is nézi, és fűtésleállítási hőmérséklettel a fűtés leáll, ha a következő órák melegek lesznek. Üres: a külső hőmérsékletként választott időjárás-entitást használja.",
+          "long_away_hours": "Ennyi óra után, ha senki sincs otthon, a ház tovább csökken az alábbi hőmérsékletre. A felfűtés, amikor valaki hazaindul, továbbra is működik. 0: ki.",
+          "valve_rooms_house_max": "Ha egy radiátorszelepes szoba hideg, a HeatWise feltekeri a fő termosztátot, hogy a kazán induljon, és minden szelep nélküli radiátor is fűt. Az itt megadott érték fölé a fő termosztátot soha nem tekeri: a szelepes szoba kicsit hűvösebb maradhat, a ház többi része nem lesz túl meleg. Üres: nincs korlát.",
+          "night_temp": "Opcionális. Az alábbi két időpont között az eco erre csökken. Üres: ki.",
+          "morning_temp": "Opcionális. Az alábbi két időpont között a komfort legfeljebb ennyi, egy rövid reggelre indulás előtt. Üres: ki.",
+          "fallback_mode": "Mit tesz a fő termosztát, amikor a Home Assistant leáll, amikor a HeatWise vezérlés ki van kapcsolva, vagy amikor a HeatWise-t eltávolítják. Megtartás: az utolsó hőmérsékleten marad. Egy fix hőmérséklet, vagy a termosztát egy előbeállítása, például a saját programja. A Home Assistant összeomlását nem lehet elkapni: arra a termosztát saját programja a biztonsági háló.",
+          "fallback_temp": "Az „Egy fix hőmérséklet” beállítással használt.",
+          "fallback_preset": "A „A termosztát egy előbeállítása” beállítással használt: a neve pontosan úgy, ahogy a Home Assistant mutatja, pl. program vagy eco. Amikor a HeatWise újra irányít, visszaállítja a termosztát korábbi előbeállítását.",
+          "fallback_on_shutdown": "Ki: csak amikor a vezérlést kikapcsolják vagy a HeatWise-t eltávolítják. Be: minden leálláskor is, vagyis minden újraindításkor is. Mindkét esetben, ha a HeatWise a tartalék előbeállításban találja a termosztátot, visszaállítja kézire."
+        }
+      },
+      "hybrid": {
+        "title": "Klíma és árak",
+        "description": "A HeatWise az olcsóbb forrást választja, ha mindkét ár ismert, különben a külső hőmérsékleti küszöböt használja. m³-ben számlázott gáz: 1 m³ ≈ 10,5 kWh.",
+        "data": {
+          "hybrid_mode": "Hőforrás",
+          "ac_threshold": "Klíma használata e külső hőmérséklet fölött (árak nélkül)",
+          "ac_min_outdoor": "Klíma soha ez alatt",
+          "ac_offset": "Klíma alapjel a cél fölött",
+          "gas_price_entity": "Gázár-érzékelő (kWh-nként)",
+          "gas_price": "Gázár kWh-nként (érzékelő nélkül)",
+          "electricity_price_entity": "Áramár-érzékelő (kWh-nként)",
+          "electricity_price": "Áramár kWh-nként (érzékelő nélkül)",
+          "boiler_while_ac": "A ház többi része, amíg a klímák fűtenek",
+          "ac_start_below": "Klíma indítása ennyivel a cél alatt (fok)",
+          "ac_stop_above": "Klíma leállítása ennyivel a cél fölött (fok)",
+          "ac_once_per_period": "Ütemezési szakaszonként egyszer fűtés klímával"
+        },
+        "data_description": {
+          "boiler_while_ac": "Amit a fő termosztát tart, amíg a klímák a szobáikat fűtik. Üres: a távollét hőmérséklet. Soha nem több, mint amit a ház ütemezése kér.",
+          "ac_start_below": "A klíma akkor indul, ha a szoba ennyivel a célja alatt van. Legalább 0,3 legyen, hogy a klíma ne induljon és álljon le túl gyakran.",
+          "ac_stop_above": "A klíma akkor áll le, ha a szoba eléri a célját plusz ezt az értéket. 0: pontosan a célnál áll le.",
+          "ac_once_per_period": "Ha egy szoba eléri a célját, a klímája kikapcsolva marad az ütemezése következő szakaszáig (a következő reggelig vagy estig), akkor is, ha a szoba közben lehűl."
+        }
+      },
+      "power": {
+        "title": "A kazán okosdugalja",
+        "description": "Egy teljesítménymérős okosdugalj a kazánon megmutatja, mikor ég az égő. Vele a HeatWise a felhasznált gázt és annak költségét is megbecsüli.",
+        "data": {
+          "boiler_power_sensor": "A kazán teljesítmény-érzékelője",
+          "burner_threshold": "Égő be ennyi fölött (W)",
+          "gas_meter_entity": "Gázóra állása (opcionális)",
+          "gas_rate": "Gáz égőóránként (m³/h)",
+          "gas_kwh_per_m3": "1 m³ gáz energiája (kWh)",
+          "gas_by_power": "Gáz számolása a dugalj teljesítménye szerint (moduláció)",
+          "split_hot_water": "Melegvíz külön számolása",
+          "flame_sensor": "Lángérzékelő (a dugalj helyett)",
+          "modulation_sensor": "Égő moduláció (%)",
+          "hot_water_sensor": "Melegvíz-érzékelő",
+          "burner_from_thermostat": "Nincs dugalj és lángérzékelő: a termosztát használata"
+        },
+        "data_description": {
+          "gas_meter_entity": "Egy érzékelő a gázóra állásával m³-ben, pl. a gázszolgáltatód integrációjából vagy egy impulzusszámlálóból. A HeatWise minden új leolvasásból megtanulja a valódi gázfogyasztást égőóránként. Leolvasást bármikor beírhatsz a HeatWise panelen vagy a Gázóra-leolvasás entitásban is.",
+          "gas_rate": "Kezdőérték, amíg a HeatWise meg nem tanulja a gázórától. Egy 24 kW-os kazán legfeljebb kb. 2,5 m³/h-t éget.",
+          "gas_kwh_per_m3": "A gázszámlán szerepel (fűtőérték); általában kb. 10–11 kWh.",
+          "gas_by_power": "Egy moduláló kazán ventilátora több áramot vesz fel, ha több gázt éget, ezért a nagyobb teljesítményű égés többet számít. Minden gázóra-leolvasás korrigálja a skálát.",
+          "split_hot_water": "Kombi kazánnál: az égőidő, amíg a fő termosztát nem kér hőt, melegvíz (zuhany, csap). A fűtés költsége ekkor nem tartalmazza. A fő termosztát kell hozzá.",
+          "flame_sensor": "Bináris érzékelő, amely be van kapcsolva, amíg az égő ég, OpenTherm, ems-esp, ebusd vagy a kazán saját integrációja révén. Akkor használt, ha nincs dugalj.",
+          "modulation_sensor": "Opcionális, ugyanezekből a forrásokból. Egy 80 %-os égés több gázt számít, mint egy 30 %-os.",
+          "hot_water_sensor": "Opcionális. Bináris érzékelő, amely be van kapcsolva, amíg a kazán használati vizet melegít (OpenTherm, ems-esp, ebusd): a melegvíz így pontosan számolható.",
+          "burner_from_thermostat": "Végső megoldás. Az égőidőt abból veszi, ameddig a fő termosztát fűtést jelez. Pontatlanabb, és a melegvíz nem választható külön."
+        }
+      },
+      "add_zone": {
+        "title": "Zóna hozzáadása",
+        "description": "Egy zónának legalább radiátorszelepek vagy egy klíma kell.",
+        "data": {
+          "zone_name": "Zóna neve",
+          "temp_sensor": "Szoba hőmérséklet-érzékelője",
+          "trvs": "Radiátorszelepek (TRV)",
+          "acs": "Klímák",
+          "window_sensors": "Ablakérzékelők",
+          "schedule_entity": "Saját ütemezés (üres = a házat követi)",
+          "schedule_offday": "Saját ütemezés hétvégén és ünnepnapokon",
+          "persons": "A szoba személyei",
+          "arrival_sensors": "A szoba személyeinek távolsága",
+          "comfort_temp": "Komfort (üres = ház)",
+          "eco_temp": "Eco (üres = ház)",
+          "away_temp": "Távollét (üres = ház)",
+          "trv_follow_boiler": "A szelepek a fő termosztátot követik",
+          "ac_power_sensors": "A klímák teljesítmény-érzékelői (opcionális)",
+          "trv_calibrate": "Szelepek korrigálása a szobaérzékelővel",
+          "trv_exercise": "Szelepek teljes nyitása hetente egyszer"
+        },
+        "data_description": {
+          "ac_power_sensors": "Okosdugaljak vagy mérők a szoba klímáinak teljesítményével. A HeatWise számolja az energiájukat és költségüket, amíg fűtenek.",
+          "trv_calibrate": "Szoba hőmérséklet-érzékelővel: a radiátoron lévő szelep melegebbet mér, mint a szoba, és túl korán zár. A HeatWise a különbséggel (legfeljebb 3 °C) eltolja az alapjelét, hogy a szoba elérje a célt. Kapcsold ki olyan szelepnél, amely már a szobaérzékelőt használja (külső érzékelő mód).",
+          "trv_exercise": "Hétfőnként 10:00-kor 5 percre, hogy a szeleptüskék ne ragadjanak be, nyáron is.",
+          "schedule_offday": "Opcionális, a munkanap-érzékelővel. Amikor a munkanap-érzékelő ki van kapcsolva (hétvége vagy ünnepnap), ez az ütemezés érvényes helyette.",
+          "persons": "Opcionális. Kapcsold a szobához azokat, akik használják (pl. egy egyetemre járó gyereket): a szoba ekkor csak az ő jelenlétük alapján megy távollétre, közelben eco-ra és felfűtésre hazaérkezéskor, bárki más is van otthon. Üres: a szoba az egész házat követi.",
+          "arrival_sensors": "Opcionális. Az ő Proximity távolság-érzékelőik, a közeli eco-hoz és a hazaindulási felfűtéshez. A határok az Okos indításnál beállítottak."
+        }
+      },
+      "zone": {
+        "title": "Zóna szerkesztése",
+        "description": "Egy zónának legalább radiátorszelepek vagy egy klíma kell.",
+        "data": {
+          "zone_name": "Zóna neve",
+          "temp_sensor": "Szoba hőmérséklet-érzékelője",
+          "humidity_sensor": "Szoba páratartalom-érzékelője",
+          "trvs": "Radiátorszelepek (TRV)",
+          "acs": "Klímák",
+          "window_sensors": "Ablakérzékelők",
+          "schedule_entity": "Saját ütemezés (üres = a házat követi)",
+          "schedule_offday": "Saját ütemezés hétvégén és ünnepnapokon",
+          "persons": "A szoba személyei",
+          "arrival_sensors": "A szoba személyeinek távolsága",
+          "comfort_temp": "Komfort (üres = ház)",
+          "eco_temp": "Eco (üres = ház)",
+          "away_temp": "Távollét (üres = ház)",
+          "trv_follow_boiler": "A szelepek a fő termosztátot követik",
+          "ac_power_sensors": "A klímák teljesítmény-érzékelői (opcionális)",
+          "trv_calibrate": "Szelepek korrigálása a szobaérzékelővel",
+          "trv_exercise": "Szelepek teljes nyitása hetente egyszer"
+        },
+        "data_description": {
+          "ac_power_sensors": "Okosdugaljak vagy mérők a szoba klímáinak teljesítményével. A HeatWise számolja az energiájukat és költségüket, amíg fűtenek.",
+          "humidity_sensor": "Opcionális. Vele a HeatWise melegen tartja ezt a szobát a penész ellen, ha a páratartalom magas marad.",
+          "trv_calibrate": "Szoba hőmérséklet-érzékelővel: a radiátoron lévő szelep melegebbet mér, mint a szoba, és túl korán zár. A HeatWise a különbséggel (legfeljebb 3 °C) eltolja az alapjelét, hogy a szoba elérje a célt. Kapcsold ki olyan szelepnél, amely már a szobaérzékelőt használja (külső érzékelő mód).",
+          "trv_exercise": "Hétfőnként 10:00-kor 5 percre, hogy a szeleptüskék ne ragadjanak be, nyáron is.",
+          "schedule_offday": "Opcionális, a munkanap-érzékelővel. Amikor a munkanap-érzékelő ki van kapcsolva (hétvége vagy ünnepnap), ez az ütemezés érvényes helyette.",
+          "persons": "Opcionális. Kapcsold a szobához azokat, akik használják (pl. egy egyetemre járó gyereket): a szoba ekkor csak az ő jelenlétük alapján megy távollétre, közelben eco-ra és felfűtésre hazaérkezéskor, bárki más is van otthon. Üres: a szoba az egész házat követi.",
+          "arrival_sensors": "Opcionális. Az ő Proximity távolság-érzékelőik, a közeli eco-hoz és a hazaindulási felfűtéshez. A határok az Okos indításnál beállítottak."
+        }
+      },
+      "edit_zone": {
+        "title": "Zóna szerkesztése",
+        "data": {
+          "zone_id": "Zóna"
+        }
+      },
+      "remove_zone": {
+        "title": "Zóna eltávolítása",
+        "data": {
+          "zone_id": "Zóna"
+        }
+      },
+      "equipment": {
+        "title": "Kazán és klíma",
+        "description": "Minden opcionális. Az értékek az adatlapon vagy az energiacímkén vannak. Amit üresen hagysz, azt a HeatWise az adott eszköztípus átlagával helyettesíti; később a Konfigurálás menüben kitöltheted.",
+        "data": {
+          "boiler_model": "Kazán típusa (modell)",
+          "boiler_type": "Kazán fajtája",
+          "boiler_power_kw": "Legnagyobb fűtőteljesítmény (kW)",
+          "boiler_efficiency_pct": "A kazán hatásfoka az adatlap szerint (%)",
+          "ac_model": "Klíma modell",
+          "ac_heat_w": "A klíma fűtőteljesítménye (W)",
+          "ac_input_w": "A klíma felvett teljesítménye fűtéskor (W)",
+          "ac_energy_class": "A klíma energiaosztálya fűtésre"
+        },
+        "data_description": {
+          "boiler_model": "Csak emlékeztetőnek, pl. Beretta Quadra Green 25 CSI.",
+          "boiler_power_kw": "Fűtés, nem melegvíz. Ebből jön az első becslés a gázra égőóránként.",
+          "boiler_efficiency_pct": "A teljes terhelésű érték Hi-re vonatkoztatva, pl. 97,5. A kondenzációs kazánok kis terhelésen 100 % fölött mutatnak.",
+          "ac_heat_w": "Névleges fűtőteljesítmény, pl. 3399 W. A felvett teljesítménnyel együtt adja a klíma hatékonyságát (COP).",
+          "ac_input_w": "Névleges teljesítményfelvétel fűtéskor, pl. 916 W.",
+          "ac_energy_class": "Csak akkor használt, ha a fenti két érték üres."
+        }
+      },
+      "smart": {
+        "title": "Okos indítás",
+        "description": "A HeatWise megtanulja, milyen gyorsan melegszik fel minden szoba, és korábban kezd fűteni, hogy meleg legyen, amikor az ütemezés komfortra vált. A Proximity integráció távolság-érzékelőivel a házat is felfűti, amikor valaki hazafelé tart.",
+        "data": {
+          "preheat": "Korábbi indítás az ütemezés előtt",
+          "preheat_max_minutes": "Legfeljebb ennyivel korábban (perc)",
+          "optimal_stop": "Korábbi leállás a komfort vége előtt",
+          "optimal_stop_max_minutes": "Legfeljebb ennyivel korábban leáll (perc)",
+          "optimal_stop_margin": "A szoba a végén ennyivel lehet a komfort alatt",
+          "forecast_hours": "Ennyi órát néz előre az előrejelzésben",
+          "arrival_sensors": "Távolság hazáig (Proximity érzékelők)",
+          "arrival_km": "Felfűtés, ha valaki hazafelé közelebb van, mint (km)",
+          "nearby_km": "Senki sincs otthon, de valaki közelebb van, mint (km): eco a távollét helyett",
+          "mould_protection": "Védelem penész ellen",
+          "mould_humidity": "Magas páratartalom ettől (%)",
+          "mould_hours": "Legalább ennyi ideig (óra)",
+          "mould_min_temp": "Ekkor a szoba legalább ennyi",
+          "ventilation_advice": "Szólj, ha jó idő van szellőztetni"
+        },
+        "data_description": {
+          "preheat": "Ütemezés segéd kell hozzá. Amíg a HeatWise nem mért felfűtést, óránként 1,5 °C-ot feltételez. Amint tudja, milyen gyorsan hűl egy szoba, azt is megtanulja, milyen erős a fűtése, és mennyi idő kell a radiátoroknak, mire a szoba melegedni kezd, így hideg napon magától korábban indul. Minden felfűtés után ellenőrzi, időben meleg volt-e a szoba, és korrigál. Klímás szobát csak a radiátorszelepén át indít korábban, klímával soha.",
+          "optimal_stop": "Ütemezés segéd és külső hőmérséklet kell hozzá. A HeatWise megtanulja, milyen gyorsan hűl minden szoba, amíg semmi sem fűti (kb. egy nap normál használat), és csak ezután teszi ezt: ha a szoba a komfort végén is elég meleg lesz, korábban vált eco-ra. Ha a szoba a vártnál gyorsabban hűl, újra fűt.",
+          "forecast_hours": "Időjárás-előrejelzés kell hozzá (Ház oldal). 0: az előrejelzést nem használja a kazán/klíma választáshoz, sem a fűtés korai leállításához.",
+          "arrival_sensors": "Személyenként egy, pl. sensor.home_alex_distance. Ugyanannak a Proximity bejegyzésnek a haladási irány érzékelőjét is használja, ha van.",
+          "mould_protection": "Páratartalom-érzékelők kellenek a házban vagy a szobákban. Órákig tartó magas páratartalom után a HeatWise üzenetet küld, hogy szellőztess, és nem engedi a szobát a választott hőmérséklet alá, akkor sem, ha senki sincs otthon. Akkor ér véget, ha a páratartalom 3 %-kal alacsonyabb.",
+          "ventilation_advice": "A külső páratartalom-érzékelő kell hozzá. Ha egy szoba 60 % fölött van, és a külső levegő jóval kevesebb vizet tartalmaz, üzenetet kapsz (legfeljebb 6 óránként, 8:00–22:00, ha valaki otthon van).",
+          "nearby_km": "A fenti távolság-érzékelőket használja. 0: ki. Pl. 5 km a „valahol a városban” esetre: a ház eco-n marad, és hamarabb meleg, amikor visszaérsz."
+        }
+      },
+      "notify": {
+        "title": "Értesítések",
+        "description": "Az üzenetek a választott értesítési szolgáltatásokhoz mennek (mobilalkalmazás, Telegram, tartós értesítés…).",
+        "data": {
+          "notify_targets": "Küldés ide",
+          "notify_window_targets": "Ablak-, páratartalom- és szellőztetési értesítések ide is",
+          "notify_window": "Ablak kinyitva",
+          "notify_offline": "Termosztát, szelep vagy klíma nem válaszol (15 perc) vagy nem veszi át a hőmérsékletet",
+          "notify_battery": "Gyenge elem szelepen, érzékelőn vagy termosztáton (20 % alatt)",
+          "weekly_report": "Heti jelentés vasárnap 19:00-kor (gáz, áram, költség)",
+          "monthly_report": "Havi jelentés minden hónap 1-jén 19:00-kor (gáz és klíma, költség, megtakarítás)",
+          "meter_reminder_days": "Emlékeztess a gázóra leolvasására ennyi naponta"
+        },
+        "data_description": {
+          "notify_window_targets": "Csak az ablaküzenetek mennek ide, pl. egy másik otthon lévő telefonjára. A fenti címzettek minden üzenetet megkapnak.",
+          "meter_reminder_days": "Üzenet 19:00-kor, ha ennyi napja nem írtál be gázóra-leolvasást. 0: ki."
+        }
+      }
+    },
+    "error": {
+      "zone_needs_device": "Adj hozzá legalább egy radiátorszelepet vagy klímát."
+    }
+  },
+  "selector": {
+    "hybrid_mode": {
+      "options": {
+        "auto": "Automatikus (legolcsóbb / külső hőmérséklet)",
+        "boiler_only": "Csak kazán",
+        "ac_only": "Csak klíma"
+      }
+    },
+    "boiler_type": {
+      "options": {
+        "condensing": "Kondenzációs",
+        "conventional": "Hagyományos (nem kondenzációs)",
+        "unknown": "Nem tudom"
+      }
+    },
+    "ac_energy_class": {
+      "options": {
+        "a3p": "A+++",
+        "a2p": "A++",
+        "a1p": "A+",
+        "a": "A",
+        "b": "B",
+        "unknown": "Nem tudom"
+      }
+    },
+    "language": {
+      "options": {
+        "auto": "Automatikus (Home Assistant)",
+        "en": "English",
+        "ro": "Română",
+        "de": "Deutsch",
+        "fr": "Français",
+        "hu": "Magyar",
+        "it": "Italiano",
+        "es": "Español",
+        "pl": "Polski",
+        "nl": "Nederlands"
+      }
+    },
+    "fallback_mode": {
+      "options": {
+        "keep": "Az utolsó hőmérséklet megtartása",
+        "temperature": "Egy fix hőmérséklet",
+        "preset": "A termosztát egy előbeállítása"
+      }
+    }
+  },
+  "entity": {
+    "climate": {
+      "heatwise": {
+        "state_attributes": {
+          "preset_mode": {
+            "state": {
+              "schedule": "Ütemezés",
+              "comfort": "Komfort",
+              "eco": "Eco",
+              "away": "Távol",
+              "boost": "Boost"
+            }
+          }
+        }
+      }
+    },
+    "sensor": {
+      "decision": {
+        "name": "Döntés"
+      },
+      "boiler_target": {
+        "name": "A fő termosztát célja"
+      },
+      "heat_source": {
+        "name": "Hőforrás",
+        "state": {
+          "boiler": "Kazán",
+          "ac": "Klíma"
+        }
+      },
+      "burner_runtime": {
+        "name": "Égő üzemideje ma"
+      },
+      "gas_today": {
+        "name": "Gáz ma"
+      },
+      "gas_total": {
+        "name": "Gáz összesen"
+      },
+      "gas_cost_today": {
+        "name": "Gázköltség ma"
+      },
+      "gas_rate": {
+        "name": "Gáz égőóránként"
+      },
+      "gas_month": {
+        "name": "Gáz ebben a hónapban"
+      },
+      "gas_year": {
+        "name": "Gáz ebben az évben"
+      },
+      "gas_cost_month": {
+        "name": "Gázköltség ebben a hónapban"
+      },
+      "gas_cost_year": {
+        "name": "Gázköltség ebben az évben"
+      },
+      "ac_energy_today": {
+        "name": "Klíma fűtési energia ma"
+      },
+      "ac_energy_month": {
+        "name": "Klíma fűtési energia ebben a hónapban"
+      },
+      "ac_energy_year": {
+        "name": "Klíma fűtési energia ebben az évben"
+      },
+      "ac_cost_today": {
+        "name": "Klíma fűtési költség ma"
+      },
+      "ac_cost_month": {
+        "name": "Klíma fűtési költség ebben a hónapban"
+      },
+      "ac_cost_year": {
+        "name": "Klíma fűtési költség ebben az évben"
+      },
+      "heating_cost_today": {
+        "name": "Fűtési költség ma"
+      },
+      "heating_cost_month": {
+        "name": "Fűtési költség ebben a hónapban"
+      },
+      "heating_cost_year": {
+        "name": "Fűtési költség ebben az évben"
+      },
+      "hot_water_today": {
+        "name": "Melegvíz gáz ma"
+      },
+      "hot_water_month": {
+        "name": "Melegvíz gáz ebben a hónapban"
+      },
+      "hot_water_year": {
+        "name": "Melegvíz gáz ebben az évben"
+      },
+      "hot_water_cost_today": {
+        "name": "Melegvíz költség ma"
+      },
+      "hot_water_cost_month": {
+        "name": "Melegvíz költség ebben a hónapban"
+      },
+      "hot_water_cost_year": {
+        "name": "Melegvíz költség ebben az évben"
+      },
+      "efficiency": {
+        "name": "Fűtési hatékonyság"
+      }
+    },
+    "binary_sensor": {
+      "burner_running": {
+        "name": "Égő működik"
+      },
+      "anyone_home": {
+        "name": "Valaki otthon"
+      }
+    },
+    "switch": {
+      "control": {
+        "name": "HeatWise vezérlés"
+      },
+      "use_ac": {
+        "name": "Fűtés klímákkal"
+      }
+    },
+    "number": {
+      "gas_meter_reading": {
+        "name": "Gázóra-leolvasás"
+      }
+    },
+    "button": {
+      "send_report": {
+        "name": "Heti jelentés küldése"
+      },
+      "send_monthly_report": {
+        "name": "Havi jelentés küldése"
+      }
+    }
+  },
+  "exceptions": {
+    "meter_negative": {
+      "message": "A gázóra állása nem lehet negatív."
+    },
+    "meter_too_low": {
+      "message": "Ez az állás kisebb az utolsó leolvasásnál ({last} m³). Ellenőrizd a számjegyeket; egy új gázóra sokkal kisebb állásról indul."
+    }
+  }
+}

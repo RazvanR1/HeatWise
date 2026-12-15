@@ -1,0 +1,543 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Configura HeatWise",
+        "description": "Solo il nome è obbligatorio. Tutto il resto è facoltativo e si può cambiare in seguito.",
+        "data": {
+          "name": "Nome",
+          "boiler_entity": "Termostato principale (caldaia)",
+          "house_temp_sensor": "Sensore di temperatura della casa",
+          "house_humidity_sensor": "Sensore di umidità",
+          "outdoor_sensor": "Temperatura esterna (sensore o meteo)",
+          "weather_entity": "Previsioni meteo (facoltativo)",
+          "outdoor_humidity_sensor": "Sensore di umidità esterna",
+          "persons": "Persone",
+          "schedule_entity": "Programma (acceso = comfort, spento = eco)",
+          "workday_sensor": "Sensore giorno lavorativo (integrazione Workday)",
+          "schedule_offday": "Programma nei fine settimana e nei festivi",
+          "window_sensors": "Sensori finestra",
+          "comfort_temp": "Temperatura comfort",
+          "eco_temp": "Temperatura eco",
+          "away_temp": "Temperatura assenza",
+          "frost_temp": "Antigelo",
+          "language": "Lingua dei testi di HeatWise",
+          "fallback_mode": "Quando HeatWise non comanda",
+          "fallback_temp": "Temperatura di riserva",
+          "fallback_preset": "Preset di riserva",
+          "fallback_on_shutdown": "Anche quando Home Assistant si spegne"
+        },
+        "data_description": {
+          "boiler_entity": "Facoltativo. Lascialo vuoto per una casa riscaldata solo da condizionatori.",
+          "house_temp_sensor": "Facoltativo. Senza di esso si usa la lettura del termostato.",
+          "persons": "Facoltativo. Senza persone HeatWise presume che qualcuno sia in casa.",
+          "schedule_entity": "Facoltativo. Un aiutante Programma (Schedule) è la scelta migliore. Senza: comfort finché qualcuno è in casa.",
+          "workday_sensor": "Un sensore binario acceso nei giorni lavorativi, ad es. binary_sensor.workday_sensor dell'integrazione Workday, che conosce i festivi del tuo paese.",
+          "schedule_offday": "Facoltativo, con il sensore giorno lavorativo. Quando è spento (fine settimana o festivo) si usa invece questo programma.",
+          "language": "Automatico segue Home Assistant. Il pannello e i testi delle decisioni usano questa lingua.",
+          "house_humidity_sensor": "Facoltativo. Con esso HeatWise tiene la casa calda contro la muffa quando l'umidità resta alta.",
+          "outdoor_humidity_sensor": "Facoltativo. Con esso HeatWise ti dice quando aprire le finestre asciugherebbe la casa.",
+          "weather_entity": "Un'entità meteo con previsioni orarie (ad es. Met.no). L'avvio intelligente usa allora la temperatura prevista quando il programma si accende, la scelta tra caldaia e condizionatore guarda le ore successive e, con una temperatura di stop riscaldamento, il riscaldamento si ferma quando le prossime ore saranno calde. Vuoto: si usa un'entità meteo scelta come temperatura esterna.",
+          "fallback_mode": "Cosa fa il termostato principale quando Home Assistant si spegne, quando il controllo di HeatWise è disattivato o quando HeatWise viene rimosso. Mantieni: resta all'ultima temperatura. Una temperatura fissa, o un preset del termostato come il suo programma. Un crash di Home Assistant non si può intercettare: per quello la rete di sicurezza è il programma del termostato.",
+          "fallback_temp": "Usata con «Una temperatura fissa».",
+          "fallback_preset": "Usato con «Un preset del termostato»: il suo nome esattamente come lo mostra Home Assistant, ad es. program o eco. Quando HeatWise riprende il comando ripristina il preset che il termostato aveva prima.",
+          "fallback_on_shutdown": "Spento: solo quando il controllo è disattivato o HeatWise viene rimosso. Acceso: anche a ogni spegnimento, quindi a ogni riavvio. In entrambi i casi, quando HeatWise trova il termostato nel preset di riserva lo riporta in manuale."
+        }
+      },
+      "equipment": {
+        "title": "Caldaia e condizionatore",
+        "description": "Tutto facoltativo. I valori sono sulla scheda tecnica o sull'etichetta energetica. Ciò che lasci vuoto HeatWise lo sostituisce con una media per quel tipo di apparecchio; puoi completarlo dopo da Configura.",
+        "data": {
+          "boiler_model": "Modello della caldaia",
+          "boiler_type": "Tipo di caldaia",
+          "boiler_power_kw": "Potenza massima di riscaldamento (kW)",
+          "boiler_efficiency_pct": "Rendimento della caldaia da scheda tecnica (%)",
+          "ac_model": "Modello del condizionatore",
+          "ac_heat_w": "Potenza termica del condizionatore (W)",
+          "ac_input_w": "Potenza assorbita del condizionatore in riscaldamento (W)",
+          "ac_energy_class": "Classe energetica del condizionatore (riscaldamento)"
+        },
+        "data_description": {
+          "boiler_model": "Solo come promemoria, ad es. Beretta Quadra Green 25 CSI.",
+          "boiler_power_kw": "Riscaldamento, non acqua calda. Dà la prima stima del gas per ora di bruciatore.",
+          "boiler_efficiency_pct": "Il valore a pieno carico riferito a Hi, ad es. 97,5. Le caldaie a condensazione superano il 100 % a basso carico.",
+          "ac_heat_w": "Potenza termica nominale, ad es. 3399 W. Con la potenza assorbita dà l'efficienza del condizionatore (COP).",
+          "ac_input_w": "Consumo nominale in riscaldamento, ad es. 916 W.",
+          "ac_energy_class": "Usata solo se i due valori sopra sono vuoti."
+        }
+      }
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "HeatWise",
+        "description": "Cosa vuoi cambiare?",
+        "menu_options": {
+          "house": "Casa",
+          "equipment": "Caldaia e condizionatore",
+          "hybrid": "Condizionatore e prezzi",
+          "power": "Presa della caldaia",
+          "smart": "Avvio intelligente (preriscaldamento, rientro a casa)",
+          "notify": "Notifiche",
+          "add_zone": "Aggiungi una zona",
+          "edit_zone": "Modifica una zona",
+          "remove_zone": "Rimuovi una zona"
+        }
+      },
+      "house": {
+        "title": "Casa",
+        "data": {
+          "boiler_entity": "Termostato principale (caldaia)",
+          "house_temp_sensor": "Sensore di temperatura della casa",
+          "house_humidity_sensor": "Sensore di umidità",
+          "outdoor_sensor": "Temperatura esterna (sensore o meteo)",
+          "weather_entity": "Previsioni meteo (facoltativo)",
+          "outdoor_humidity_sensor": "Sensore di umidità esterna",
+          "persons": "Persone",
+          "schedule_entity": "Programma (acceso = comfort, spento = eco)",
+          "workday_sensor": "Sensore giorno lavorativo (integrazione Workday)",
+          "schedule_offday": "Programma nei fine settimana e nei festivi",
+          "window_sensors": "Sensori finestra",
+          "comfort_temp": "Temperatura comfort",
+          "eco_temp": "Temperatura eco",
+          "away_temp": "Temperatura assenza",
+          "frost_temp": "Antigelo",
+          "warm_off_threshold": "Ferma il riscaldamento sopra questa temperatura esterna",
+          "away_delay": "Assente dopo (minuti)",
+          "long_away_hours": "Lunga assenza dopo (ore)",
+          "long_away_temp": "Temperatura di lunga assenza",
+          "override_minutes": "Mantieni le modifiche manuali per (minuti)",
+          "language": "Lingua dei testi di HeatWise",
+          "window_detect": "Rileva finestre aperte da un calo rapido della temperatura",
+          "window_drop": "Calo di temperatura che indica una finestra (gradi)",
+          "window_drop_minutes": "…entro (minuti)",
+          "window_hold_minutes": "Tieni il riscaldamento basso al massimo per (minuti)",
+          "valve_rooms_house_max": "Temperatura massima per il resto della casa quando una stanza con valvola chiede calore",
+          "night_temp": "Temperatura notturna",
+          "night_start": "La notte inizia alle",
+          "night_end": "La notte finisce alle",
+          "morning_temp": "Temperatura del mattino",
+          "morning_start": "Il mattino inizia alle",
+          "morning_end": "Il mattino finisce alle",
+          "fallback_mode": "Quando HeatWise non comanda",
+          "fallback_temp": "Temperatura di riserva",
+          "fallback_preset": "Preset di riserva",
+          "fallback_on_shutdown": "Anche quando Home Assistant si spegne"
+        },
+        "data_description": {
+          "boiler_entity": "Facoltativo. Lascialo vuoto per una casa riscaldata solo da condizionatori.",
+          "house_temp_sensor": "Facoltativo. Senza di esso si usa la lettura del termostato.",
+          "persons": "Facoltativo. Senza persone HeatWise presume che qualcuno sia in casa.",
+          "schedule_entity": "Facoltativo. Un aiutante Programma (Schedule) è la scelta migliore. Senza: comfort finché qualcuno è in casa.",
+          "workday_sensor": "Un sensore binario acceso nei giorni lavorativi, ad es. binary_sensor.workday_sensor dell'integrazione Workday, che conosce i festivi del tuo paese.",
+          "schedule_offday": "Facoltativo, con il sensore giorno lavorativo. Quando è spento (fine settimana o festivo) si usa invece questo programma.",
+          "language": "Automatico segue Home Assistant. Il pannello e i testi delle decisioni usano questa lingua.",
+          "window_detect": "Funziona senza sensori finestra. Usa solo i sensori delle stanze e il termostato a parete, mai la lettura di una valvola o di un condizionatore.",
+          "window_drop": "Una stanza riscaldata raramente si raffredda più di 0,3–0,5 °C in 10 minuti; l'aria fredda da una finestra aperta molto di più.",
+          "window_hold_minutes": "Il riscaldamento torna prima appena la stanza ricomincia a scaldarsi (finestra chiusa).",
+          "house_humidity_sensor": "Facoltativo. Con esso HeatWise tiene la casa calda contro la muffa quando l'umidità resta alta.",
+          "outdoor_humidity_sensor": "Facoltativo. Con esso HeatWise ti dice quando aprire le finestre asciugherebbe la casa.",
+          "weather_entity": "Un'entità meteo con previsioni orarie (ad es. Met.no). L'avvio intelligente usa allora la temperatura prevista quando il programma si accende, la scelta tra caldaia e condizionatore guarda le ore successive e, con una temperatura di stop riscaldamento, il riscaldamento si ferma quando le prossime ore saranno calde. Vuoto: si usa un'entità meteo scelta come temperatura esterna.",
+          "long_away_hours": "Dopo queste ore senza nessuno in casa, la casa viene abbassata ancora alla temperatura qui sotto. Il riscaldamento quando qualcuno torna funziona comunque. 0: spento.",
+          "valve_rooms_house_max": "Quando una stanza con valvola termostatica è fredda, HeatWise alza il termostato principale perché la caldaia parta, e scalda anche ogni radiatore senza valvola. Con un valore qui il termostato principale non viene mai alzato oltre: la stanza con valvola può restare un po' più fresca, il resto della casa non diventa troppo caldo. Vuoto: nessun limite.",
+          "night_temp": "Facoltativo. Tra i due orari qui sotto l'eco scende a questo valore. Vuoto: spento.",
+          "morning_temp": "Facoltativo. Tra i due orari qui sotto il comfort è limitato a questo valore, per un breve mattino prima di uscire. Vuoto: spento.",
+          "fallback_mode": "Cosa fa il termostato principale quando Home Assistant si spegne, quando il controllo di HeatWise è disattivato o quando HeatWise viene rimosso. Mantieni: resta all'ultima temperatura. Una temperatura fissa, o un preset del termostato come il suo programma. Un crash di Home Assistant non si può intercettare: per quello la rete di sicurezza è il programma del termostato.",
+          "fallback_temp": "Usata con «Una temperatura fissa».",
+          "fallback_preset": "Usato con «Un preset del termostato»: il suo nome esattamente come lo mostra Home Assistant, ad es. program o eco. Quando HeatWise riprende il comando ripristina il preset che il termostato aveva prima.",
+          "fallback_on_shutdown": "Spento: solo quando il controllo è disattivato o HeatWise viene rimosso. Acceso: anche a ogni spegnimento, quindi a ogni riavvio. In entrambi i casi, quando HeatWise trova il termostato nel preset di riserva lo riporta in manuale."
+        }
+      },
+      "hybrid": {
+        "title": "Condizionatore e prezzi",
+        "description": "HeatWise sceglie la fonte più economica quando entrambi i prezzi sono noti, altrimenti usa la soglia esterna. Gas fatturato in m³: 1 m³ ≈ 10,5 kWh.",
+        "data": {
+          "hybrid_mode": "Fonte di calore",
+          "ac_threshold": "Usa il condizionatore sopra questa temperatura esterna (senza prezzi)",
+          "ac_min_outdoor": "Non usare mai il condizionatore sotto",
+          "ac_offset": "Setpoint del condizionatore sopra l'obiettivo",
+          "gas_price_entity": "Sensore del prezzo del gas (per kWh)",
+          "gas_price": "Prezzo del gas per kWh (senza sensore)",
+          "electricity_price_entity": "Sensore del prezzo dell'elettricità (per kWh)",
+          "electricity_price": "Prezzo dell'elettricità per kWh (senza sensore)",
+          "boiler_while_ac": "Resto della casa mentre i condizionatori scaldano",
+          "ac_start_below": "Avvia il condizionatore tanto sotto l'obiettivo (gradi)",
+          "ac_stop_above": "Ferma il condizionatore tanto sopra l'obiettivo (gradi)",
+          "ac_once_per_period": "Scalda con il condizionatore una volta per fascia del programma"
+        },
+        "data_description": {
+          "boiler_while_ac": "Cosa mantiene il termostato principale mentre i condizionatori scaldano le loro stanze. Vuoto: la temperatura di assenza. Mai sopra quanto chiede il programma della casa.",
+          "ac_start_below": "Il condizionatore parte quando la stanza è tanto sotto il suo obiettivo. Almeno 0,3, così non si accende e spegne troppo spesso.",
+          "ac_stop_above": "Il condizionatore si ferma quando la stanza raggiunge l'obiettivo più questo valore. 0: si ferma esattamente all'obiettivo.",
+          "ac_once_per_period": "Quando una stanza raggiunge l'obiettivo, il suo condizionatore resta spento fino alla fascia successiva del programma (il mattino o la sera dopo), anche se nel frattempo la stanza si raffredda."
+        }
+      },
+      "power": {
+        "title": "Presa della caldaia",
+        "description": "Una presa smart con misura di potenza sulla caldaia mostra quando il bruciatore è acceso. Con essa HeatWise stima anche il gas consumato e il suo costo.",
+        "data": {
+          "boiler_power_sensor": "Sensore di potenza della caldaia",
+          "burner_threshold": "Bruciatore acceso sopra (W)",
+          "gas_meter_entity": "Lettura del contatore del gas (facoltativo)",
+          "gas_rate": "Gas per ora di bruciatore (m³/h)",
+          "gas_kwh_per_m3": "Energia in 1 m³ di gas (kWh)",
+          "gas_by_power": "Conta il gas in base alla potenza della presa (modulazione)",
+          "split_hot_water": "Conta l'acqua calda a parte",
+          "flame_sensor": "Sensore di fiamma (al posto della presa)",
+          "modulation_sensor": "Modulazione del bruciatore (%)",
+          "hot_water_sensor": "Sensore acqua calda",
+          "burner_from_thermostat": "Né presa né sensore di fiamma: usa il termostato"
+        },
+        "data_description": {
+          "gas_meter_entity": "Un sensore con la lettura del contatore in m³, ad es. dall'integrazione del tuo fornitore di gas o da un contaimpulsi. HeatWise impara il vero consumo di gas per ora di bruciatore da ogni nuova lettura. Puoi anche inserire una lettura in qualsiasi momento nel pannello HeatWise o nell'entità Lettura contatore gas.",
+          "gas_rate": "Valore iniziale finché HeatWise non lo impara dal contatore. Una caldaia da 24 kW brucia fino a circa 2,5 m³/h.",
+          "gas_kwh_per_m3": "Indicato sulla bolletta del gas (potere calorifico); di solito circa 10–11 kWh.",
+          "gas_by_power": "Il ventilatore di una caldaia modulante assorbe più potenza quando brucia più gas, quindi una combustione a potenza maggiore conta di più. Ogni lettura del contatore corregge la scala.",
+          "split_hot_water": "Per una caldaia combinata: il tempo di bruciatore mentre il termostato principale non chiede calore è acqua calda (doccia, rubinetto). Il costo del riscaldamento allora lo esclude. Serve il termostato principale.",
+          "flame_sensor": "Un sensore binario acceso mentre il bruciatore brucia, da OpenTherm, ems-esp, ebusd o dall'integrazione della caldaia. Usato quando non c'è la presa.",
+          "modulation_sensor": "Facoltativo, dalle stesse fonti. Una combustione all'80 % conta più gas di una al 30 %.",
+          "hot_water_sensor": "Facoltativo. Un sensore binario acceso mentre la caldaia scalda l'acqua sanitaria (OpenTherm, ems-esp, ebusd): l'acqua calda viene così contata esattamente.",
+          "burner_from_thermostat": "Ultima risorsa. Il tempo di bruciatore è preso dal tempo in cui il termostato principale dice di scaldare. Più approssimativo, e l'acqua calda non si può separare."
+        }
+      },
+      "add_zone": {
+        "title": "Aggiungi una zona",
+        "description": "Una zona richiede almeno valvole termostatiche o un condizionatore.",
+        "data": {
+          "zone_name": "Nome della zona",
+          "temp_sensor": "Sensore di temperatura della stanza",
+          "trvs": "Valvole termostatiche (TRV)",
+          "acs": "Condizionatori",
+          "window_sensors": "Sensori finestra",
+          "schedule_entity": "Programma proprio (vuoto = segue la casa)",
+          "schedule_offday": "Programma proprio nei fine settimana e nei festivi",
+          "persons": "Persone di questa stanza",
+          "arrival_sensors": "Distanza delle persone di questa stanza",
+          "comfort_temp": "Comfort (vuoto = casa)",
+          "eco_temp": "Eco (vuoto = casa)",
+          "away_temp": "Assenza (vuoto = casa)",
+          "trv_follow_boiler": "Le valvole copiano il termostato principale",
+          "ac_power_sensors": "Sensori di potenza dei condizionatori (facoltativo)",
+          "trv_calibrate": "Correggi le valvole con il sensore della stanza",
+          "trv_exercise": "Apri completamente le valvole una volta a settimana"
+        },
+        "data_description": {
+          "ac_power_sensors": "Prese smart o misuratori con la potenza dei condizionatori di questa stanza. HeatWise conta la loro energia e il costo mentre scaldano.",
+          "trv_calibrate": "Con un sensore di temperatura della stanza: una valvola sul radiatore misura più caldo della stanza e chiude troppo presto. HeatWise sposta il suo setpoint della differenza (al massimo 3 °C) perché la stanza raggiunga l'obiettivo. Disattivalo per una valvola che usa già il sensore della stanza (modalità sensore esterno).",
+          "trv_exercise": "Il lunedì alle 10:00 per 5 minuti, perché gli spilli delle valvole non si blocchino, anche d'estate.",
+          "schedule_offday": "Facoltativo, con il sensore giorno lavorativo. Quando è spento (fine settimana o festivo) si usa invece questo programma.",
+          "persons": "Facoltativo. Collega le persone che usano questa stanza (ad es. un figlio all'università): la stanza va allora in assenza, in eco quando sono vicini e si scalda al loro rientro solo in base alla loro presenza, chiunque altro sia in casa. Vuoto: la stanza segue tutta la casa.",
+          "arrival_sensors": "Facoltativo. I loro sensori di distanza Proximity, per l'eco quando sono vicini e il riscaldamento al rientro. I limiti sono quelli di Avvio intelligente."
+        }
+      },
+      "zone": {
+        "title": "Modifica una zona",
+        "description": "Una zona richiede almeno valvole termostatiche o un condizionatore.",
+        "data": {
+          "zone_name": "Nome della zona",
+          "temp_sensor": "Sensore di temperatura della stanza",
+          "humidity_sensor": "Sensore di umidità della stanza",
+          "trvs": "Valvole termostatiche (TRV)",
+          "acs": "Condizionatori",
+          "window_sensors": "Sensori finestra",
+          "schedule_entity": "Programma proprio (vuoto = segue la casa)",
+          "schedule_offday": "Programma proprio nei fine settimana e nei festivi",
+          "persons": "Persone di questa stanza",
+          "arrival_sensors": "Distanza delle persone di questa stanza",
+          "comfort_temp": "Comfort (vuoto = casa)",
+          "eco_temp": "Eco (vuoto = casa)",
+          "away_temp": "Assenza (vuoto = casa)",
+          "trv_follow_boiler": "Le valvole copiano il termostato principale",
+          "ac_power_sensors": "Sensori di potenza dei condizionatori (facoltativo)",
+          "trv_calibrate": "Correggi le valvole con il sensore della stanza",
+          "trv_exercise": "Apri completamente le valvole una volta a settimana"
+        },
+        "data_description": {
+          "ac_power_sensors": "Prese smart o misuratori con la potenza dei condizionatori di questa stanza. HeatWise conta la loro energia e il costo mentre scaldano.",
+          "humidity_sensor": "Facoltativo. Con esso HeatWise tiene calda questa stanza contro la muffa quando l'umidità resta alta.",
+          "trv_calibrate": "Con un sensore di temperatura della stanza: una valvola sul radiatore misura più caldo della stanza e chiude troppo presto. HeatWise sposta il suo setpoint della differenza (al massimo 3 °C) perché la stanza raggiunga l'obiettivo. Disattivalo per una valvola che usa già il sensore della stanza (modalità sensore esterno).",
+          "trv_exercise": "Il lunedì alle 10:00 per 5 minuti, perché gli spilli delle valvole non si blocchino, anche d'estate.",
+          "schedule_offday": "Facoltativo, con il sensore giorno lavorativo. Quando è spento (fine settimana o festivo) si usa invece questo programma.",
+          "persons": "Facoltativo. Collega le persone che usano questa stanza (ad es. un figlio all'università): la stanza va allora in assenza, in eco quando sono vicini e si scalda al loro rientro solo in base alla loro presenza, chiunque altro sia in casa. Vuoto: la stanza segue tutta la casa.",
+          "arrival_sensors": "Facoltativo. I loro sensori di distanza Proximity, per l'eco quando sono vicini e il riscaldamento al rientro. I limiti sono quelli di Avvio intelligente."
+        }
+      },
+      "edit_zone": {
+        "title": "Modifica una zona",
+        "data": {
+          "zone_id": "Zona"
+        }
+      },
+      "remove_zone": {
+        "title": "Rimuovi una zona",
+        "data": {
+          "zone_id": "Zona"
+        }
+      },
+      "equipment": {
+        "title": "Caldaia e condizionatore",
+        "description": "Tutto facoltativo. I valori sono sulla scheda tecnica o sull'etichetta energetica. Ciò che lasci vuoto HeatWise lo sostituisce con una media per quel tipo di apparecchio; puoi completarlo dopo da Configura.",
+        "data": {
+          "boiler_model": "Modello della caldaia",
+          "boiler_type": "Tipo di caldaia",
+          "boiler_power_kw": "Potenza massima di riscaldamento (kW)",
+          "boiler_efficiency_pct": "Rendimento della caldaia da scheda tecnica (%)",
+          "ac_model": "Modello del condizionatore",
+          "ac_heat_w": "Potenza termica del condizionatore (W)",
+          "ac_input_w": "Potenza assorbita del condizionatore in riscaldamento (W)",
+          "ac_energy_class": "Classe energetica del condizionatore (riscaldamento)"
+        },
+        "data_description": {
+          "boiler_model": "Solo come promemoria, ad es. Beretta Quadra Green 25 CSI.",
+          "boiler_power_kw": "Riscaldamento, non acqua calda. Dà la prima stima del gas per ora di bruciatore.",
+          "boiler_efficiency_pct": "Il valore a pieno carico riferito a Hi, ad es. 97,5. Le caldaie a condensazione superano il 100 % a basso carico.",
+          "ac_heat_w": "Potenza termica nominale, ad es. 3399 W. Con la potenza assorbita dà l'efficienza del condizionatore (COP).",
+          "ac_input_w": "Consumo nominale in riscaldamento, ad es. 916 W.",
+          "ac_energy_class": "Usata solo se i due valori sopra sono vuoti."
+        }
+      },
+      "smart": {
+        "title": "Avvio intelligente",
+        "description": "HeatWise impara quanto velocemente si scalda ogni stanza e inizia a scaldare prima, così fa caldo quando il programma passa a comfort. Con i sensori di distanza dell'integrazione Proximity scalda anche la casa quando qualcuno sta tornando.",
+        "data": {
+          "preheat": "Avvia prima del programma",
+          "preheat_max_minutes": "Avvia al massimo con questo anticipo (minuti)",
+          "optimal_stop": "Ferma prima della fine del comfort",
+          "optimal_stop_max_minutes": "Ferma al massimo con questo anticipo (minuti)",
+          "optimal_stop_margin": "Alla fine la stanza può essere tanto sotto il comfort",
+          "forecast_hours": "Guarda avanti tante ore nelle previsioni",
+          "arrival_sensors": "Distanza da casa (sensori Proximity)",
+          "arrival_km": "Scalda quando chi torna è più vicino di (km)",
+          "nearby_km": "Nessuno in casa ma qualcuno più vicino di (km): eco invece di assenza",
+          "mould_protection": "Proteggi dalla muffa",
+          "mould_humidity": "Umidità alta da (%)",
+          "mould_hours": "Per almeno (ore)",
+          "mould_min_temp": "Poi tieni la stanza almeno a",
+          "ventilation_advice": "Dimmi quando è il momento giusto per arieggiare"
+        },
+        "data_description": {
+          "preheat": "Richiede un aiutante Programma. Finché HeatWise non ha misurato un riscaldamento presume 1,5 °C all'ora. Appena sa quanto velocemente si raffredda una stanza, impara anche quanto è forte il suo riscaldamento e quanto tempo impiegano i radiatori prima che la stanza inizi a scaldarsi, così in una giornata fredda parte prima da solo. Dopo ogni riscaldamento verifica se la stanza era calda in tempo e si corregge. Una stanza con condizionatore viene avviata prima solo tramite la sua valvola termostatica, mai con il condizionatore.",
+          "optimal_stop": "Richiede un aiutante Programma e una temperatura esterna. HeatWise impara quanto velocemente si raffredda ogni stanza quando nulla la scalda (circa un giorno di uso normale) e solo dopo fa questo: se la stanza sarà ancora abbastanza calda alla fine del comfort, passa prima a eco. Se la stanza si raffredda più velocemente del previsto, scalda di nuovo.",
+          "forecast_hours": "Richiede le previsioni meteo (pagina Casa). 0: le previsioni non si usano né per scegliere caldaia o condizionatore né per fermare prima il riscaldamento.",
+          "arrival_sensors": "Uno per persona, ad es. sensor.home_alex_distance. Si usa anche il sensore di direzione della stessa voce Proximity, se presente.",
+          "mould_protection": "Richiede sensori di umidità nella casa o nelle stanze. Dopo ore di umidità alta HeatWise manda un messaggio per arieggiare e non lascia scendere la stanza sotto la temperatura scelta, anche quando non c'è nessuno. Termina quando l'umidità è più bassa del 3 %.",
+          "ventilation_advice": "Richiede il sensore di umidità esterna. Quando una stanza supera il 60 % e l'aria esterna contiene molta meno acqua, ricevi un messaggio (al massimo ogni 6 ore, 8:00–22:00, quando qualcuno è in casa).",
+          "nearby_km": "Usa i sensori di distanza qui sopra. 0: spento. Ad es. 5 km per «da qualche parte in città»: la casa resta in eco ed è calda prima quando torni."
+        }
+      },
+      "notify": {
+        "title": "Notifiche",
+        "description": "I messaggi vanno ai servizi di notifica che scegli (l'app mobile, Telegram, notifica persistente…).",
+        "data": {
+          "notify_targets": "Invia a",
+          "notify_window_targets": "Invia anche gli avvisi di finestra, umidità e aerazione a",
+          "notify_window": "Finestra aperta",
+          "notify_offline": "Termostato, valvola o condizionatore non risponde (15 min) o non accetta una temperatura",
+          "notify_battery": "Batteria scarica su una valvola, un sensore o un termostato (sotto il 20 %)",
+          "weekly_report": "Rapporto settimanale la domenica alle 19:00 (gas, elettricità, costo)",
+          "monthly_report": "Rapporto mensile il giorno 1 alle 19:00 (gas contro condizionatore, costo, risparmio)",
+          "meter_reminder_days": "Ricordami di leggere il contatore del gas ogni (giorni)"
+        },
+        "data_description": {
+          "notify_window_targets": "Qui vanno solo i messaggi delle finestre, ad es. al telefono di un'altra persona in casa. I destinatari sopra ricevono tutti i messaggi.",
+          "meter_reminder_days": "Un messaggio alle 19:00 quando non è stata inserita una lettura del contatore del gas da tanti giorni. 0: spento."
+        }
+      }
+    },
+    "error": {
+      "zone_needs_device": "Aggiungi almeno una valvola termostatica o un condizionatore."
+    }
+  },
+  "selector": {
+    "hybrid_mode": {
+      "options": {
+        "auto": "Automatico (più economico / temperatura esterna)",
+        "boiler_only": "Solo caldaia",
+        "ac_only": "Solo condizionatore"
+      }
+    },
+    "boiler_type": {
+      "options": {
+        "condensing": "A condensazione",
+        "conventional": "Tradizionale (non a condensazione)",
+        "unknown": "Non lo so"
+      }
+    },
+    "ac_energy_class": {
+      "options": {
+        "a3p": "A+++",
+        "a2p": "A++",
+        "a1p": "A+",
+        "a": "A",
+        "b": "B",
+        "unknown": "Non lo so"
+      }
+    },
+    "language": {
+      "options": {
+        "auto": "Automatico (Home Assistant)",
+        "en": "English",
+        "ro": "Română",
+        "de": "Deutsch",
+        "fr": "Français",
+        "hu": "Magyar",
+        "it": "Italiano",
+        "es": "Español",
+        "pl": "Polski",
+        "nl": "Nederlands"
+      }
+    },
+    "fallback_mode": {
+      "options": {
+        "keep": "Mantieni l'ultima temperatura",
+        "temperature": "Una temperatura fissa",
+        "preset": "Un preset del termostato"
+      }
+    }
+  },
+  "entity": {
+    "climate": {
+      "heatwise": {
+        "state_attributes": {
+          "preset_mode": {
+            "state": {
+              "schedule": "Programma",
+              "comfort": "Comfort",
+              "eco": "Eco",
+              "away": "Assenza",
+              "boost": "Boost"
+            }
+          }
+        }
+      }
+    },
+    "sensor": {
+      "decision": {
+        "name": "Decisione"
+      },
+      "boiler_target": {
+        "name": "Obiettivo del termostato principale"
+      },
+      "heat_source": {
+        "name": "Fonte di calore",
+        "state": {
+          "boiler": "Caldaia",
+          "ac": "Condizionatore"
+        }
+      },
+      "burner_runtime": {
+        "name": "Tempo di bruciatore oggi"
+      },
+      "gas_today": {
+        "name": "Gas oggi"
+      },
+      "gas_total": {
+        "name": "Gas totale"
+      },
+      "gas_cost_today": {
+        "name": "Costo del gas oggi"
+      },
+      "gas_rate": {
+        "name": "Gas per ora di bruciatore"
+      },
+      "gas_month": {
+        "name": "Gas questo mese"
+      },
+      "gas_year": {
+        "name": "Gas quest'anno"
+      },
+      "gas_cost_month": {
+        "name": "Costo del gas questo mese"
+      },
+      "gas_cost_year": {
+        "name": "Costo del gas quest'anno"
+      },
+      "ac_energy_today": {
+        "name": "Energia di riscaldamento clima oggi"
+      },
+      "ac_energy_month": {
+        "name": "Energia di riscaldamento clima questo mese"
+      },
+      "ac_energy_year": {
+        "name": "Energia di riscaldamento clima quest'anno"
+      },
+      "ac_cost_today": {
+        "name": "Costo riscaldamento clima oggi"
+      },
+      "ac_cost_month": {
+        "name": "Costo riscaldamento clima questo mese"
+      },
+      "ac_cost_year": {
+        "name": "Costo riscaldamento clima quest'anno"
+      },
+      "heating_cost_today": {
+        "name": "Costo del riscaldamento oggi"
+      },
+      "heating_cost_month": {
+        "name": "Costo del riscaldamento questo mese"
+      },
+      "heating_cost_year": {
+        "name": "Costo del riscaldamento quest'anno"
+      },
+      "hot_water_today": {
+        "name": "Gas acqua calda oggi"
+      },
+      "hot_water_month": {
+        "name": "Gas acqua calda questo mese"
+      },
+      "hot_water_year": {
+        "name": "Gas acqua calda quest'anno"
+      },
+      "hot_water_cost_today": {
+        "name": "Costo acqua calda oggi"
+      },
+      "hot_water_cost_month": {
+        "name": "Costo acqua calda questo mese"
+      },
+      "hot_water_cost_year": {
+        "name": "Costo acqua calda quest'anno"
+      },
+      "efficiency": {
+        "name": "Efficienza del riscaldamento"
+      }
+    },
+    "binary_sensor": {
+      "burner_running": {
+        "name": "Bruciatore acceso"
+      },
+      "anyone_home": {
+        "name": "Qualcuno in casa"
+      }
+    },
+    "switch": {
+      "control": {
+        "name": "Controllo HeatWise"
+      },
+      "use_ac": {
+        "name": "Scalda con i condizionatori"
+      }
+    },
+    "number": {
+      "gas_meter_reading": {
+        "name": "Lettura contatore gas"
+      }
+    },
+    "button": {
+      "send_report": {
+        "name": "Invia il rapporto settimanale"
+      },
+      "send_monthly_report": {
+        "name": "Invia il rapporto mensile"
+      }
+    }
+  },
+  "exceptions": {
+    "meter_negative": {
+      "message": "La lettura del contatore del gas non può essere negativa."
+    },
+    "meter_too_low": {
+      "message": "Questa lettura è più bassa dell'ultima ({last} m³). Controlla le cifre; un contatore nuovo parte da una lettura molto più bassa."
+    }
+  }
+}
