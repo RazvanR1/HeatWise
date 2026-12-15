@@ -202,6 +202,10 @@ COOL_MIN_HOURS = 1.0  # a cool-down shorter than this teaches nothing
 COOL_MAX_HOURS = 8.0
 COOL_MIN_DROP = 0.3  # °C
 COOL_MIN_DIFF = 5.0  # °C between room and outdoor, else the drop is mostly noise
+LAG_RISE = 0.2  # °C the room must gain before the heating counts as arrived
+LAG_MAX_MINUTES = 120
+PREHEAT_FACTOR_MIN = 0.7
+PREHEAT_FACTOR_MAX = 1.6
 COOL_COMFORT_SLACK = 0.2  # the room must be this close to comfort to stop early
 
 # Weather forecast

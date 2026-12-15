@@ -317,7 +317,7 @@
           "ventilation_advice": "Spune-mi când e bine să aerisesc"
         },
         "data_description": {
-          "preheat": "Are nevoie de un helper Program (Schedule). Până măsoară o încălzire, HeatWise presupune 1,5 °C pe oră; după câteva încălziri în zile mai reci și mai blânde știe cât de încet se încălzește camera când e frig afară. O cameră cu AC e încălzită din timp doar prin capul termostatic de pe calorifer, niciodată cu AC-ul.",
+          "preheat": "Are nevoie de un helper Program (Schedule). Până măsoară o încălzire, HeatWise presupune 1,5 °C pe oră. După ce știe cât de repede se răcește o cameră, învață și cât de puternică e încălzirea ei și cât durează până caloriferele încep să încălzească aerul, așa că într-o zi friguroasă pornește singur mai devreme. După fiecare încălzire verifică dacă a fost cald la timp și se corectează. O cameră cu AC e încălzită din timp doar prin capul termostatic de pe calorifer, niciodată cu AC-ul.",
           "optimal_stop": "Are nevoie de un helper Program (Schedule) și de temperatura de afară. HeatWise învață cât de repede se răcește fiecare cameră când nimic nu o încălzește (cam o zi de folosire normală) și abia apoi începe: când camera va fi încă destul de caldă la finalul confortului, trece pe eco mai devreme. Dacă se răcește mai repede decât se aștepta, încălzește din nou.",
           "forecast_hours": "Are nevoie de prognoza meteo (pagina Casa). 0: prognoza nu e folosită pentru alegerea centrală sau AC și nici pentru oprirea din timp.",
           "arrival_sensors": "Câte unul pentru fiecare persoană, de ex. sensor.home_alex_distance. Dacă există, se folosește și senzorul de direcție din aceeași intrare Proximity.",
