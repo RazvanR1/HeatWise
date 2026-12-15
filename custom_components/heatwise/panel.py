@@ -29,10 +29,21 @@ STATIC_URL = "/heatwise_static"
 _DATA_STATIC = f"{DOMAIN}_static_registered"
 _DATA_WS = f"{DOMAIN}_ws_registered"
 _DATA_PANEL = f"{DOMAIN}_panel_registered"
+_DATA_CARD = f"{DOMAIN}_card_registered"
+CARD_FILE = "heatwise-card.js"
+
+
+async def _fingerprint(hass: HomeAssistant, name: str) -> str:
+    """The version plus the file's own fingerprint, so browsers and the app load
+    a changed file even when the version number stayed the same."""
+    version = (await async_get_integration(hass, DOMAIN)).version
+    path = Path(__file__).parent / "frontend" / name
+    digest = await hass.async_add_executor_job(lambda: hashlib.sha1(path.read_bytes()).hexdigest()[:10])
+    return f"{version}-{digest}"
 
 
 async def async_setup_panel(hass: HomeAssistant) -> None:
-    """Register the static files, the websocket command and the sidebar panel once."""
+    """Register the static files, the websocket command, the card and the sidebar panel once."""
     if not hass.data.get(_DATA_STATIC):
         await hass.http.async_register_static_paths(
             [StaticPathConfig(STATIC_URL, str(Path(__file__).parent / "frontend"), False)]
@@ -41,14 +52,14 @@ async def async_setup_panel(hass: HomeAssistant) -> None:
     if not hass.data.get(_DATA_WS):
         websocket_api.async_register_command(hass, ws_status)
         hass.data[_DATA_WS] = True
+    if not hass.data.get(_DATA_CARD):
+        # the dashboard card loads on every dashboard, no resource to add by hand
+        version = await _fingerprint(hass, CARD_FILE)
+        frontend.add_extra_js_url(hass, f"{STATIC_URL}/{CARD_FILE}?v={version}")
+        hass.data[_DATA_CARD] = True
     if hass.data.get(_DATA_PANEL):
         return
-    version = (await async_get_integration(hass, DOMAIN)).version
-    # the file's own fingerprint, so the browser and the app load a changed panel
-    # even when the version number stayed the same
-    js = Path(__file__).parent / "frontend" / "heatwise-panel.js"
-    digest = await hass.async_add_executor_job(lambda: hashlib.sha1(js.read_bytes()).hexdigest()[:10])
-    version = f"{version}-{digest}"
+    version = await _fingerprint(hass, "heatwise-panel.js")
     await panel_custom.async_register_panel(
         hass,
         frontend_url_path=PANEL_URL,

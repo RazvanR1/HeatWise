@@ -229,6 +229,8 @@ async def test_panel_and_status_api(hass: HomeAssistant, hass_ws_client) -> None
     )
     await _tick(hass)
     assert "heatwise" in hass.data[frontend.DATA_PANELS]
+    # the dashboard card is loaded on every dashboard, no resource to add
+    assert any(url.startswith("/heatwise_static/heatwise-card.js?v=") for url in hass.data[frontend.DATA_EXTRA_MODULE_URL].urls)
     client = await hass_ws_client(hass)
     await client.send_json({"id": 1, "type": "heatwise/status"})
     msg = await client.receive_json()

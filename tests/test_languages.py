@@ -55,6 +55,16 @@ def test_panel_has_the_language(lang: str) -> None:
     assert keys[lang] == keys["en"]
 
 
+@pytest.mark.parametrize("lang", LANGS)
+def test_card_has_the_language(lang: str) -> None:
+    js = (ROOT / "frontend" / "heatwise-card.js").read_text()
+    block = js[js.index("const STR = {"):js.index("const PRESETS")]
+    keys = {}
+    for name, body in re.findall(r"^  (\w+): \{\n(.*?)^  \},", block, re.M | re.S):
+        keys[name] = set(re.findall(r"(\w+):", body))
+    assert keys[lang] == keys["en"]
+
+
 def test_local_formats() -> None:
     assert month_name("2026-11", "hu") == "2026. november"
     assert month_name("2026-11", "es") == "noviembre de 2026"
