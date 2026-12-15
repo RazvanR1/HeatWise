@@ -90,6 +90,8 @@ from .const import (
     CONF_COMFORT,
     CONF_ECO,
     CONF_EL_PRICE,
+    CONF_EL_PRICE_OFFDAY,
+    CONF_EL_TARIFF,
     CONF_EL_PRICE_ENTITY,
     CONF_FROST,
     CONF_GAS_BY_POWER,
@@ -230,7 +232,10 @@ from .smart import (
     damp_reason,
     dew_point,
     notify_text,
+    parse_tariff,
     rooms_to_air,
+    tariff_next_change,
+    tariff_price,
     weekly_report,
     month_name,
     monthly_report,
@@ -1247,7 +1252,43 @@ class HeatWiseController:
 
     @property
     def electricity_price_kwh(self) -> float | None:
-        return self._price(CONF_EL_PRICE_ENTITY, CONF_EL_PRICE)
+        """Price now: the price sensor, else the time-of-use tariff, else the flat price."""
+        return self.electricity_tariff_now()[0]
+
+    @property
+    def electricity_tariff(self) -> list[tuple[int, int, float]]:
+        try:
+            return parse_tariff(self.config.get(CONF_EL_TARIFF))
+        except ValueError:
+            return []
+
+    def _weekend_or_holiday(self) -> bool:
+        if self.config.get(CONF_WORKDAY):
+            return self._offday()
+        return dt_util.now().weekday() >= 5
+
+    def electricity_tariff_now(self) -> tuple[float | None, str]:
+        """(price per kWh now, where it comes from: sensor, day_off, tariff, flat or none)."""
+        value = _float(self._state(self.config.get(CONF_EL_PRICE_ENTITY)))
+        if value is not None:
+            return value, "sensor"
+        if self.config.get(CONF_EL_PRICE_OFFDAY) is not None and self._weekend_or_holiday():
+            return float(self.config[CONF_EL_PRICE_OFFDAY]), "day_off"
+        now = dt_util.now()
+        price = tariff_price(self.electricity_tariff, now.hour * 60 + now.minute)
+        if price is not None:
+            return price, "tariff"
+        if self.config.get(CONF_EL_PRICE) is not None:
+            return float(self.config[CONF_EL_PRICE]), "flat"
+        return None, "none"
+
+    def electricity_next_change(self) -> datetime | None:
+        """When the tariff price changes next (None without a tariff or with a price sensor)."""
+        if self.config.get(CONF_EL_PRICE_ENTITY) and self.electricity_tariff_now()[1] == "sensor":
+            return None
+        now = dt_util.now().replace(second=0, microsecond=0)
+        minutes = tariff_next_change(self.electricity_tariff, now.hour * 60 + now.minute)
+        return now + timedelta(minutes=minutes) if minutes is not None else None
 
     @callback
     def _integrate_ac_power(self, zone: dict[str, Any], entity_id: str, state: State | None) -> None:
@@ -1698,7 +1739,7 @@ class HeatWiseController:
             ac_min_outdoor=float(c.get(CONF_AC_MIN_OUTDOOR, DEFAULT_AC_MIN_OUTDOOR)),
             ac_offset=float(c.get(CONF_AC_OFFSET, DEFAULT_AC_OFFSET)),
             gas_price=self._price(CONF_GAS_PRICE_ENTITY, CONF_GAS_PRICE),
-            electricity_price=self._price(CONF_EL_PRICE_ENTITY, CONF_EL_PRICE),
+            electricity_price=self.electricity_price_kwh,
             boiler_efficiency=self.equipment.boiler_efficiency,
             cop_at_7=self.equipment.cop_at_7,
             ac_hyst_on=float(c.get(CONF_AC_START_BELOW, DEFAULT_AC_START_BELOW)),

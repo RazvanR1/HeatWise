@@ -161,6 +161,8 @@
           "gas_price": "Gaspreis pro kWh (ohne Sensor)",
           "electricity_price_entity": "Strompreis-Sensor (pro kWh)",
           "electricity_price": "Strompreis pro kWh (ohne Sensor)",
+          "electricity_tariff": "Strompreis nach Tageszeit (optional)",
+          "electricity_price_offday": "Strompreis an Wochenenden und Feiertagen (optional)",
           "boiler_while_ac": "Rest des Hauses, während die Klimaanlagen heizen",
           "ac_start_below": "Klimaanlage so viel unter dem Ziel starten (Grad)",
           "ac_stop_above": "Klimaanlage so viel über dem Ziel stoppen (Grad)",
@@ -170,7 +172,9 @@
           "boiler_while_ac": "Was das Hauptthermostat hält, während die Klimaanlagen ihre Räume heizen. Leer: die Abwesenheitstemperatur. Nie mehr, als der Zeitplan des Hauses verlangt.",
           "ac_start_below": "Die Klimaanlage startet, wenn der Raum so viel unter seinem Ziel liegt. Mindestens 0,3, damit sie nicht zu oft startet und stoppt.",
           "ac_stop_above": "Die Klimaanlage stoppt, wenn der Raum sein Ziel plus diesen Wert erreicht. 0: sie stoppt genau beim Ziel.",
-          "ac_once_per_period": "Erreicht ein Raum sein Ziel, bleibt seine Klimaanlage bis zum nächsten Abschnitt seines Zeitplans aus (am nächsten Morgen oder Abend), auch wenn der Raum inzwischen abkühlt."
+          "ac_once_per_period": "Erreicht ein Raum sein Ziel, bleibt seine Klimaanlage bis zum nächsten Abschnitt seines Zeitplans aus (am nächsten Morgen oder Abend), auch wenn der Raum inzwischen abkühlt.",
+          "electricity_tariff": "Für einen Tag-/Nacht- oder Spitzentarif: Zeiträume mit ihrem Preis pro kWh, z. B. 07:00-22:00=1.20; 22:00-07:00=0.75. Ein Zeitraum darf über Mitternacht gehen. Nicht genannte Stunden nutzen den Preis oben. Ein Preissensor hat Vorrang.",
+          "electricity_price_offday": "Der Preis für den ganzen Tag an Wochenenden und Feiertagen (laut Arbeitstag-Sensor, sonst Samstag und Sonntag), für Tarife, die das ganze Wochenende günstig sind."
         }
       },
       "power": {
@@ -350,7 +354,8 @@
       }
     },
     "error": {
-      "zone_needs_device": "Füge mindestens ein Heizkörperventil oder eine Klimaanlage hinzu."
+      "zone_needs_device": "Füge mindestens ein Heizkörperventil oder eine Klimaanlage hinzu.",
+      "invalid_tariff": "Schreibe die Zeiträume so: 07:00-22:00=1.20; 22:00-07:00=0.75"
     }
   },
   "selector": {

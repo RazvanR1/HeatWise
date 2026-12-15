@@ -161,6 +161,8 @@
           "gas_price": "Gázár kWh-nként (érzékelő nélkül)",
           "electricity_price_entity": "Áramár-érzékelő (kWh-nként)",
           "electricity_price": "Áramár kWh-nként (érzékelő nélkül)",
+          "electricity_tariff": "Áramár napszak szerint (nem kötelező)",
+          "electricity_price_offday": "Áramár hétvégén és ünnepnapokon (nem kötelező)",
           "boiler_while_ac": "A ház többi része, amíg a klímák fűtenek",
           "ac_start_below": "Klíma indítása ennyivel a cél alatt (fok)",
           "ac_stop_above": "Klíma leállítása ennyivel a cél fölött (fok)",
@@ -170,7 +172,9 @@
           "boiler_while_ac": "Amit a fő termosztát tart, amíg a klímák a szobáikat fűtik. Üres: a távollét hőmérséklet. Soha nem több, mint amit a ház ütemezése kér.",
           "ac_start_below": "A klíma akkor indul, ha a szoba ennyivel a célja alatt van. Legalább 0,3 legyen, hogy a klíma ne induljon és álljon le túl gyakran.",
           "ac_stop_above": "A klíma akkor áll le, ha a szoba eléri a célját plusz ezt az értéket. 0: pontosan a célnál áll le.",
-          "ac_once_per_period": "Ha egy szoba eléri a célját, a klímája kikapcsolva marad az ütemezése következő szakaszáig (a következő reggelig vagy estig), akkor is, ha a szoba közben lehűl."
+          "ac_once_per_period": "Ha egy szoba eléri a célját, a klímája kikapcsolva marad az ütemezése következő szakaszáig (a következő reggelig vagy estig), akkor is, ha a szoba közben lehűl.",
+          "electricity_tariff": "Nappali/éjszakai vagy csúcsidős tarifához: időszakok kWh-áraikkal, pl. 07:00-22:00=1.20; 22:00-07:00=0.75. Egy időszak átnyúlhat éjfélen. A ki nem írt órák a fenti árat használják. Az árérzékelő, ha van, elsőbbséget kap.",
+          "electricity_price_offday": "Az egész napi ár hétvégén és ünnepnapokon (a munkanap-érzékelő szerint, különben szombaton és vasárnap), az egész hétvégén olcsó tarifákhoz."
         }
       },
       "power": {
@@ -350,7 +354,8 @@
       }
     },
     "error": {
-      "zone_needs_device": "Adj hozzá legalább egy radiátorszelepet vagy klímát."
+      "zone_needs_device": "Adj hozzá legalább egy radiátorszelepet vagy klímát.",
+      "invalid_tariff": "Így írd az időszakokat: 07:00-22:00=1.20; 22:00-07:00=0.75"
     }
   },
   "selector": {

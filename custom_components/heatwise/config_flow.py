@@ -50,6 +50,8 @@ from .const import (
     CONF_COMFORT,
     CONF_ECO,
     CONF_EL_PRICE,
+    CONF_EL_PRICE_OFFDAY,
+    CONF_EL_TARIFF,
     CONF_EL_PRICE_ENTITY,
     CONF_FROST,
     CONF_GAS_BY_POWER,
@@ -162,6 +164,7 @@ from .const import (
     LANGUAGES,
 )
 from .controller import effective_config
+from .smart import parse_tariff
 from .equipment import (
     BOILER_CONDENSING,
     BOILER_CONVENTIONAL,
@@ -395,6 +398,8 @@ def hybrid_schema(values: dict[str, Any], unit: str = CELSIUS) -> vol.Schema:
             _opt(CONF_GAS_PRICE, values): _number(0, 100, "any"),
             _opt(CONF_EL_PRICE_ENTITY, values): SENSOR,
             _opt(CONF_EL_PRICE, values): _number(0, 100, "any"),
+            _opt(CONF_EL_TARIFF, values): selector.TextSelector(selector.TextSelectorConfig(multiline=True)),
+            _opt(CONF_EL_PRICE_OFFDAY, values): _number(0, 100, "any"),
         }
     )
 
@@ -609,9 +614,16 @@ class HeatWiseOptionsFlow(OptionsFlow):
 
     async def async_step_hybrid(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
         schema = hybrid_schema(shown(self._values, self._unit), self._unit)
+        errors: dict[str, str] = {}
         if user_input is not None:
-            return self._apply(schema, user_input)
-        return self.async_show_form(step_id="hybrid", data_schema=schema)
+            try:
+                parse_tariff(user_input.get(CONF_EL_TARIFF))
+            except ValueError:
+                errors[CONF_EL_TARIFF] = "invalid_tariff"
+            else:
+                return self._apply(schema, user_input)
+            schema = hybrid_schema(user_input, self._unit)
+        return self.async_show_form(step_id="hybrid", data_schema=schema, errors=errors)
 
     async def async_step_power(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
         schema = power_schema(self._values)

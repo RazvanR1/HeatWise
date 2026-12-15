@@ -161,6 +161,8 @@
           "gas_price": "Prix du gaz par kWh (sans capteur)",
           "electricity_price_entity": "Capteur du prix de l'électricité (par kWh)",
           "electricity_price": "Prix de l'électricité par kWh (sans capteur)",
+          "electricity_tariff": "Prix de l'électricité selon l'heure (optionnel)",
+          "electricity_price_offday": "Prix de l'électricité le week-end et les jours fériés (optionnel)",
           "boiler_while_ac": "Reste de la maison pendant que les climatiseurs chauffent",
           "ac_start_below": "Démarrer le climatiseur à tant sous la cible (degrés)",
           "ac_stop_above": "Arrêter le climatiseur à tant au-dessus de la cible (degrés)",
@@ -170,7 +172,9 @@
           "boiler_while_ac": "Ce que garde le thermostat principal pendant que les climatiseurs chauffent leurs pièces. Vide : la température d'absence. Jamais plus que ce que demande le planning de la maison.",
           "ac_start_below": "Le climatiseur démarre quand la pièce est à tant sous sa cible. Gardez au moins 0,3 pour qu'il ne démarre et s'arrête pas trop souvent.",
           "ac_stop_above": "Le climatiseur s'arrête quand la pièce atteint sa cible plus cette valeur. 0 : il s'arrête pile à la cible.",
-          "ac_once_per_period": "Quand une pièce atteint sa cible, son climatiseur reste éteint jusqu'à la période suivante de son planning (le matin ou le soir suivant), même si la pièce refroidit entre-temps."
+          "ac_once_per_period": "Quand une pièce atteint sa cible, son climatiseur reste éteint jusqu'à la période suivante de son planning (le matin ou le soir suivant), même si la pièce refroidit entre-temps.",
+          "electricity_tariff": "Pour un tarif heures pleines/heures creuses : des plages avec leur prix par kWh, p. ex. 07:00-22:00=1.20; 22:00-07:00=0.75. Une plage peut passer minuit. Les heures non indiquées utilisent le prix ci-dessus. Un capteur de prix, s'il est choisi, l'emporte.",
+          "electricity_price_offday": "Le prix de toute la journée le week-end et les jours fériés (selon le capteur de jours ouvrés, sinon samedi et dimanche), pour les tarifs bon marché tout le week-end."
         }
       },
       "power": {
@@ -350,7 +354,8 @@
       }
     },
     "error": {
-      "zone_needs_device": "Ajoutez au moins une vanne de radiateur ou un climatiseur."
+      "zone_needs_device": "Ajoutez au moins une vanne de radiateur ou un climatiseur.",
+      "invalid_tariff": "Écrivez les plages ainsi : 07:00-22:00=1.20; 22:00-07:00=0.75"
     }
   },
   "selector": {

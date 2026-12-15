@@ -161,6 +161,8 @@
           "gas_price": "Cena gazu za kWh (bez czujnika)",
           "electricity_price_entity": "Czujnik ceny prądu (za kWh)",
           "electricity_price": "Cena prądu za kWh (bez czujnika)",
+          "electricity_tariff": "Cena prądu według pory dnia (opcjonalnie)",
+          "electricity_price_offday": "Cena prądu w weekendy i święta (opcjonalnie)",
           "boiler_while_ac": "Reszta domu, gdy grzeją klimatyzatory",
           "ac_start_below": "Włącz klimatyzator o tyle poniżej celu (stopnie)",
           "ac_stop_above": "Wyłącz klimatyzator o tyle powyżej celu (stopnie)",
@@ -170,7 +172,9 @@
           "boiler_while_ac": "Co utrzymuje główny termostat, gdy klimatyzatory grzeją swoje pokoje. Puste: temperatura nieobecności. Nigdy powyżej tego, czego wymaga harmonogram domu.",
           "ac_start_below": "Klimatyzator włącza się, gdy pokój jest o tyle poniżej celu. Co najmniej 0,3, żeby nie włączał się i nie wyłączał zbyt często.",
           "ac_stop_above": "Klimatyzator wyłącza się, gdy pokój osiągnie cel plus tę wartość. 0: wyłącza się dokładnie przy celu.",
-          "ac_once_per_period": "Gdy pokój osiągnie cel, jego klimatyzator pozostaje wyłączony do następnego okresu harmonogramu (następnego ranka lub wieczoru), nawet jeśli pokój w międzyczasie stygnie."
+          "ac_once_per_period": "Gdy pokój osiągnie cel, jego klimatyzator pozostaje wyłączony do następnego okresu harmonogramu (następnego ranka lub wieczoru), nawet jeśli pokój w międzyczasie stygnie.",
+          "electricity_tariff": "Dla taryfy dzień/noc lub szczytowej: przedziały z ceną za kWh, np. 07:00-22:00=1.20; 22:00-07:00=0.75. Przedział może przechodzić przez północ. Godziny niewpisane mają cenę powyżej. Czujnik ceny, jeśli wybrany, ma pierwszeństwo.",
+          "electricity_price_offday": "Cena na cały dzień w weekendy i święta (według czujnika dni roboczych, inaczej sobota i niedziela), dla taryf tanich przez cały weekend."
         }
       },
       "power": {
@@ -350,7 +354,8 @@
       }
     },
     "error": {
-      "zone_needs_device": "Dodaj co najmniej jeden zawór grzejnikowy lub klimatyzator."
+      "zone_needs_device": "Dodaj co najmniej jeden zawór grzejnikowy lub klimatyzator.",
+      "invalid_tariff": "Wpisz przedziały tak: 07:00-22:00=1.20; 22:00-07:00=0.75"
     }
   },
   "selector": {

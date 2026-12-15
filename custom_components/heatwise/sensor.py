@@ -197,11 +197,16 @@ class HeatSourceSensor(HeatWiseEntity, SensorEntity):
         if plan is None:
             return {}
         eq = self.controller.equipment
+        price, source = self.controller.electricity_tariff_now()
+        nxt = self.controller.electricity_next_change()
         return {
             "reason": plan.source_reason,
             "estimated_cop": round(plan.cop, 2) if plan.cop else None,
             "gas_cost_per_kwh_heat": round(plan.cost_gas, 4) if plan.cost_gas else None,
             "ac_cost_per_kwh_heat": round(plan.cost_ac, 4) if plan.cost_ac else None,
+            "electricity_price_now": price,
+            "electricity_price_from": source,
+            "electricity_price_changes_at": nxt.isoformat() if nxt else None,
             "boiler_efficiency": eq.boiler_efficiency,
             "boiler_efficiency_from": eq.boiler_efficiency_source,
             "ac_cop_at_7": eq.cop_at_7,
