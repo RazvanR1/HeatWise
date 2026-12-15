@@ -1,6 +1,9 @@
 {
   "domain": "heatwise",
   "name": "HeatWise",
+  "after_dependencies": [
+    "conversation"
+  ],
   "codeowners": [
     "@RazvanR1"
   ],
