@@ -139,6 +139,7 @@ from .const import (
     DEFAULT_LONG_AWAY_TEMP,
     FORECAST_REFRESH_MINUTES,
     CONF_WEEKLY_REPORT,
+    CONF_MONTHLY_REPORT,
     CONF_WINDOW_DETECT,
     CONF_WINDOW_DROP,
     CONF_WINDOW_DROP_MINUTES,
@@ -224,6 +225,8 @@ from .smart import (
     notify_text,
     rooms_to_air,
     weekly_report,
+    month_name,
+    monthly_report,
 )
 from .thermal import (
     HeatSession,
@@ -352,6 +355,12 @@ class HeatWiseController:
             p: self._empty_period() for p in STORED_PERIODS
         }
         self.last_week: dict[str, float] | None = None
+        # the month that ended and the one before it, with their "YYYY-MM" keys
+        self.last_month: dict[str, float] | None = None
+        self.last_month_key: str | None = None
+        self.prev_month: dict[str, float] | None = None
+        self.prev_month_key: str | None = None
+        self._month_reported: str | None = None
         self.heat_rates: dict[str, float] = {}
         self.heat_samples: dict[str, list[list[float]]] = {}
         self.forecast: list[tuple[datetime, float]] = []
@@ -556,6 +565,11 @@ class HeatWiseController:
         manual = gas.get("last_manual")
         self.last_manual_reading = tuple(manual) if manual else None
         self.last_week = stored.get("last_week")
+        self.last_month = stored.get("last_month")
+        self.last_month_key = stored.get("last_month_key")
+        self.prev_month = stored.get("prev_month")
+        self.prev_month_key = stored.get("prev_month_key")
+        self._month_reported = stored.get("month_reported")
         self.heat_rates = {k: float(v) for k, v in data.get("heat_rates", {}).items()}
         self.heat_samples = {
             k: [list(map(float, p)) for p in v if isinstance(p, list | tuple) and len(p) == 2]
@@ -714,6 +728,11 @@ class HeatWiseController:
                 "keys": self.period_keys,
                 "values": self.period_values,
                 "last_week": self.last_week,
+                "last_month": self.last_month,
+                "last_month_key": self.last_month_key,
+                "prev_month": self.prev_month,
+                "prev_month_key": self.prev_month_key,
+                "month_reported": self._month_reported,
             },
             "heat_rates": self.heat_rates,
             "heat_samples": self.heat_samples,
@@ -1146,6 +1165,7 @@ class HeatWiseController:
             "dhw_cost": 0.0,
             "dhw_h": 0.0,
             "hdd": 0.0,
+            "ac_gas_cost": 0.0,  # what the ACs' heat would have cost from gas
         }
 
     @staticmethod
@@ -1165,6 +1185,10 @@ class HeatWiseController:
             if keys[period] != self.period_keys.get(period):
                 if period == "week" and self.period_keys.get("week"):
                     self.last_week = dict(self.period_values["week"])
+                if period == "month" and self.period_keys.get("month"):
+                    self.prev_month, self.prev_month_key = self.last_month, self.last_month_key
+                    self.last_month = dict(self.period_values["month"])
+                    self.last_month_key = self.period_keys["month"]
                 self.period_values[period] = self._empty_period()
         self.period_keys = keys
 
@@ -1235,6 +1259,12 @@ class HeatWiseController:
         price = self.electricity_price_kwh
         if price is not None:
             self._add_period("ac_cost", kwh * price)
+        gas_price = self.gas_price_kwh
+        if gas_price is not None:
+            hybrid = self._hybrid()
+            outdoor = self._outdoor()
+            heat = kwh * engine.cop_at(outdoor if outdoor is not None else 7.0, hybrid)
+            self._add_period("ac_gas_cost", heat / max(hybrid.boiler_efficiency, 0.5) * gas_price)
         zid = zone[CONF_ZONE_ID]
         zp = self.plan.zones.get(zid) if self.plan else None
         add_slice(
@@ -2346,6 +2376,8 @@ class HeatWiseController:
 
     async def _on_report_time(self, now: datetime) -> None:
         await self._check_meter_reminder()
+        if dt_util.as_local(now).day == 1:
+            await self.async_send_monthly_report()
         if dt_util.as_local(now).weekday() != REPORT_WEEKDAY:
             return
         await self.async_send_weekly_report()
@@ -2369,6 +2401,33 @@ class HeatWiseController:
             last_efficiency=self.efficiency(self.last_week) if self.last_week else None,
         )
         await self.notify(notify_text("report_title", self.language), text)
+
+    async def async_send_monthly_report(self, force: bool = False) -> None:
+        """Report on the month that ended: gas against AC, cost, savings (once per month)."""
+        if not self.config.get(CONF_NOTIFY):
+            return
+        if not force and not self.config.get(CONF_MONTHLY_REPORT, True):
+            return
+        self._roll_periods()
+        if self.last_month is None:
+            return
+        if not force and self._month_reported == self.last_month_key:
+            return
+        lang = self.language
+        text = monthly_report(
+            self.last_month,
+            self.prev_month,
+            lang,
+            self.hass.config.currency,
+            self.has_power,
+            self.has_ac_power,
+            self.split_hot_water,
+            self.last_month_key,
+            self.prev_month_key,
+        )
+        self._month_reported = self.last_month_key
+        self._save()
+        await self.notify(notify_text("month_title", lang, month=month_name(self.last_month_key, lang)), text)
 
     # -------------------------------------------------------------- evaluation
     def _window_temp(self, key: str, start_key: str, end_key: str, start_def: str, end_def: str) -> float | None:

@@ -336,6 +336,7 @@
           "notify_offline": "Thermostat, valve or AC stops responding (15 min) or does not take a temperature",
           "notify_battery": "Low battery on a valve, sensor or thermostat (below 20 %)",
           "weekly_report": "Weekly report on Sunday at 19:00 (gas, electricity, cost)",
+          "monthly_report": "Monthly report on the 1st at 19:00 (gas against AC, cost, savings)",
           "meter_reminder_days": "Remind me to read the gas meter every (days)"
         },
         "data_description": {
@@ -518,6 +519,9 @@
     "button": {
       "send_report": {
         "name": "Send weekly report"
+      },
+      "send_monthly_report": {
+        "name": "Send monthly report"
       }
     }
   },

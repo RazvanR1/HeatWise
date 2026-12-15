@@ -17,7 +17,7 @@ async def async_setup_entry(
 ) -> None:
     controller = entry.runtime_data
     if controller.config.get(CONF_NOTIFY):
-        async_add_entities([SendReportButton(controller)])
+        async_add_entities([SendReportButton(controller), SendMonthlyReportButton(controller)])
 
 
 class SendReportButton(HeatWiseEntity, ButtonEntity):
@@ -32,3 +32,17 @@ class SendReportButton(HeatWiseEntity, ButtonEntity):
 
     async def async_press(self) -> None:
         await self.controller.async_send_weekly_report(force=True)
+
+
+class SendMonthlyReportButton(HeatWiseEntity, ButtonEntity):
+    """Send the report of the month that ended now."""
+
+    _attr_translation_key = "send_monthly_report"
+    _attr_entity_category = EntityCategory.CONFIG
+    _attr_icon = "mdi:calendar-month-outline"
+
+    def __init__(self, controller) -> None:
+        super().__init__(controller, HOUSE_ZONE_ID, "send_monthly_report")
+
+    async def async_press(self) -> None:
+        await self.controller.async_send_monthly_report(force=True)
