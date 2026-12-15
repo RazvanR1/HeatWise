@@ -118,6 +118,7 @@ from .const import (
     CONF_SPLIT_HOT_WATER,
     CONF_WARM_OFF,
     CONF_WEEKLY_REPORT,
+    CONF_MONTHLY_REPORT,
     CONF_WINDOW_DETECT,
     CONF_WINDOW_DROP,
     CONF_WINDOW_DROP_MINUTES,
@@ -479,6 +480,7 @@ def notify_schema(values: dict[str, Any], services: list[str]) -> vol.Schema:
             vol.Required(CONF_NOTIFY_OFFLINE, default=values.get(CONF_NOTIFY_OFFLINE, True)): selector.BooleanSelector(),
             vol.Required(CONF_NOTIFY_BATTERY, default=values.get(CONF_NOTIFY_BATTERY, True)): selector.BooleanSelector(),
             vol.Required(CONF_WEEKLY_REPORT, default=values.get(CONF_WEEKLY_REPORT, True)): selector.BooleanSelector(),
+            vol.Required(CONF_MONTHLY_REPORT, default=values.get(CONF_MONTHLY_REPORT, True)): selector.BooleanSelector(),
             _req(CONF_METER_REMINDER, values, DEFAULT_METER_REMINDER): _number(0, 90, 1),
         }
     )

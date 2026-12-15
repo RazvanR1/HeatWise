@@ -12,6 +12,11 @@
 
 - The house card shows the people of the house, and every room card the people linked to that room, each with their status: home, on the way home, nearby or away, with the distance (from the Proximity sensors, matched by name, e.g. `sensor.home_maria_distance` for `person.maria`) and the zone they are in (e.g. Work). The panel refreshes a few seconds after anyone's location changes
 
+### Monthly report
+
+- On the 1st of every month at 19:00 a notification about the month that ended: gas for heating (and hot water apart, when it can be told), AC electricity, the total, how much the ACs saved (or cost more) against making the same heat with gas (from the AC's efficiency at the outdoor temperature of the time and the boiler's efficiency), and the cost per degree-day against the month before, so a colder month is not mistaken for a worse one
+- New option "Monthly report" (Notifications, on by default) and button "Send monthly report". The savings are counted from this version on, so the first report (1 January) has them only for the part of December after the update
+
 ## 1.5.0 - unreleased
 
 ### Rooms for their own people

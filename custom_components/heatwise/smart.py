@@ -409,6 +409,16 @@ MESSAGES = {
         "report_total": "Total heating: {cost} {cur}",
         "report_last": "Last week: {cost} {cur}",
         "report_empty": "No heating counted this week.",
+        "month_title": "HeatWise: {month}",
+        "month_ac_saved": "The ACs saved {cost} {cur}: the same heat from gas would have cost {gas} {cur}",
+        "month_ac_lost": "The ACs cost {cost} {cur} more than the same heat from gas ({gas} {cur})",
+        "month_per_hdd": "Cost per degree-day: {cost} {cur}, {prev_month} {prev} {cur} ({change}), so {better}",
+        "month_per_hdd_first": "Cost per degree-day: {cost} {cur} ({hdd} degree-days)",
+        "month_better": "you heated more cheaply for the weather",
+        "month_worse": "you heated more expensively for the weather",
+        "month_same": "about the same for the weather",
+        "month_prev": "{prev_month}: {cost} {cur}",
+        "month_empty": "No heating counted in {month}.",
         "restore_title": "HeatWise: thermostat preset",
         "restore": "{device} is still in the {preset} preset from while HeatWise was not in charge, and HeatWise cannot tell which preset it had before. Choose its preset on the thermostat: HeatWise leaves it as it is.",
     },
@@ -442,15 +452,54 @@ MESSAGES = {
         "report_total": "Total încălzire: {cost} {cur}",
         "report_last": "Săptămâna trecută: {cost} {cur}",
         "report_empty": "Nicio încălzire numărată săptămâna aceasta.",
+        "month_title": "HeatWise: {month}",
+        "month_ac_saved": "AC-urile au economisit {cost} {cur}: aceeași căldură din gaz ar fi costat {gas} {cur}",
+        "month_ac_lost": "AC-urile au costat cu {cost} {cur} mai mult decât aceeași căldură din gaz ({gas} {cur})",
+        "month_per_hdd": "Cost pe grad-zi: {cost} {cur}, în {prev_month} {prev} {cur} ({change}), deci {better}",
+        "month_per_hdd_first": "Cost pe grad-zi: {cost} {cur} ({hdd} grade-zi)",
+        "month_better": "ai încălzit mai ieftin pentru vremea de afară",
+        "month_worse": "ai încălzit mai scump pentru vremea de afară",
+        "month_same": "cam la fel pentru vremea de afară",
+        "month_prev": "{prev_month}: {cost} {cur}",
+        "month_empty": "Nicio încălzire numărată în {month}.",
         "restore_title": "HeatWise: presetarea termostatului",
         "restore": "{device} a rămas pe presetarea {preset}, pusă cât HeatWise nu a controlat încălzirea, iar HeatWise nu știe ce presetare avea înainte. Alege presetarea din termostat: HeatWise o lasă cum e.",
     },
 }
 
 
+MONTHS = {
+    "en": ["January", "February", "March", "April", "May", "June", "July", "August",
+           "September", "October", "November", "December"],
+    "ro": ["ianuarie", "februarie", "martie", "aprilie", "mai", "iunie", "iulie", "august",
+           "septembrie", "octombrie", "noiembrie", "decembrie"],
+}
+
+
+def month_name(key: str | None, lang: str) -> str:
+    """Name of a month from its "YYYY-MM" key, e.g. "November 2026"."""
+    try:
+        year, month = (int(p) for p in (key or "").split("-"))
+        names = MONTHS.get(lang[:2].lower(), MONTHS["en"])
+        return f"{names[month - 1]} {year}"
+    except (ValueError, IndexError):
+        return key or ""
+
+
 def notify_text(key: str, lang: str, **values: Any) -> str:
     table = MESSAGES.get(lang[:2].lower(), MESSAGES["en"])
     return table.get(key, MESSAGES["en"][key]).format(**values)
+
+
+def _heating_total(values: dict[str, float], has_gas: bool, has_ac: bool, has_hot_water: bool) -> float:
+    total = 0.0
+    if has_gas:
+        total += values.get("gas_cost", 0.0)
+        if has_hot_water:
+            total -= values.get("dhw_cost", 0.0)
+    if has_ac:
+        total += values.get("ac_cost", 0.0)
+    return max(total, 0.0)
 
 
 def weekly_report(
@@ -529,4 +578,69 @@ def weekly_report(
         )
     if last_week:
         lines.append(notify_text("report_last", lang, cost=_num(heating_total(last_week), lang, 2), cur=currency))
+    return "\n".join(lines)
+
+
+def monthly_report(
+    month: dict[str, float],
+    previous: dict[str, float] | None,
+    lang: str,
+    currency: str,
+    has_gas: bool,
+    has_ac: bool,
+    has_hot_water: bool,
+    month_key: str | None,
+    previous_key: str | None,
+) -> str:
+    """Text of the report on the first of the month about the month that ended.
+
+    Gas against the ACs, the total cost, what the ACs saved against heating the
+    same heat with gas, and the cost per degree-day against the month before
+    (so a colder month is not mistaken for a worse one).
+    """
+    lang = lang[:2].lower()
+    this_name = month_name(month_key, lang)
+    prev_name = month_name(previous_key, lang)
+    total = _heating_total(month, has_gas, has_ac, has_hot_water)
+    if not (has_gas or has_ac) or total <= 0 and not month.get("gas_m3") and not month.get("ac_kwh"):
+        return notify_text("month_empty", lang, month=this_name)
+    # gas, hot water, AC and total lines as in the weekly report
+    lines = weekly_report(month, None, lang, currency, has_gas, has_ac, has_hot_water).split("\n")
+    equivalent = month.get("ac_gas_cost", 0.0)
+    if has_ac and has_gas and equivalent > 0 and month.get("ac_cost", 0.0) > 0:
+        saved = equivalent - month.get("ac_cost", 0.0)
+        lines.append(
+            notify_text(
+                "month_ac_saved" if saved >= 0 else "month_ac_lost",
+                lang,
+                cost=_num(abs(saved), lang, 2),
+                gas=_num(equivalent, lang, 2),
+                cur=currency,
+            )
+        )
+    hdd = month.get("hdd", 0.0)
+    if hdd >= 10 and total > 0:
+        per = total / hdd
+        prev_total = _heating_total(previous, has_gas, has_ac, has_hot_water) if previous else 0.0
+        prev_hdd = previous.get("hdd", 0.0) if previous else 0.0
+        if prev_hdd >= 10 and prev_total > 0:
+            prev_per = prev_total / prev_hdd
+            change = (per - prev_per) / prev_per * 100
+            better = "month_same" if abs(change) < 5 else ("month_better" if change < 0 else "month_worse")
+            lines.append(
+                notify_text(
+                    "month_per_hdd", lang, cost=_num(per, lang, 2), prev=_num(prev_per, lang, 2),
+                    prev_month=prev_name, cur=currency,
+                    change=("+" if change > 0 else "") + _num(change, lang, 0) + " %",
+                    better=notify_text(better, lang),
+                )
+            )
+        else:
+            lines.append(notify_text("month_per_hdd_first", lang, cost=_num(per, lang, 2),
+                                     hdd=_num(hdd, lang, 0), cur=currency))
+    if previous:
+        prev_total = _heating_total(previous, has_gas, has_ac, has_hot_water)
+        if prev_total > 0:
+            lines.append(notify_text("month_prev", lang, prev_month=prev_name,
+                                     cost=_num(prev_total, lang, 2), cur=currency))
     return "\n".join(lines)

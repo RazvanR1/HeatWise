@@ -87,6 +87,7 @@ CONF_NOTIFY_WINDOW = "notify_window"
 CONF_NOTIFY_OFFLINE = "notify_offline"
 CONF_NOTIFY_BATTERY = "notify_battery"
 CONF_WEEKLY_REPORT = "weekly_report"
+CONF_MONTHLY_REPORT = "monthly_report"
 
 # Hybrid / prices
 CONF_HYBRID_MODE = "hybrid_mode"

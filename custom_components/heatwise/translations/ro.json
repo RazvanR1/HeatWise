@@ -336,6 +336,7 @@
           "notify_offline": "Termostat, cap sau AC care nu mai răspunde (15 min) sau nu preia o temperatură",
           "notify_battery": "Baterie descărcată la un cap, senzor sau termostat (sub 20 %)",
           "weekly_report": "Raport săptămânal duminica la 19:00 (gaz, curent, cost)",
+          "monthly_report": "Raport lunar pe 1 ale lunii la 19:00 (gaz față de AC, cost, economii)",
           "meter_reminder_days": "Amintește-mi să citesc contorul de gaz la fiecare (zile)"
         },
         "data_description": {
@@ -518,6 +519,9 @@
     "button": {
       "send_report": {
         "name": "Trimite raportul săptămânal"
+      },
+      "send_monthly_report": {
+        "name": "Trimite raportul lunar"
       }
     }
   },

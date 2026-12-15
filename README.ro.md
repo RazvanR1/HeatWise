@@ -42,7 +42,7 @@ sau AC pe care îl vede Home Assistant, și totul rulează local.
 | ⛽ **Consum și cost gaz** | Din timpul și puterea arzătorului (ventilatorul unei centrale cu modulare consumă mai mult când arde mai mult), HeatWise estimează gazul consumat azi, luna aceasta, anul acesta (m³, kWh, lei) și în total, gata pentru panoul **Energie**. Îi dai indexul contorului (de exemplu din integrarea furnizorului) sau îl scrii în panou oricând citești contorul, și învață consumul real din fiecare citire. |
 | 🚿 **Apa caldă separat** | La o centrală mixtă, timpul în care arzătorul merge fără ca termostatul să ceară căldură e un duș sau un robinet. HeatWise îl numără separat, așa că costul încălzirii e chiar costul încălzirii. |
 | 🔌 **Curentul AC-urilor și costul total** | Cu un senzor de putere pe fiecare AC (o priză inteligentă), numără energia și costul AC-urilor **cât încălzesc** – azi, luna aceasta, anul acesta – și le adună cu gazul pentru costul total al încălzirii. |
-| 🔔 **Notificări** (opțional) | Pe telefon, pe Telegram sau la orice serviciu de notificare: o fereastră lăsată deschisă, un termostat, cap sau AC care nu mai răspunde și un raport săptămânal duminică seara cu gazul, curentul și costul săptămânii. |
+| 🔔 **Notificări** (opțional) | Pe telefon, pe Telegram sau la orice serviciu de notificare: o fereastră lăsată deschisă, un termostat, cap sau AC care nu mai răspunde un raport săptămânal duminică seara cu gazul, curentul și costul săptămânii și un raport lunar pe 1 ale lunii: gaz față de AC, costul, cât au economisit AC-urile față de încălzirea cu gaz și costul pe grad-zi față de luna dinainte. |
 | 👀 **Mod doar observă** | Oprești *Control HeatWise* și îți arată ce ar face, fără să atingă vreun aparat. Ideal ca să-l încerci lângă ce ai acum. Când îl oprești (sau ștergi HeatWise), oprește și AC-urile pe care le pornise el. |
 | 🧠 **Se explică** | Senzorul *Decizie* și panoul spun pe înțelesul tuturor de ce casa are temperatura pe care o are. |
 | 🖥️ **Panou în bara laterală** | Casa și fiecare cameră, preseturi și temperaturi, sursa de căldură, cât a mers arzătorul, cât costă căldura din gaz și din AC, ultimele 24 de ore și jurnalul fiecărei porniri a centralei și a climelor: când a pornit, cât a mers, pentru ce, gazul sau curentul și costul. |
@@ -137,7 +137,7 @@ dezactivează automatizările vechi de încălzire și pornește **Control HeatW
 | Protecție contra mucegaiului | pornit, 65 %, 2 h, 19 °C | Are nevoie de un senzor de umiditate pe cameră (sau pe casă). După atâta timp peste acea umiditate: mesaj să aerisești, iar camera stă cel puțin atât de caldă până scade umiditatea cu 3 %. |
 | Trimite la | — | Serviciile de notificare pentru mesaje, de exemplu `notify.mobile_app_telefon`. |
 | Alertele de fereastră se trimit și la | — | Servicii de notificare care primesc doar mesajele de fereastră deschisă, de exemplu telefonul altcuiva din casă. |
-| Fereastră deschisă / dispozitiv care nu răspunde / raport săptămânal | pornit / pornit / pornit | Ce mesaje să trimită. Raportul pleacă duminica la 19:00, cu eficiența încălzirii față de săptămâna trecută. |
+| Fereastră deschisă / dispozitiv care nu răspunde / raport săptămânal / raport lunar | pornit / pornit / pornit / pornit | Ce mesaje să trimită. Raportul săptămânal pleacă duminica la 19:00, cu eficiența încălzirii față de săptămâna trecută; cel lunar pe 1 ale lunii la 19:00, despre luna încheiată. |
 | Amintește-mi să citesc contorul de gaz la fiecare | 14 zile | Un mesaj la 19:00 când n-a fost introdus niciun index de atâta timp. 0: oprit. |
 | Sursa de căldură | Automat | Automat, doar centrala sau doar AC. |
 | Folosește AC-ul peste | 8 °C | Pragul de temperatură exterioară când prețurile nu sunt cunoscute. |
@@ -182,6 +182,7 @@ dezactivează automatizările vechi de încălzire și pornește **Control HeatW
 | `number.…_gas_meter_reading` | Scrii indexul contorului de gaz oricând îl citești; fiecare citire corectează estimarea. E și în panou. |
 | `sensor.…_heating_efficiency` | Ore de arzător pentru încălzire pe grad-zi în săptămâna asta (sub 18 °C afară). Mai puțin e mai bine; compară săptămâni cu vreme diferită. Atribute: grade-zile și săptămâna trecută. Are nevoie de priză pe centrală și senzor de afară. |
 | `button.…_send_weekly_report` | Trimite raportul săptămânal acum. |
+| `button.…_send_monthly_report` | Trimite acum raportul lunii încheiate. |
 | `sensor.…_gas_per_burner_hour` | Câți m³ pe oră de funcționare folosește acum și dacă i-a învățat din contor. |
 | `binary_sensor.…_anyone_home` | Prezența așa cum o vede HeatWise (doar cu persoane). |
 | `switch.…_heatwise_control` | Oprit = doar observă. |

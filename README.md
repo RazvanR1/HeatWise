@@ -44,7 +44,7 @@ AC that Home Assistant can see, and everything runs locally.
 | ⛽ **Gas use and cost** | From the burner time and the plug power (a modulating boiler's fan draws more when it burns more) HeatWise estimates the gas used today, this month and this year (m³, kWh, money) and in total, ready for the **Energy** dashboard. Point it at your gas meter index (e.g. your supplier's integration), or type the index from the panel whenever you read the meter, and it learns the real gas use from every reading. |
 | 🚿 **Hot water apart** | On a combi boiler, burner time while the thermostat is not calling for heat is a shower or a tap. HeatWise counts it apart, so the cost of heating is the cost of heating. |
 | 🔌 **AC electricity and total cost** | With a power sensor on each AC (a smart plug), it counts the energy and cost the ACs use **while heating** – today, this month, this year – and adds it to the gas for the total cost of heating. |
-| 🔔 **Notifications** (optional) | To your phone, Telegram or any notify service: a window left open, a thermostat, valve or AC that stopped responding, and a weekly report on Sunday evening with the gas, electricity and cost of the week. |
+| 🔔 **Notifications** (optional) | To your phone, Telegram or any notify service: a window left open, a thermostat, valve or AC that stopped responding, a weekly report on Sunday evening with the gas, electricity and cost of the week, and a monthly report on the 1st: gas against AC, the cost, how much the ACs saved against heating with gas, and the cost per degree-day against the month before. |
 | 👀 **Observe-only mode** | Turn off *HeatWise control* and it shows what it would do without touching any device. Ideal for trying it next to your current setup. Turning it off (or removing HeatWise) also switches off the ACs HeatWise had switched on. |
 | 🧠 **Explains itself** | A *Decision* sensor and the panel say in plain words why the house is at the temperature it is. |
 | 🖥️ **Sidebar panel** | The house and every room, presets and temperatures, the heat source, burner time, the cost of heat from gas and from the AC, the last 24 hours and a log of every run of the boiler and the ACs: when it started, how long it ran, what for, the gas or electricity and the cost. |
@@ -138,7 +138,7 @@ two, then disable your old heating automations and turn **HeatWise control** on.
 | Protect against mould | on, 65 %, 2 h, 19 °C | Needs a humidity sensor on the room (or the house). After that long above that humidity: a message to air the room, and the room stays at least that warm until the humidity is 3 % lower. |
 | Send to | — | Notify services for the messages, e.g. `notify.mobile_app_phone`. |
 | Also send the window alerts to | — | Notify services that get only the window messages, e.g. the phone of someone else at home. |
-| Window opened / device stops responding / weekly report | on / on / on | Which messages to send. The report goes out on Sunday at 19:00, with the heating efficiency against last week. |
+| Window opened / device stops responding / weekly report / monthly report | on / on / on / on | Which messages to send. The weekly report goes out on Sunday at 19:00, with the heating efficiency against last week; the monthly one on the 1st at 19:00, about the month that ended. |
 | Remind me to read the gas meter every | 14 days | A message at 19:00 when no gas meter reading was entered for that long. 0: off. |
 | Heat source | Automatic | Automatic, boiler only or AC only. |
 | Use the AC above | 8 °C | Outdoor threshold used when prices are not known. |
@@ -183,6 +183,7 @@ two, then disable your old heating automations and turn **HeatWise control** on.
 | `number.…_gas_meter_reading` | Type the index of the gas meter whenever you read it; every reading corrects the gas estimate. Also in the panel. |
 | `sensor.…_heating_efficiency` | Burner hours for heating per heating degree-day this week (below 18 °C outside). Lower is better; compares weeks with different weather. Attributes: degree-days and last week. Needs a boiler power plug and an outdoor sensor. |
 | `button.…_send_weekly_report` | Sends the weekly report now. |
+| `button.…_send_monthly_report` | Sends the report of the month that ended now. |
 | `sensor.…_gas_per_burner_hour` | The m³ per burner hour in use, and whether it was learned from the meter. |
 | `binary_sensor.…_anyone_home` | Presence as HeatWise sees it (only with people). |
 | `switch.…_heatwise_control` | Off = observe only. |
