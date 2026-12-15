@@ -49,7 +49,7 @@ AC that Home Assistant can see, and everything runs locally.
 | 🧠 **Explains itself** | A *Decision* sensor and the panel say in plain words why the house is at the temperature it is. |
 | 🖥️ **Sidebar panel** | The house and every room, presets and temperatures, the heat source, burner time, the cost of heat from gas and from the AC, the last 24 hours and a log of every run of the boiler and the ACs: when it started, how long it ran, what for, the gas or electricity and the cost. |
 | 🔧 **Knows your devices** (optional) | Tell it the boiler and the AC from their datasheet or energy label – a few numbers, no model database to go out of date – and the cost comparison and gas estimate use your real efficiencies. Anything you leave empty gets an average for that kind of device. |
-| 🌍 **English and Romanian** | Follows your Home Assistant language, or pick one for HeatWise only. |
+| 🌍 **Nine languages** | English, Romanian, German, French, Hungarian, Italian, Spanish, Polish and Dutch: setup, entities, panel, decisions and notifications. Follows your Home Assistant language, or pick one for HeatWise only. |
 
 ### Screenshots
 
@@ -199,8 +199,10 @@ two, then disable your old heating automations and turn **HeatWise control** on.
 
 ## Current limitations
 
-- Languages: English and Romanian. Another one is one file in `translations/` and one dictionary
-  in `frontend/heatwise-panel.js` — PRs welcome.
+- Languages: English, Romanian, German, French, Hungarian, Italian, Spanish, Polish and Dutch. Only
+  English and Romanian are written by a native speaker: corrections to the others are very welcome. Another
+  language is one file in `translations/`, one dictionary in `frontend/heatwise-panel.js` and the texts in
+  `engine.py` (`REASONS`) and `smart.py` (`MESSAGES`, `MONTHS`) — PRs welcome.
 - Gas use is an estimate from the burner time and plug power (±10 %); it gets better with every meter
   reading. For exact numbers, feed a pulse counter on the gas meter as the meter index.
 - Hot water drawn while the heating is running counts as heating: the boiler cannot tell HeatWise.

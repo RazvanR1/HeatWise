@@ -1,0 +1,543 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Konfiguracja HeatWise",
+        "description": "Wymagana jest tylko nazwa. Wszystko inne jest opcjonalne i można to zmienić później.",
+        "data": {
+          "name": "Nazwa",
+          "boiler_entity": "Główny termostat (kocioł)",
+          "house_temp_sensor": "Czujnik temperatury domu",
+          "house_humidity_sensor": "Czujnik wilgotności",
+          "outdoor_sensor": "Temperatura zewnętrzna (czujnik lub pogoda)",
+          "weather_entity": "Prognoza pogody (opcjonalnie)",
+          "outdoor_humidity_sensor": "Czujnik wilgotności zewnętrznej",
+          "persons": "Osoby",
+          "schedule_entity": "Harmonogram (włączony = komfort, wyłączony = eko)",
+          "workday_sensor": "Czujnik dnia roboczego (integracja Workday)",
+          "schedule_offday": "Harmonogram w weekendy i święta",
+          "window_sensors": "Czujniki okien",
+          "comfort_temp": "Temperatura komfortowa",
+          "eco_temp": "Temperatura eko",
+          "away_temp": "Temperatura nieobecności",
+          "frost_temp": "Ochrona przed zamarzaniem",
+          "language": "Język tekstów HeatWise",
+          "fallback_mode": "Gdy HeatWise nie steruje",
+          "fallback_temp": "Temperatura zapasowa",
+          "fallback_preset": "Zapasowy tryb (preset)",
+          "fallback_on_shutdown": "Także przy wyłączaniu Home Assistant"
+        },
+        "data_description": {
+          "boiler_entity": "Opcjonalne. Zostaw puste dla domu ogrzewanego tylko klimatyzatorami.",
+          "house_temp_sensor": "Opcjonalne. Bez niego używany jest odczyt termostatu.",
+          "persons": "Opcjonalne. Bez osób HeatWise zakłada, że ktoś jest w domu.",
+          "schedule_entity": "Opcjonalne. Najlepiej sprawdza się pomocnik Harmonogram (Schedule). Bez niego: komfort, dopóki ktoś jest w domu.",
+          "workday_sensor": "Czujnik binarny włączony w dni robocze, np. binary_sensor.workday_sensor z integracji Workday, która zna święta w twoim kraju.",
+          "schedule_offday": "Opcjonalne, z czujnikiem dnia roboczego. Gdy czujnik dnia roboczego jest wyłączony (weekend lub święto), używany jest zamiast tego ten harmonogram.",
+          "language": "Automatycznie oznacza język Home Assistant. Panel i teksty decyzji używają tego języka.",
+          "house_humidity_sensor": "Opcjonalne. Dzięki niemu HeatWise utrzymuje dom w cieple przeciw pleśni, gdy wilgotność pozostaje wysoka.",
+          "outdoor_humidity_sensor": "Opcjonalne. Dzięki niemu HeatWise powie ci, kiedy otwarcie okien osuszyłoby dom.",
+          "weather_entity": "Encja pogody z prognozą godzinową (np. Met.no). Inteligentny start używa wtedy temperatury oczekiwanej w chwili włączenia harmonogramu, wybór między kotłem a klimatyzatorem uwzględnia najbliższe godziny, a z temperaturą wyłączenia ogrzewania ogrzewanie zatrzymuje się, gdy najbliższe godziny będą ciepłe. Puste: używana jest encja pogody wybrana jako temperatura zewnętrzna.",
+          "fallback_mode": "Co robi główny termostat, gdy Home Assistant się wyłącza, gdy sterowanie HeatWise jest wyłączone lub gdy HeatWise zostanie usunięty. Zachowaj: zostaje na ostatniej temperaturze. Stała temperatura albo tryb termostatu, np. jego własny program. Awarii Home Assistant nie da się przechwycić: wtedy siatką bezpieczeństwa jest własny program termostatu.",
+          "fallback_temp": "Używane z opcją „Stała temperatura”.",
+          "fallback_preset": "Używane z opcją „Tryb termostatu”: jego nazwa dokładnie tak, jak pokazuje ją Home Assistant, np. program lub eco. Gdy HeatWise znów przejmie sterowanie, przywraca tryb, który termostat miał wcześniej.",
+          "fallback_on_shutdown": "Wyłączone: tylko gdy sterowanie jest wyłączone lub HeatWise usunięty. Włączone: także przy każdym wyłączeniu, czyli przy każdym restarcie. W obu przypadkach, gdy HeatWise zastanie termostat w trybie zapasowym, przełącza go z powrotem na ręczny."
+        }
+      },
+      "equipment": {
+        "title": "Kocioł i klimatyzator",
+        "description": "Wszystko opcjonalne. Wartości są w karcie katalogowej lub na etykiecie energetycznej. Co zostawisz puste, HeatWise zastąpi średnią dla tego rodzaju urządzenia; możesz to uzupełnić później w Konfiguruj.",
+        "data": {
+          "boiler_model": "Model kotła",
+          "boiler_type": "Typ kotła",
+          "boiler_power_kw": "Maksymalna moc grzewcza (kW)",
+          "boiler_efficiency_pct": "Sprawność kotła z karty katalogowej (%)",
+          "ac_model": "Model klimatyzatora",
+          "ac_heat_w": "Moc grzewcza klimatyzatora (W)",
+          "ac_input_w": "Pobór mocy klimatyzatora przy grzaniu (W)",
+          "ac_energy_class": "Klasa energetyczna klimatyzatora (grzanie)"
+        },
+        "data_description": {
+          "boiler_model": "Tylko dla twojej pamięci, np. Beretta Quadra Green 25 CSI.",
+          "boiler_power_kw": "Ogrzewanie, nie ciepła woda. Daje pierwsze oszacowanie gazu na godzinę pracy palnika.",
+          "boiler_efficiency_pct": "Wartość przy pełnym obciążeniu względem Hi, np. 97,5. Kotły kondensacyjne pokazują ponad 100 % przy małym obciążeniu.",
+          "ac_heat_w": "Znamionowa moc grzewcza, np. 3399 W. Razem z poborem mocy daje sprawność klimatyzatora (COP).",
+          "ac_input_w": "Znamionowy pobór mocy przy grzaniu, np. 916 W.",
+          "ac_energy_class": "Używana tylko, gdy dwie wartości powyżej są puste."
+        }
+      }
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "HeatWise",
+        "description": "Co chcesz zmienić?",
+        "menu_options": {
+          "house": "Dom",
+          "equipment": "Kocioł i klimatyzator",
+          "hybrid": "Klimatyzator i ceny",
+          "power": "Gniazdko kotła",
+          "smart": "Inteligentny start (wstępne grzanie, powrót do domu)",
+          "notify": "Powiadomienia",
+          "add_zone": "Dodaj strefę",
+          "edit_zone": "Edytuj strefę",
+          "remove_zone": "Usuń strefę"
+        }
+      },
+      "house": {
+        "title": "Dom",
+        "data": {
+          "boiler_entity": "Główny termostat (kocioł)",
+          "house_temp_sensor": "Czujnik temperatury domu",
+          "house_humidity_sensor": "Czujnik wilgotności",
+          "outdoor_sensor": "Temperatura zewnętrzna (czujnik lub pogoda)",
+          "weather_entity": "Prognoza pogody (opcjonalnie)",
+          "outdoor_humidity_sensor": "Czujnik wilgotności zewnętrznej",
+          "persons": "Osoby",
+          "schedule_entity": "Harmonogram (włączony = komfort, wyłączony = eko)",
+          "workday_sensor": "Czujnik dnia roboczego (integracja Workday)",
+          "schedule_offday": "Harmonogram w weekendy i święta",
+          "window_sensors": "Czujniki okien",
+          "comfort_temp": "Temperatura komfortowa",
+          "eco_temp": "Temperatura eko",
+          "away_temp": "Temperatura nieobecności",
+          "frost_temp": "Ochrona przed zamarzaniem",
+          "warm_off_threshold": "Zatrzymaj ogrzewanie powyżej tej temperatury zewnętrznej",
+          "away_delay": "Nieobecność po (minuty)",
+          "long_away_hours": "Długa nieobecność po (godziny)",
+          "long_away_temp": "Temperatura przy długiej nieobecności",
+          "override_minutes": "Zachowaj ręczne zmiany przez (minuty)",
+          "language": "Język tekstów HeatWise",
+          "window_detect": "Wykrywaj otwarte okna po szybkim spadku temperatury",
+          "window_drop": "Spadek temperatury oznaczający okno (stopnie)",
+          "window_drop_minutes": "…w ciągu (minuty)",
+          "window_hold_minutes": "Trzymaj ogrzewanie obniżone najwyżej przez (minuty)",
+          "valve_rooms_house_max": "Najwyższa temperatura reszty domu, gdy pokój z zaworem potrzebuje ciepła",
+          "night_temp": "Temperatura nocna",
+          "night_start": "Noc zaczyna się o",
+          "night_end": "Noc kończy się o",
+          "morning_temp": "Temperatura poranna",
+          "morning_start": "Poranek zaczyna się o",
+          "morning_end": "Poranek kończy się o",
+          "fallback_mode": "Gdy HeatWise nie steruje",
+          "fallback_temp": "Temperatura zapasowa",
+          "fallback_preset": "Zapasowy tryb (preset)",
+          "fallback_on_shutdown": "Także przy wyłączaniu Home Assistant"
+        },
+        "data_description": {
+          "boiler_entity": "Opcjonalne. Zostaw puste dla domu ogrzewanego tylko klimatyzatorami.",
+          "house_temp_sensor": "Opcjonalne. Bez niego używany jest odczyt termostatu.",
+          "persons": "Opcjonalne. Bez osób HeatWise zakłada, że ktoś jest w domu.",
+          "schedule_entity": "Opcjonalne. Najlepiej sprawdza się pomocnik Harmonogram (Schedule). Bez niego: komfort, dopóki ktoś jest w domu.",
+          "workday_sensor": "Czujnik binarny włączony w dni robocze, np. binary_sensor.workday_sensor z integracji Workday, która zna święta w twoim kraju.",
+          "schedule_offday": "Opcjonalne, z czujnikiem dnia roboczego. Gdy czujnik dnia roboczego jest wyłączony (weekend lub święto), używany jest zamiast tego ten harmonogram.",
+          "language": "Automatycznie oznacza język Home Assistant. Panel i teksty decyzji używają tego języka.",
+          "window_detect": "Działa bez czujników okien. Używa tylko czujników w pokojach i termostatu ściennego, nigdy odczytu zaworu ani klimatyzatora.",
+          "window_drop": "Ogrzewany pokój rzadko stygnie o więcej niż 0,3–0,5 °C w 10 minut; zimne powietrze z otwartego okna – znacznie bardziej.",
+          "window_hold_minutes": "Ogrzewanie wraca wcześniej, gdy tylko pokój znów zaczyna się nagrzewać (okno zamknięte).",
+          "house_humidity_sensor": "Opcjonalne. Dzięki niemu HeatWise utrzymuje dom w cieple przeciw pleśni, gdy wilgotność pozostaje wysoka.",
+          "outdoor_humidity_sensor": "Opcjonalne. Dzięki niemu HeatWise powie ci, kiedy otwarcie okien osuszyłoby dom.",
+          "weather_entity": "Encja pogody z prognozą godzinową (np. Met.no). Inteligentny start używa wtedy temperatury oczekiwanej w chwili włączenia harmonogramu, wybór między kotłem a klimatyzatorem uwzględnia najbliższe godziny, a z temperaturą wyłączenia ogrzewania ogrzewanie zatrzymuje się, gdy najbliższe godziny będą ciepłe. Puste: używana jest encja pogody wybrana jako temperatura zewnętrzna.",
+          "long_away_hours": "Po tylu godzinach bez nikogo w domu dom jest obniżany dalej do temperatury poniżej. Nagrzewanie, gdy ktoś wraca, nadal działa. 0: wyłączone.",
+          "valve_rooms_house_max": "Gdy pokój z zaworem termostatycznym jest zimny, HeatWise podkręca główny termostat, aby kocioł ruszył, a grzeje też każdy grzejnik bez zaworu. Z wartością tutaj główny termostat nigdy nie jest podkręcany powyżej niej: pokój z zaworem może być trochę chłodniejszy, reszta domu nie przegrzewa się. Puste: bez limitu.",
+          "night_temp": "Opcjonalne. Między dwiema godzinami poniżej eko obniża się do tej wartości. Puste: wyłączone.",
+          "morning_temp": "Opcjonalne. Między dwiema godzinami poniżej komfort jest ograniczony do tej wartości, na krótki poranek przed wyjściem. Puste: wyłączone.",
+          "fallback_mode": "Co robi główny termostat, gdy Home Assistant się wyłącza, gdy sterowanie HeatWise jest wyłączone lub gdy HeatWise zostanie usunięty. Zachowaj: zostaje na ostatniej temperaturze. Stała temperatura albo tryb termostatu, np. jego własny program. Awarii Home Assistant nie da się przechwycić: wtedy siatką bezpieczeństwa jest własny program termostatu.",
+          "fallback_temp": "Używane z opcją „Stała temperatura”.",
+          "fallback_preset": "Używane z opcją „Tryb termostatu”: jego nazwa dokładnie tak, jak pokazuje ją Home Assistant, np. program lub eco. Gdy HeatWise znów przejmie sterowanie, przywraca tryb, który termostat miał wcześniej.",
+          "fallback_on_shutdown": "Wyłączone: tylko gdy sterowanie jest wyłączone lub HeatWise usunięty. Włączone: także przy każdym wyłączeniu, czyli przy każdym restarcie. W obu przypadkach, gdy HeatWise zastanie termostat w trybie zapasowym, przełącza go z powrotem na ręczny."
+        }
+      },
+      "hybrid": {
+        "title": "Klimatyzator i ceny",
+        "description": "HeatWise wybiera tańsze źródło, gdy zna obie ceny, w przeciwnym razie używa progu temperatury zewnętrznej. Gaz rozliczany w m³: 1 m³ ≈ 10,5 kWh.",
+        "data": {
+          "hybrid_mode": "Źródło ciepła",
+          "ac_threshold": "Używaj klimatyzatora powyżej tej temperatury zewnętrznej (bez cen)",
+          "ac_min_outdoor": "Nigdy nie używaj klimatyzatora poniżej",
+          "ac_offset": "Nastawa klimatyzatora powyżej celu",
+          "gas_price_entity": "Czujnik ceny gazu (za kWh)",
+          "gas_price": "Cena gazu za kWh (bez czujnika)",
+          "electricity_price_entity": "Czujnik ceny prądu (za kWh)",
+          "electricity_price": "Cena prądu za kWh (bez czujnika)",
+          "boiler_while_ac": "Reszta domu, gdy grzeją klimatyzatory",
+          "ac_start_below": "Włącz klimatyzator o tyle poniżej celu (stopnie)",
+          "ac_stop_above": "Wyłącz klimatyzator o tyle powyżej celu (stopnie)",
+          "ac_once_per_period": "Grzej klimatyzatorem raz na okres harmonogramu"
+        },
+        "data_description": {
+          "boiler_while_ac": "Co utrzymuje główny termostat, gdy klimatyzatory grzeją swoje pokoje. Puste: temperatura nieobecności. Nigdy powyżej tego, czego wymaga harmonogram domu.",
+          "ac_start_below": "Klimatyzator włącza się, gdy pokój jest o tyle poniżej celu. Co najmniej 0,3, żeby nie włączał się i nie wyłączał zbyt często.",
+          "ac_stop_above": "Klimatyzator wyłącza się, gdy pokój osiągnie cel plus tę wartość. 0: wyłącza się dokładnie przy celu.",
+          "ac_once_per_period": "Gdy pokój osiągnie cel, jego klimatyzator pozostaje wyłączony do następnego okresu harmonogramu (następnego ranka lub wieczoru), nawet jeśli pokój w międzyczasie stygnie."
+        }
+      },
+      "power": {
+        "title": "Gniazdko kotła",
+        "description": "Inteligentne gniazdko z pomiarem mocy na kotle pokazuje, kiedy pracuje palnik. Dzięki niemu HeatWise szacuje też zużyty gaz i jego koszt.",
+        "data": {
+          "boiler_power_sensor": "Czujnik mocy kotła",
+          "burner_threshold": "Palnik włączony powyżej (W)",
+          "gas_meter_entity": "Stan licznika gazu (opcjonalnie)",
+          "gas_rate": "Gaz na godzinę palnika (m³/h)",
+          "gas_kwh_per_m3": "Energia w 1 m³ gazu (kWh)",
+          "gas_by_power": "Licz gaz według mocy gniazdka (modulacja)",
+          "split_hot_water": "Licz ciepłą wodę osobno",
+          "flame_sensor": "Czujnik płomienia (zamiast gniazdka)",
+          "modulation_sensor": "Modulacja palnika (%)",
+          "hot_water_sensor": "Czujnik ciepłej wody",
+          "burner_from_thermostat": "Bez gniazdka i czujnika płomienia: użyj termostatu"
+        },
+        "data_description": {
+          "gas_meter_entity": "Czujnik ze stanem licznika w m³, np. z integracji dostawcy gazu lub licznika impulsów. HeatWise uczy się rzeczywistego zużycia gazu na godzinę palnika z każdego nowego odczytu. Odczyt możesz też w każdej chwili wpisać w panelu HeatWise lub w encji Odczyt licznika gazu.",
+          "gas_rate": "Wartość początkowa, dopóki HeatWise nie nauczy się jej z licznika. Kocioł 24 kW spala do ok. 2,5 m³/h.",
+          "gas_kwh_per_m3": "Podana na rachunku za gaz (wartość opałowa); zwykle ok. 10–11 kWh.",
+          "gas_by_power": "Wentylator kotła modulacyjnego pobiera więcej mocy, gdy spala więcej gazu, więc spalanie przy większej mocy liczy się bardziej. Każdy odczyt licznika koryguje skalę.",
+          "split_hot_water": "Dla kotła dwufunkcyjnego: czas pracy palnika, gdy główny termostat nie żąda ciepła, to ciepła woda (prysznic, kran). Koszt ogrzewania wtedy jej nie obejmuje. Wymaga głównego termostatu.",
+          "flame_sensor": "Czujnik binarny włączony, gdy palnik się pali, z OpenTherm, ems-esp, ebusd lub własnej integracji kotła. Używany, gdy nie ma gniazdka.",
+          "modulation_sensor": "Opcjonalne, z tych samych źródeł. Spalanie przy 80 % liczy więcej gazu niż przy 30 %.",
+          "hot_water_sensor": "Opcjonalne. Czujnik binarny włączony, gdy kocioł grzeje wodę użytkową (OpenTherm, ems-esp, ebusd): ciepła woda jest wtedy liczona dokładnie.",
+          "burner_from_thermostat": "Ostateczność. Czas pracy palnika jest brany z czasu, w którym główny termostat podaje, że grzeje. Mniej dokładne, a ciepłej wody nie da się oddzielić."
+        }
+      },
+      "add_zone": {
+        "title": "Dodaj strefę",
+        "description": "Strefa potrzebuje co najmniej zaworów grzejnikowych lub klimatyzatora.",
+        "data": {
+          "zone_name": "Nazwa strefy",
+          "temp_sensor": "Czujnik temperatury pokoju",
+          "trvs": "Zawory grzejnikowe (TRV)",
+          "acs": "Klimatyzatory",
+          "window_sensors": "Czujniki okien",
+          "schedule_entity": "Własny harmonogram (puste = jak dom)",
+          "schedule_offday": "Własny harmonogram w weekendy i święta",
+          "persons": "Osoby tego pokoju",
+          "arrival_sensors": "Odległość osób tego pokoju",
+          "comfort_temp": "Komfort (puste = dom)",
+          "eco_temp": "Eko (puste = dom)",
+          "away_temp": "Nieobecność (puste = dom)",
+          "trv_follow_boiler": "Zawory kopiują główny termostat",
+          "ac_power_sensors": "Czujniki mocy klimatyzatorów (opcjonalnie)",
+          "trv_calibrate": "Koryguj zawory czujnikiem pokoju",
+          "trv_exercise": "Otwieraj zawory całkowicie raz w tygodniu"
+        },
+        "data_description": {
+          "ac_power_sensors": "Inteligentne gniazdka lub liczniki z mocą klimatyzatorów w tym pokoju. HeatWise liczy ich energię i koszt, gdy grzeją.",
+          "trv_calibrate": "Z czujnikiem temperatury pokoju: zawór na grzejniku mierzy cieplej niż pokój i zamyka się za wcześnie. HeatWise przesuwa jego nastawę o różnicę (najwyżej 3 °C), aby pokój osiągnął cel. Wyłącz dla zaworu, który już używa czujnika pokoju (tryb czujnika zewnętrznego).",
+          "trv_exercise": "W poniedziałki o 10:00 przez 5 minut, żeby trzpienie zaworów się nie zablokowały, także latem.",
+          "schedule_offday": "Opcjonalne, z czujnikiem dnia roboczego. Gdy czujnik dnia roboczego jest wyłączony (weekend lub święto), używany jest zamiast tego ten harmonogram.",
+          "persons": "Opcjonalne. Powiąż osoby, które używają tego pokoju (np. dziecko na studiach): pokój przechodzi wtedy na nieobecność, na eko w pobliżu i nagrzewa się przy powrocie wyłącznie według ich obecności, niezależnie od tego, kto jeszcze jest w domu. Puste: pokój podąża za całym domem.",
+          "arrival_sensors": "Opcjonalne. Ich czujniki odległości Proximity, dla eko w pobliżu i nagrzewania przy powrocie. Limity są te z Inteligentnego startu."
+        }
+      },
+      "zone": {
+        "title": "Edytuj strefę",
+        "description": "Strefa potrzebuje co najmniej zaworów grzejnikowych lub klimatyzatora.",
+        "data": {
+          "zone_name": "Nazwa strefy",
+          "temp_sensor": "Czujnik temperatury pokoju",
+          "humidity_sensor": "Czujnik wilgotności pokoju",
+          "trvs": "Zawory grzejnikowe (TRV)",
+          "acs": "Klimatyzatory",
+          "window_sensors": "Czujniki okien",
+          "schedule_entity": "Własny harmonogram (puste = jak dom)",
+          "schedule_offday": "Własny harmonogram w weekendy i święta",
+          "persons": "Osoby tego pokoju",
+          "arrival_sensors": "Odległość osób tego pokoju",
+          "comfort_temp": "Komfort (puste = dom)",
+          "eco_temp": "Eko (puste = dom)",
+          "away_temp": "Nieobecność (puste = dom)",
+          "trv_follow_boiler": "Zawory kopiują główny termostat",
+          "ac_power_sensors": "Czujniki mocy klimatyzatorów (opcjonalnie)",
+          "trv_calibrate": "Koryguj zawory czujnikiem pokoju",
+          "trv_exercise": "Otwieraj zawory całkowicie raz w tygodniu"
+        },
+        "data_description": {
+          "ac_power_sensors": "Inteligentne gniazdka lub liczniki z mocą klimatyzatorów w tym pokoju. HeatWise liczy ich energię i koszt, gdy grzeją.",
+          "humidity_sensor": "Opcjonalne. Dzięki niemu HeatWise utrzymuje ten pokój w cieple przeciw pleśni, gdy wilgotność pozostaje wysoka.",
+          "trv_calibrate": "Z czujnikiem temperatury pokoju: zawór na grzejniku mierzy cieplej niż pokój i zamyka się za wcześnie. HeatWise przesuwa jego nastawę o różnicę (najwyżej 3 °C), aby pokój osiągnął cel. Wyłącz dla zaworu, który już używa czujnika pokoju (tryb czujnika zewnętrznego).",
+          "trv_exercise": "W poniedziałki o 10:00 przez 5 minut, żeby trzpienie zaworów się nie zablokowały, także latem.",
+          "schedule_offday": "Opcjonalne, z czujnikiem dnia roboczego. Gdy czujnik dnia roboczego jest wyłączony (weekend lub święto), używany jest zamiast tego ten harmonogram.",
+          "persons": "Opcjonalne. Powiąż osoby, które używają tego pokoju (np. dziecko na studiach): pokój przechodzi wtedy na nieobecność, na eko w pobliżu i nagrzewa się przy powrocie wyłącznie według ich obecności, niezależnie od tego, kto jeszcze jest w domu. Puste: pokój podąża za całym domem.",
+          "arrival_sensors": "Opcjonalne. Ich czujniki odległości Proximity, dla eko w pobliżu i nagrzewania przy powrocie. Limity są te z Inteligentnego startu."
+        }
+      },
+      "edit_zone": {
+        "title": "Edytuj strefę",
+        "data": {
+          "zone_id": "Strefa"
+        }
+      },
+      "remove_zone": {
+        "title": "Usuń strefę",
+        "data": {
+          "zone_id": "Strefa"
+        }
+      },
+      "equipment": {
+        "title": "Kocioł i klimatyzator",
+        "description": "Wszystko opcjonalne. Wartości są w karcie katalogowej lub na etykiecie energetycznej. Co zostawisz puste, HeatWise zastąpi średnią dla tego rodzaju urządzenia; możesz to uzupełnić później w Konfiguruj.",
+        "data": {
+          "boiler_model": "Model kotła",
+          "boiler_type": "Typ kotła",
+          "boiler_power_kw": "Maksymalna moc grzewcza (kW)",
+          "boiler_efficiency_pct": "Sprawność kotła z karty katalogowej (%)",
+          "ac_model": "Model klimatyzatora",
+          "ac_heat_w": "Moc grzewcza klimatyzatora (W)",
+          "ac_input_w": "Pobór mocy klimatyzatora przy grzaniu (W)",
+          "ac_energy_class": "Klasa energetyczna klimatyzatora (grzanie)"
+        },
+        "data_description": {
+          "boiler_model": "Tylko dla twojej pamięci, np. Beretta Quadra Green 25 CSI.",
+          "boiler_power_kw": "Ogrzewanie, nie ciepła woda. Daje pierwsze oszacowanie gazu na godzinę pracy palnika.",
+          "boiler_efficiency_pct": "Wartość przy pełnym obciążeniu względem Hi, np. 97,5. Kotły kondensacyjne pokazują ponad 100 % przy małym obciążeniu.",
+          "ac_heat_w": "Znamionowa moc grzewcza, np. 3399 W. Razem z poborem mocy daje sprawność klimatyzatora (COP).",
+          "ac_input_w": "Znamionowy pobór mocy przy grzaniu, np. 916 W.",
+          "ac_energy_class": "Używana tylko, gdy dwie wartości powyżej są puste."
+        }
+      },
+      "smart": {
+        "title": "Inteligentny start",
+        "description": "HeatWise uczy się, jak szybko nagrzewa się każdy pokój, i zaczyna grzać wcześniej, by było ciepło, gdy harmonogram przełączy się na komfort. Z czujnikami odległości integracji Proximity nagrzewa też dom, gdy ktoś wraca.",
+        "data": {
+          "preheat": "Zacznij wcześniej przed harmonogramem",
+          "preheat_max_minutes": "Zacznij najwyżej tyle wcześniej (minuty)",
+          "optimal_stop": "Zakończ wcześniej przed końcem komfortu",
+          "optimal_stop_max_minutes": "Zakończ najwyżej tyle wcześniej (minuty)",
+          "optimal_stop_margin": "Pokój może być na końcu o tyle poniżej komfortu",
+          "forecast_hours": "Patrz tyle godzin naprzód w prognozie",
+          "arrival_sensors": "Odległość do domu (czujniki Proximity)",
+          "arrival_km": "Nagrzewaj, gdy wracający jest bliżej niż (km)",
+          "nearby_km": "Nikogo w domu, ale ktoś bliżej niż (km): eko zamiast nieobecności",
+          "mould_protection": "Chroń przed pleśnią",
+          "mould_humidity": "Wysoka wilgotność od (%)",
+          "mould_hours": "Przez co najmniej (godziny)",
+          "mould_min_temp": "Wtedy utrzymuj pokój co najmniej w",
+          "ventilation_advice": "Powiedz mi, kiedy warto wietrzyć"
+        },
+        "data_description": {
+          "preheat": "Wymaga pomocnika Harmonogram. Dopóki HeatWise nie zmierzy nagrzewania, zakłada 1,5 °C na godzinę. Gdy tylko wie, jak szybko pokój stygnie, uczy się też, jak mocne jest jego ogrzewanie i ile czasu grzejniki potrzebują, zanim pokój zacznie się nagrzewać, więc w zimny dzień sam zaczyna wcześniej. Po każdym nagrzewaniu sprawdza, czy pokój był ciepły na czas, i się koryguje. Pokój z klimatyzatorem jest nagrzewany wcześniej tylko przez zawór grzejnika, nigdy klimatyzatorem.",
+          "optimal_stop": "Wymaga pomocnika Harmonogram i temperatury zewnętrznej. HeatWise uczy się, jak szybko stygnie każdy pokój, gdy nic go nie grzeje (ok. jeden dzień zwykłego używania), i dopiero wtedy robi to: jeśli pokój będzie wciąż dość ciepły na koniec komfortu, przechodzi wcześniej na eko. Jeśli pokój stygnie szybciej niż przewidywano, znów grzeje.",
+          "forecast_hours": "Wymaga prognozy pogody (strona Dom). 0: prognoza nie jest używana do wyboru kocioł/klimatyzator ani do wcześniejszego zatrzymania ogrzewania.",
+          "arrival_sensors": "Jeden na osobę, np. sensor.home_alex_distance. Czujnik kierunku z tego samego wpisu Proximity jest używany, jeśli istnieje.",
+          "mould_protection": "Wymaga czujników wilgotności w domu lub pokojach. Po godzinach wysokiej wilgotności HeatWise wysyła wiadomość, aby przewietrzyć, i nie pozwala, by pokój spadł poniżej wybranej temperatury, nawet gdy nikogo nie ma w domu. Kończy się, gdy wilgotność jest o 3 % niższa.",
+          "ventilation_advice": "Wymaga czujnika wilgotności zewnętrznej. Gdy pokój ma ponad 60 %, a powietrze na zewnątrz zawiera wyraźnie mniej wody, dostajesz wiadomość (najwyżej co 6 godzin, 8:00–22:00, gdy ktoś jest w domu).",
+          "nearby_km": "Używa czujników odległości powyżej. 0: wyłączone. Np. 5 km dla „gdzieś w mieście”: dom zostaje na eko i jest szybciej ciepły po powrocie."
+        }
+      },
+      "notify": {
+        "title": "Powiadomienia",
+        "description": "Wiadomości trafiają do wybranych usług powiadomień (aplikacja mobilna, Telegram, trwałe powiadomienie…).",
+        "data": {
+          "notify_targets": "Wyślij do",
+          "notify_window_targets": "Wysyłaj też alerty okien, wilgotności i wietrzenia do",
+          "notify_window": "Otwarte okno",
+          "notify_offline": "Termostat, zawór lub klimatyzator przestaje odpowiadać (15 min) lub nie przyjmuje temperatury",
+          "notify_battery": "Słaba bateria w zaworze, czujniku lub termostacie (poniżej 20 %)",
+          "weekly_report": "Raport tygodniowy w niedzielę o 19:00 (gaz, prąd, koszt)",
+          "monthly_report": "Raport miesięczny 1. dnia miesiąca o 19:00 (gaz kontra klimatyzator, koszt, oszczędność)",
+          "meter_reminder_days": "Przypominaj o odczycie licznika gazu co (dni)"
+        },
+        "data_description": {
+          "notify_window_targets": "Tylko wiadomości o oknach trafiają tutaj, np. na telefon innej osoby w domu. Odbiorcy powyżej dostają każdą wiadomość.",
+          "meter_reminder_days": "Wiadomość o 19:00, gdy przez tyle dni nie wpisano odczytu licznika gazu. 0: wyłączone."
+        }
+      }
+    },
+    "error": {
+      "zone_needs_device": "Dodaj co najmniej jeden zawór grzejnikowy lub klimatyzator."
+    }
+  },
+  "selector": {
+    "hybrid_mode": {
+      "options": {
+        "auto": "Automatycznie (najtańsze / temperatura zewnętrzna)",
+        "boiler_only": "Tylko kocioł",
+        "ac_only": "Tylko klimatyzator"
+      }
+    },
+    "boiler_type": {
+      "options": {
+        "condensing": "Kondensacyjny",
+        "conventional": "Tradycyjny (niekondensacyjny)",
+        "unknown": "Nie wiem"
+      }
+    },
+    "ac_energy_class": {
+      "options": {
+        "a3p": "A+++",
+        "a2p": "A++",
+        "a1p": "A+",
+        "a": "A",
+        "b": "B",
+        "unknown": "Nie wiem"
+      }
+    },
+    "language": {
+      "options": {
+        "auto": "Automatycznie (Home Assistant)",
+        "en": "English",
+        "ro": "Română",
+        "de": "Deutsch",
+        "fr": "Français",
+        "hu": "Magyar",
+        "it": "Italiano",
+        "es": "Español",
+        "pl": "Polski",
+        "nl": "Nederlands"
+      }
+    },
+    "fallback_mode": {
+      "options": {
+        "keep": "Zachowaj ostatnią temperaturę",
+        "temperature": "Stała temperatura",
+        "preset": "Tryb termostatu"
+      }
+    }
+  },
+  "entity": {
+    "climate": {
+      "heatwise": {
+        "state_attributes": {
+          "preset_mode": {
+            "state": {
+              "schedule": "Harmonogram",
+              "comfort": "Komfort",
+              "eco": "Eko",
+              "away": "Poza domem",
+              "boost": "Boost"
+            }
+          }
+        }
+      }
+    },
+    "sensor": {
+      "decision": {
+        "name": "Decyzja"
+      },
+      "boiler_target": {
+        "name": "Cel głównego termostatu"
+      },
+      "heat_source": {
+        "name": "Źródło ciepła",
+        "state": {
+          "boiler": "Kocioł",
+          "ac": "Klimatyzator"
+        }
+      },
+      "burner_runtime": {
+        "name": "Czas pracy palnika dziś"
+      },
+      "gas_today": {
+        "name": "Gaz dziś"
+      },
+      "gas_total": {
+        "name": "Gaz łącznie"
+      },
+      "gas_cost_today": {
+        "name": "Koszt gazu dziś"
+      },
+      "gas_rate": {
+        "name": "Gaz na godzinę palnika"
+      },
+      "gas_month": {
+        "name": "Gaz w tym miesiącu"
+      },
+      "gas_year": {
+        "name": "Gaz w tym roku"
+      },
+      "gas_cost_month": {
+        "name": "Koszt gazu w tym miesiącu"
+      },
+      "gas_cost_year": {
+        "name": "Koszt gazu w tym roku"
+      },
+      "ac_energy_today": {
+        "name": "Energia grzania klimatyzatorów dziś"
+      },
+      "ac_energy_month": {
+        "name": "Energia grzania klimatyzatorów w tym miesiącu"
+      },
+      "ac_energy_year": {
+        "name": "Energia grzania klimatyzatorów w tym roku"
+      },
+      "ac_cost_today": {
+        "name": "Koszt grzania klimatyzatorów dziś"
+      },
+      "ac_cost_month": {
+        "name": "Koszt grzania klimatyzatorów w tym miesiącu"
+      },
+      "ac_cost_year": {
+        "name": "Koszt grzania klimatyzatorów w tym roku"
+      },
+      "heating_cost_today": {
+        "name": "Koszt ogrzewania dziś"
+      },
+      "heating_cost_month": {
+        "name": "Koszt ogrzewania w tym miesiącu"
+      },
+      "heating_cost_year": {
+        "name": "Koszt ogrzewania w tym roku"
+      },
+      "hot_water_today": {
+        "name": "Gaz na ciepłą wodę dziś"
+      },
+      "hot_water_month": {
+        "name": "Gaz na ciepłą wodę w tym miesiącu"
+      },
+      "hot_water_year": {
+        "name": "Gaz na ciepłą wodę w tym roku"
+      },
+      "hot_water_cost_today": {
+        "name": "Koszt ciepłej wody dziś"
+      },
+      "hot_water_cost_month": {
+        "name": "Koszt ciepłej wody w tym miesiącu"
+      },
+      "hot_water_cost_year": {
+        "name": "Koszt ciepłej wody w tym roku"
+      },
+      "efficiency": {
+        "name": "Sprawność ogrzewania"
+      }
+    },
+    "binary_sensor": {
+      "burner_running": {
+        "name": "Palnik pracuje"
+      },
+      "anyone_home": {
+        "name": "Ktoś w domu"
+      }
+    },
+    "switch": {
+      "control": {
+        "name": "Sterowanie HeatWise"
+      },
+      "use_ac": {
+        "name": "Grzej klimatyzatorami"
+      }
+    },
+    "number": {
+      "gas_meter_reading": {
+        "name": "Odczyt licznika gazu"
+      }
+    },
+    "button": {
+      "send_report": {
+        "name": "Wyślij raport tygodniowy"
+      },
+      "send_monthly_report": {
+        "name": "Wyślij raport miesięczny"
+      }
+    }
+  },
+  "exceptions": {
+    "meter_negative": {
+      "message": "Stan licznika gazu nie może być ujemny."
+    },
+    "meter_too_low": {
+      "message": "Ten stan jest niższy niż ostatni odczyt ({last} m³). Sprawdź cyfry; nowy licznik zaczyna od dużo niższego stanu."
+    }
+  }
+}

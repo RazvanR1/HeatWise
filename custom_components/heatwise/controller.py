@@ -2743,7 +2743,7 @@ class HeatWiseController:
             if self.has_ac:
                 text += " · " + engine.explain(self.plan.source_reason, lang)
             if not self.control_enabled:
-                text += " · " + ("doar observă" if lang.startswith("ro") else "observing only")
+                text += " · " + engine.explain("observing", lang)
             return text
         zp = self.plan.zones.get(zone_id)
         return engine.explain(zp.reason, lang) if zp else None

@@ -378,7 +378,14 @@
       "options": {
         "auto": "Automatic (Home Assistant)",
         "en": "English",
-        "ro": "Română"
+        "ro": "Română",
+        "de": "Deutsch",
+        "fr": "Français",
+        "hu": "Magyar",
+        "it": "Italiano",
+        "es": "Español",
+        "pl": "Polski",
+        "nl": "Nederlands"
       }
     },
     "fallback_mode": {

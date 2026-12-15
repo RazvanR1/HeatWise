@@ -1,0 +1,543 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "HeatWise einrichten",
+        "description": "Nur der Name ist Pflicht. Alles andere ist optional und lässt sich später ändern.",
+        "data": {
+          "name": "Name",
+          "boiler_entity": "Hauptthermostat (Heizkessel)",
+          "house_temp_sensor": "Temperatursensor des Hauses",
+          "house_humidity_sensor": "Feuchtigkeitssensor",
+          "outdoor_sensor": "Außentemperatur (Sensor oder Wetter)",
+          "weather_entity": "Wettervorhersage (optional)",
+          "outdoor_humidity_sensor": "Außenfeuchtigkeitssensor",
+          "persons": "Personen",
+          "schedule_entity": "Zeitplan (an = Komfort, aus = Eco)",
+          "workday_sensor": "Arbeitstagsensor (Workday-Integration)",
+          "schedule_offday": "Zeitplan an Wochenenden und Feiertagen",
+          "window_sensors": "Fenstersensoren",
+          "comfort_temp": "Komforttemperatur",
+          "eco_temp": "Eco-Temperatur",
+          "away_temp": "Abwesenheitstemperatur",
+          "frost_temp": "Frostschutz",
+          "language": "Sprache der HeatWise-Texte",
+          "fallback_mode": "Wenn HeatWise nicht steuert",
+          "fallback_temp": "Ersatztemperatur",
+          "fallback_preset": "Ersatz-Voreinstellung",
+          "fallback_on_shutdown": "Auch beim Herunterfahren von Home Assistant"
+        },
+        "data_description": {
+          "boiler_entity": "Optional. Leer lassen für ein Haus, das nur mit Klimaanlagen heizt.",
+          "house_temp_sensor": "Optional. Ohne ihn wird der Messwert des Thermostats verwendet.",
+          "persons": "Optional. Ohne Personen nimmt HeatWise an, dass jemand zu Hause ist.",
+          "schedule_entity": "Optional. Ein Zeitplan-Helfer (Schedule) eignet sich am besten. Ohne ihn: Komfort, solange jemand zu Hause ist.",
+          "workday_sensor": "Ein binärer Sensor, der an Arbeitstagen an ist, z. B. binary_sensor.workday_sensor aus der Workday-Integration, die die Feiertage deines Landes kennt.",
+          "schedule_offday": "Optional, mit dem Arbeitstagsensor. Ist der Arbeitstagsensor aus (Wochenende oder Feiertag), wird stattdessen dieser Zeitplan verwendet.",
+          "language": "Automatisch folgt Home Assistant. Das Panel und die Entscheidungstexte verwenden diese Sprache.",
+          "house_humidity_sensor": "Optional. Damit hält HeatWise das Haus gegen Schimmel warm, wenn die Feuchtigkeit hoch bleibt.",
+          "outdoor_humidity_sensor": "Optional. Damit sagt dir HeatWise, wann Lüften das Haus trocknen würde.",
+          "weather_entity": "Eine Wetter-Entität mit stündlicher Vorhersage (z. B. Met.no). Smart Start verwendet dann die Temperatur, die zum Einschalten des Zeitplans erwartet wird, die Wahl zwischen Heizkessel und Klimaanlage berücksichtigt die nächsten Stunden, und mit einer Heizgrenze stoppt die Heizung, wenn die kommenden Stunden warm werden. Leer: eine als Außentemperatur gewählte Wetter-Entität wird verwendet.",
+          "fallback_mode": "Was das Hauptthermostat tut, wenn Home Assistant herunterfährt, die HeatWise-Steuerung ausgeschaltet oder HeatWise entfernt wird. Beibehalten: es bleibt auf der letzten Temperatur. Eine feste Temperatur oder eine Voreinstellung des Thermostats, etwa sein eigenes Programm. Ein Absturz von Home Assistant lässt sich nicht abfangen: dafür ist das eigene Programm des Thermostats das Sicherheitsnetz.",
+          "fallback_temp": "Verwendet mit „Eine feste Temperatur“.",
+          "fallback_preset": "Verwendet mit „Eine Voreinstellung des Thermostats“: ihr Name genau so, wie Home Assistant ihn zeigt, z. B. program oder eco. Wenn HeatWise wieder steuert, stellt es die vorherige Voreinstellung des Thermostats wieder her.",
+          "fallback_on_shutdown": "Aus: nur wenn die Steuerung ausgeschaltet oder HeatWise entfernt wird. An: auch bei jedem Herunterfahren, also auch bei jedem Neustart. In beiden Fällen setzt HeatWise das Thermostat zurück auf manuell, wenn es dieses in der Ersatz-Voreinstellung findet."
+        }
+      },
+      "equipment": {
+        "title": "Heizkessel und Klimaanlage",
+        "description": "Alles optional. Die Werte stehen im Datenblatt oder auf dem Energielabel. Was du leer lässt, ersetzt HeatWise durch einen Durchschnittswert für diese Geräteart; du kannst es später unter Konfigurieren ergänzen.",
+        "data": {
+          "boiler_model": "Kesselmodell",
+          "boiler_type": "Kesseltyp",
+          "boiler_power_kw": "Maximale Heizleistung (kW)",
+          "boiler_efficiency_pct": "Kesselwirkungsgrad laut Datenblatt (%)",
+          "ac_model": "Klimaanlagenmodell",
+          "ac_heat_w": "Heizleistung der Klimaanlage (W)",
+          "ac_input_w": "Leistungsaufnahme der Klimaanlage beim Heizen (W)",
+          "ac_energy_class": "Energieeffizienzklasse der Klimaanlage (Heizen)"
+        },
+        "data_description": {
+          "boiler_model": "Nur zur Erinnerung für dich, z. B. Beretta Quadra Green 25 CSI.",
+          "boiler_power_kw": "Heizung, nicht Warmwasser. Ergibt die erste Schätzung des Gases pro Brennerstunde.",
+          "boiler_efficiency_pct": "Der Volllastwert bezogen auf Hi, z. B. 97,5. Brennwertkessel zeigen bei Teillast mehr als 100 %.",
+          "ac_heat_w": "Nenn-Heizleistung, z. B. 3399 W. Zusammen mit der Leistungsaufnahme ergibt sie die Effizienz der Klimaanlage (COP).",
+          "ac_input_w": "Nenn-Leistungsaufnahme beim Heizen, z. B. 916 W.",
+          "ac_energy_class": "Nur verwendet, wenn die beiden Werte oben leer sind."
+        }
+      }
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "HeatWise",
+        "description": "Was möchtest du ändern?",
+        "menu_options": {
+          "house": "Haus",
+          "equipment": "Heizkessel und Klimaanlage",
+          "hybrid": "Klimaanlage und Preise",
+          "power": "Steckdose des Heizkessels",
+          "smart": "Smart Start (Vorheizen, Heimkommen)",
+          "notify": "Benachrichtigungen",
+          "add_zone": "Zone hinzufügen",
+          "edit_zone": "Zone bearbeiten",
+          "remove_zone": "Zone entfernen"
+        }
+      },
+      "house": {
+        "title": "Haus",
+        "data": {
+          "boiler_entity": "Hauptthermostat (Heizkessel)",
+          "house_temp_sensor": "Temperatursensor des Hauses",
+          "house_humidity_sensor": "Feuchtigkeitssensor",
+          "outdoor_sensor": "Außentemperatur (Sensor oder Wetter)",
+          "weather_entity": "Wettervorhersage (optional)",
+          "outdoor_humidity_sensor": "Außenfeuchtigkeitssensor",
+          "persons": "Personen",
+          "schedule_entity": "Zeitplan (an = Komfort, aus = Eco)",
+          "workday_sensor": "Arbeitstagsensor (Workday-Integration)",
+          "schedule_offday": "Zeitplan an Wochenenden und Feiertagen",
+          "window_sensors": "Fenstersensoren",
+          "comfort_temp": "Komforttemperatur",
+          "eco_temp": "Eco-Temperatur",
+          "away_temp": "Abwesenheitstemperatur",
+          "frost_temp": "Frostschutz",
+          "warm_off_threshold": "Heizen stoppen über dieser Außentemperatur",
+          "away_delay": "Abwesend nach (Minuten)",
+          "long_away_hours": "Lange Abwesenheit nach (Stunden)",
+          "long_away_temp": "Temperatur bei langer Abwesenheit",
+          "override_minutes": "Manuelle Änderungen behalten für (Minuten)",
+          "language": "Sprache der HeatWise-Texte",
+          "window_detect": "Offene Fenster an schnellem Temperaturabfall erkennen",
+          "window_drop": "Temperaturabfall, der ein Fenster bedeutet (Grad)",
+          "window_drop_minutes": "…innerhalb von (Minuten)",
+          "window_hold_minutes": "Heizung höchstens so lange absenken (Minuten)",
+          "valve_rooms_house_max": "Höchsttemperatur für den Rest des Hauses, wenn ein Ventilraum Wärme braucht",
+          "night_temp": "Nachttemperatur",
+          "night_start": "Nacht beginnt um",
+          "night_end": "Nacht endet um",
+          "morning_temp": "Morgentemperatur",
+          "morning_start": "Morgen beginnt um",
+          "morning_end": "Morgen endet um",
+          "fallback_mode": "Wenn HeatWise nicht steuert",
+          "fallback_temp": "Ersatztemperatur",
+          "fallback_preset": "Ersatz-Voreinstellung",
+          "fallback_on_shutdown": "Auch beim Herunterfahren von Home Assistant"
+        },
+        "data_description": {
+          "boiler_entity": "Optional. Leer lassen für ein Haus, das nur mit Klimaanlagen heizt.",
+          "house_temp_sensor": "Optional. Ohne ihn wird der Messwert des Thermostats verwendet.",
+          "persons": "Optional. Ohne Personen nimmt HeatWise an, dass jemand zu Hause ist.",
+          "schedule_entity": "Optional. Ein Zeitplan-Helfer (Schedule) eignet sich am besten. Ohne ihn: Komfort, solange jemand zu Hause ist.",
+          "workday_sensor": "Ein binärer Sensor, der an Arbeitstagen an ist, z. B. binary_sensor.workday_sensor aus der Workday-Integration, die die Feiertage deines Landes kennt.",
+          "schedule_offday": "Optional, mit dem Arbeitstagsensor. Ist der Arbeitstagsensor aus (Wochenende oder Feiertag), wird stattdessen dieser Zeitplan verwendet.",
+          "language": "Automatisch folgt Home Assistant. Das Panel und die Entscheidungstexte verwenden diese Sprache.",
+          "window_detect": "Funktioniert ohne Fenstersensoren. Verwendet nur Raumsensoren und das Wandthermostat, nie den Messwert eines Ventils oder einer Klimaanlage.",
+          "window_drop": "Ein geheizter Raum kühlt in 10 Minuten selten mehr als 0,3–0,5 °C ab; kalte Luft aus einem offenen Fenster viel mehr.",
+          "window_hold_minutes": "Die Heizung kommt früher zurück, sobald sich der Raum wieder erwärmt (Fenster geschlossen).",
+          "house_humidity_sensor": "Optional. Damit hält HeatWise das Haus gegen Schimmel warm, wenn die Feuchtigkeit hoch bleibt.",
+          "outdoor_humidity_sensor": "Optional. Damit sagt dir HeatWise, wann Lüften das Haus trocknen würde.",
+          "weather_entity": "Eine Wetter-Entität mit stündlicher Vorhersage (z. B. Met.no). Smart Start verwendet dann die Temperatur, die zum Einschalten des Zeitplans erwartet wird, die Wahl zwischen Heizkessel und Klimaanlage berücksichtigt die nächsten Stunden, und mit einer Heizgrenze stoppt die Heizung, wenn die kommenden Stunden warm werden. Leer: eine als Außentemperatur gewählte Wetter-Entität wird verwendet.",
+          "long_away_hours": "Nach so vielen Stunden ohne jemanden zu Hause wird das Haus weiter auf die Temperatur unten abgesenkt. Das Aufheizen, wenn jemand heimkommt, funktioniert weiterhin. 0: aus.",
+          "valve_rooms_house_max": "Ist ein Raum mit Heizkörperventil kalt, dreht HeatWise das Hauptthermostat hoch, damit der Kessel startet, und jeder Heizkörper ohne Ventil heizt mit. Mit einem Wert hier wird das Hauptthermostat nie darüber gedreht: der Ventilraum bleibt vielleicht etwas kühler, der Rest des Hauses wird nicht zu warm. Leer: keine Grenze.",
+          "night_temp": "Optional. Zwischen den beiden Uhrzeiten unten wird Eco auf diesen Wert abgesenkt. Leer: aus.",
+          "morning_temp": "Optional. Zwischen den beiden Uhrzeiten unten wird Komfort auf diesen Wert begrenzt, für einen kurzen Morgen vor dem Gehen. Leer: aus.",
+          "fallback_mode": "Was das Hauptthermostat tut, wenn Home Assistant herunterfährt, die HeatWise-Steuerung ausgeschaltet oder HeatWise entfernt wird. Beibehalten: es bleibt auf der letzten Temperatur. Eine feste Temperatur oder eine Voreinstellung des Thermostats, etwa sein eigenes Programm. Ein Absturz von Home Assistant lässt sich nicht abfangen: dafür ist das eigene Programm des Thermostats das Sicherheitsnetz.",
+          "fallback_temp": "Verwendet mit „Eine feste Temperatur“.",
+          "fallback_preset": "Verwendet mit „Eine Voreinstellung des Thermostats“: ihr Name genau so, wie Home Assistant ihn zeigt, z. B. program oder eco. Wenn HeatWise wieder steuert, stellt es die vorherige Voreinstellung des Thermostats wieder her.",
+          "fallback_on_shutdown": "Aus: nur wenn die Steuerung ausgeschaltet oder HeatWise entfernt wird. An: auch bei jedem Herunterfahren, also auch bei jedem Neustart. In beiden Fällen setzt HeatWise das Thermostat zurück auf manuell, wenn es dieses in der Ersatz-Voreinstellung findet."
+        }
+      },
+      "hybrid": {
+        "title": "Klimaanlage und Preise",
+        "description": "HeatWise wählt die günstigere Quelle, wenn beide Preise bekannt sind, sonst die Außentemperaturschwelle. Gas in m³ abgerechnet: 1 m³ ≈ 10,5 kWh.",
+        "data": {
+          "hybrid_mode": "Wärmequelle",
+          "ac_threshold": "Klimaanlage über dieser Außentemperatur verwenden (ohne Preise)",
+          "ac_min_outdoor": "Klimaanlage nie verwenden unter",
+          "ac_offset": "Sollwert der Klimaanlage über dem Ziel",
+          "gas_price_entity": "Gaspreis-Sensor (pro kWh)",
+          "gas_price": "Gaspreis pro kWh (ohne Sensor)",
+          "electricity_price_entity": "Strompreis-Sensor (pro kWh)",
+          "electricity_price": "Strompreis pro kWh (ohne Sensor)",
+          "boiler_while_ac": "Rest des Hauses, während die Klimaanlagen heizen",
+          "ac_start_below": "Klimaanlage so viel unter dem Ziel starten (Grad)",
+          "ac_stop_above": "Klimaanlage so viel über dem Ziel stoppen (Grad)",
+          "ac_once_per_period": "Einmal pro Zeitplanabschnitt mit der Klimaanlage heizen"
+        },
+        "data_description": {
+          "boiler_while_ac": "Was das Hauptthermostat hält, während die Klimaanlagen ihre Räume heizen. Leer: die Abwesenheitstemperatur. Nie mehr, als der Zeitplan des Hauses verlangt.",
+          "ac_start_below": "Die Klimaanlage startet, wenn der Raum so viel unter seinem Ziel liegt. Mindestens 0,3, damit sie nicht zu oft startet und stoppt.",
+          "ac_stop_above": "Die Klimaanlage stoppt, wenn der Raum sein Ziel plus diesen Wert erreicht. 0: sie stoppt genau beim Ziel.",
+          "ac_once_per_period": "Erreicht ein Raum sein Ziel, bleibt seine Klimaanlage bis zum nächsten Abschnitt seines Zeitplans aus (am nächsten Morgen oder Abend), auch wenn der Raum inzwischen abkühlt."
+        }
+      },
+      "power": {
+        "title": "Steckdose des Heizkessels",
+        "description": "Eine smarte Steckdose mit Leistungsmessung am Heizkessel zeigt, wann der Brenner läuft. Damit schätzt HeatWise auch den Gasverbrauch und seine Kosten.",
+        "data": {
+          "boiler_power_sensor": "Leistungssensor des Kessels",
+          "burner_threshold": "Brenner an über (W)",
+          "gas_meter_entity": "Gaszählerstand (optional)",
+          "gas_rate": "Gas pro Brennerstunde (m³/h)",
+          "gas_kwh_per_m3": "Energie in 1 m³ Gas (kWh)",
+          "gas_by_power": "Gas nach Steckdosenleistung zählen (Modulation)",
+          "split_hot_water": "Warmwasser getrennt zählen",
+          "flame_sensor": "Flammensensor (statt der Steckdose)",
+          "modulation_sensor": "Brennermodulation (%)",
+          "hot_water_sensor": "Warmwasser-Sensor",
+          "burner_from_thermostat": "Keine Steckdose und kein Flammensensor: das Thermostat verwenden"
+        },
+        "data_description": {
+          "gas_meter_entity": "Ein Sensor mit dem Zählerstand in m³, z. B. aus der Integration deines Gasversorgers oder von einem Impulszähler. HeatWise lernt aus jedem neuen Stand den echten Gasverbrauch pro Brennerstunde. Du kannst einen Stand auch jederzeit im HeatWise-Panel oder in der Entität Gaszählerstand eingeben.",
+          "gas_rate": "Startwert, bis HeatWise ihn vom Zähler lernt. Ein 24-kW-Kessel verbrennt bis etwa 2,5 m³/h.",
+          "gas_kwh_per_m3": "Steht auf der Gasrechnung (Brennwert); meist etwa 10–11 kWh.",
+          "gas_by_power": "Der Lüfter eines modulierenden Kessels zieht mehr Strom, wenn er mehr Gas verbrennt, daher zählt ein Brennen mit höherer Leistung mehr. Jeder Zählerstand korrigiert die Skala.",
+          "split_hot_water": "Für eine Kombitherme: Brennerzeit, während das Hauptthermostat keine Wärme anfordert, ist Warmwasser (Dusche, Hahn). Die Heizkosten lassen es dann weg. Benötigt das Hauptthermostat.",
+          "flame_sensor": "Ein binärer Sensor, der an ist, während der Brenner brennt, aus OpenTherm, ems-esp, ebusd oder der eigenen Integration des Kessels. Wird verwendet, wenn keine Steckdose da ist.",
+          "modulation_sensor": "Optional, aus denselben Quellen. Ein Brennen mit 80 % zählt mehr Gas als eines mit 30 %.",
+          "hot_water_sensor": "Optional. Ein binärer Sensor, der an ist, während der Kessel Trinkwasser erwärmt (OpenTherm, ems-esp, ebusd): das Warmwasser wird dann genau gezählt.",
+          "burner_from_thermostat": "Letzter Ausweg. Die Brennerzeit wird aus der Zeit genommen, in der das Hauptthermostat heizt. Ungenauer, und Warmwasser lässt sich nicht trennen."
+        }
+      },
+      "add_zone": {
+        "title": "Zone hinzufügen",
+        "description": "Eine Zone braucht mindestens Heizkörperventile oder eine Klimaanlage.",
+        "data": {
+          "zone_name": "Name der Zone",
+          "temp_sensor": "Raumtemperatursensor",
+          "trvs": "Heizkörperventile (TRV)",
+          "acs": "Klimaanlagen",
+          "window_sensors": "Fenstersensoren",
+          "schedule_entity": "Eigener Zeitplan (leer = wie das Haus)",
+          "schedule_offday": "Eigener Zeitplan an Wochenenden und Feiertagen",
+          "persons": "Personen dieses Raums",
+          "arrival_sensors": "Entfernung der Personen dieses Raums",
+          "comfort_temp": "Komfort (leer = Haus)",
+          "eco_temp": "Eco (leer = Haus)",
+          "away_temp": "Abwesend (leer = Haus)",
+          "trv_follow_boiler": "Ventile folgen dem Hauptthermostat",
+          "ac_power_sensors": "Leistungssensoren der Klimaanlagen (optional)",
+          "trv_calibrate": "Ventile mit dem Raumsensor korrigieren",
+          "trv_exercise": "Ventile einmal pro Woche ganz öffnen"
+        },
+        "data_description": {
+          "ac_power_sensors": "Smarte Steckdosen oder Zähler mit der Leistung der Klimaanlagen in diesem Raum. HeatWise zählt ihre Energie und Kosten, während sie heizen.",
+          "trv_calibrate": "Mit einem Raumtemperatursensor: ein Ventil am Heizkörper misst wärmer als der Raum und schließt zu früh. HeatWise verschiebt seinen Sollwert um die Differenz (höchstens 3 °C), damit der Raum das Ziel erreicht. Ausschalten für ein Ventil, das schon den Raumsensor nutzt (externer Sensor).",
+          "trv_exercise": "Montags um 10:00 für 5 Minuten, damit die Ventilstifte nicht festsitzen, auch im Sommer.",
+          "schedule_offday": "Optional, mit dem Arbeitstagsensor. Ist der Arbeitstagsensor aus (Wochenende oder Feiertag), wird stattdessen dieser Zeitplan verwendet.",
+          "persons": "Optional. Verknüpfe die Personen, die diesen Raum nutzen (z. B. ein Kind, das an der Uni ist): der Raum geht dann allein nach ihrer Anwesenheit auf Abwesend, auf Eco in der Nähe und heizt bei ihrer Heimkehr auf, egal wer sonst zu Hause ist. Leer: der Raum folgt dem ganzen Haus.",
+          "arrival_sensors": "Optional. Ihre Proximity-Entfernungssensoren, für Eco in der Nähe und das Aufheizen bei der Heimkehr. Die Grenzen sind die unter Smart Start."
+        }
+      },
+      "zone": {
+        "title": "Zone bearbeiten",
+        "description": "Eine Zone braucht mindestens Heizkörperventile oder eine Klimaanlage.",
+        "data": {
+          "zone_name": "Name der Zone",
+          "temp_sensor": "Raumtemperatursensor",
+          "humidity_sensor": "Raumfeuchtigkeitssensor",
+          "trvs": "Heizkörperventile (TRV)",
+          "acs": "Klimaanlagen",
+          "window_sensors": "Fenstersensoren",
+          "schedule_entity": "Eigener Zeitplan (leer = wie das Haus)",
+          "schedule_offday": "Eigener Zeitplan an Wochenenden und Feiertagen",
+          "persons": "Personen dieses Raums",
+          "arrival_sensors": "Entfernung der Personen dieses Raums",
+          "comfort_temp": "Komfort (leer = Haus)",
+          "eco_temp": "Eco (leer = Haus)",
+          "away_temp": "Abwesend (leer = Haus)",
+          "trv_follow_boiler": "Ventile folgen dem Hauptthermostat",
+          "ac_power_sensors": "Leistungssensoren der Klimaanlagen (optional)",
+          "trv_calibrate": "Ventile mit dem Raumsensor korrigieren",
+          "trv_exercise": "Ventile einmal pro Woche ganz öffnen"
+        },
+        "data_description": {
+          "ac_power_sensors": "Smarte Steckdosen oder Zähler mit der Leistung der Klimaanlagen in diesem Raum. HeatWise zählt ihre Energie und Kosten, während sie heizen.",
+          "humidity_sensor": "Optional. Damit hält HeatWise diesen Raum gegen Schimmel warm, wenn die Feuchtigkeit hoch bleibt.",
+          "trv_calibrate": "Mit einem Raumtemperatursensor: ein Ventil am Heizkörper misst wärmer als der Raum und schließt zu früh. HeatWise verschiebt seinen Sollwert um die Differenz (höchstens 3 °C), damit der Raum das Ziel erreicht. Ausschalten für ein Ventil, das schon den Raumsensor nutzt (externer Sensor).",
+          "trv_exercise": "Montags um 10:00 für 5 Minuten, damit die Ventilstifte nicht festsitzen, auch im Sommer.",
+          "schedule_offday": "Optional, mit dem Arbeitstagsensor. Ist der Arbeitstagsensor aus (Wochenende oder Feiertag), wird stattdessen dieser Zeitplan verwendet.",
+          "persons": "Optional. Verknüpfe die Personen, die diesen Raum nutzen (z. B. ein Kind, das an der Uni ist): der Raum geht dann allein nach ihrer Anwesenheit auf Abwesend, auf Eco in der Nähe und heizt bei ihrer Heimkehr auf, egal wer sonst zu Hause ist. Leer: der Raum folgt dem ganzen Haus.",
+          "arrival_sensors": "Optional. Ihre Proximity-Entfernungssensoren, für Eco in der Nähe und das Aufheizen bei der Heimkehr. Die Grenzen sind die unter Smart Start."
+        }
+      },
+      "edit_zone": {
+        "title": "Zone bearbeiten",
+        "data": {
+          "zone_id": "Zone"
+        }
+      },
+      "remove_zone": {
+        "title": "Zone entfernen",
+        "data": {
+          "zone_id": "Zone"
+        }
+      },
+      "equipment": {
+        "title": "Heizkessel und Klimaanlage",
+        "description": "Alles optional. Die Werte stehen im Datenblatt oder auf dem Energielabel. Was du leer lässt, ersetzt HeatWise durch einen Durchschnittswert für diese Geräteart; du kannst es später unter Konfigurieren ergänzen.",
+        "data": {
+          "boiler_model": "Kesselmodell",
+          "boiler_type": "Kesseltyp",
+          "boiler_power_kw": "Maximale Heizleistung (kW)",
+          "boiler_efficiency_pct": "Kesselwirkungsgrad laut Datenblatt (%)",
+          "ac_model": "Klimaanlagenmodell",
+          "ac_heat_w": "Heizleistung der Klimaanlage (W)",
+          "ac_input_w": "Leistungsaufnahme der Klimaanlage beim Heizen (W)",
+          "ac_energy_class": "Energieeffizienzklasse der Klimaanlage (Heizen)"
+        },
+        "data_description": {
+          "boiler_model": "Nur zur Erinnerung für dich, z. B. Beretta Quadra Green 25 CSI.",
+          "boiler_power_kw": "Heizung, nicht Warmwasser. Ergibt die erste Schätzung des Gases pro Brennerstunde.",
+          "boiler_efficiency_pct": "Der Volllastwert bezogen auf Hi, z. B. 97,5. Brennwertkessel zeigen bei Teillast mehr als 100 %.",
+          "ac_heat_w": "Nenn-Heizleistung, z. B. 3399 W. Zusammen mit der Leistungsaufnahme ergibt sie die Effizienz der Klimaanlage (COP).",
+          "ac_input_w": "Nenn-Leistungsaufnahme beim Heizen, z. B. 916 W.",
+          "ac_energy_class": "Nur verwendet, wenn die beiden Werte oben leer sind."
+        }
+      },
+      "smart": {
+        "title": "Smart Start",
+        "description": "HeatWise lernt, wie schnell sich jeder Raum aufwärmt, und beginnt früher zu heizen, damit es warm ist, wenn der Zeitplan auf Komfort schaltet. Mit Entfernungssensoren der Proximity-Integration heizt es das Haus auch auf, wenn jemand auf dem Heimweg ist.",
+        "data": {
+          "preheat": "Vor dem Zeitplan früher starten",
+          "preheat_max_minutes": "Höchstens so früh starten (Minuten)",
+          "optimal_stop": "Vor dem Ende von Komfort früher stoppen",
+          "optimal_stop_max_minutes": "Höchstens so früh stoppen (Minuten)",
+          "optimal_stop_margin": "Der Raum darf am Ende so viel unter Komfort liegen",
+          "forecast_hours": "So viele Stunden in der Vorhersage vorausschauen",
+          "arrival_sensors": "Entfernung nach Hause (Proximity-Sensoren)",
+          "arrival_km": "Aufheizen, wenn jemand auf dem Heimweg näher ist als (km)",
+          "nearby_km": "Niemand zu Hause, aber jemand näher als (km): Eco statt Abwesend",
+          "mould_protection": "Vor Schimmel schützen",
+          "mould_humidity": "Hohe Feuchtigkeit ab (%)",
+          "mould_hours": "Mindestens (Stunden)",
+          "mould_min_temp": "Dann den Raum mindestens halten auf",
+          "ventilation_advice": "Sag mir, wann ein guter Zeitpunkt zum Lüften ist"
+        },
+        "data_description": {
+          "preheat": "Benötigt einen Zeitplan-Helfer. Bis HeatWise ein Aufheizen gemessen hat, nimmt es 1,5 °C pro Stunde an. Sobald es weiß, wie schnell ein Raum abkühlt, lernt es auch, wie stark seine Heizung ist und wie lange die Heizkörper brauchen, bis sich der Raum erwärmt, und startet so an kalten Tagen von selbst früher. Nach jedem Aufheizen prüft es, ob der Raum rechtzeitig warm war, und korrigiert sich. Ein Raum mit Klimaanlage wird nur über sein Heizkörperventil früher gestartet, nie mit der Klimaanlage.",
+          "optimal_stop": "Benötigt einen Zeitplan-Helfer und eine Außentemperatur. HeatWise lernt, wie schnell jeder Raum abkühlt, während nichts heizt (etwa ein Tag normaler Nutzung), und erst dann tut es Folgendes: ist der Raum am Ende von Komfort noch warm genug, geht er früher auf Eco. Kühlt der Raum schneller ab als erwartet, heizt er wieder.",
+          "forecast_hours": "Benötigt eine Wettervorhersage (Seite Haus). 0: die Vorhersage wird weder für die Wahl Kessel/Klimaanlage noch zum frühen Stoppen der Heizung verwendet.",
+          "arrival_sensors": "Einer pro Person, z. B. sensor.home_alex_distance. Der Fahrtrichtungssensor desselben Proximity-Eintrags wird verwendet, wenn vorhanden.",
+          "mould_protection": "Benötigt Feuchtigkeitssensoren im Haus oder in den Räumen. Nach Stunden hoher Feuchtigkeit schickt HeatWise eine Nachricht zum Lüften und lässt den Raum nicht unter die gewählte Temperatur fallen, auch wenn niemand zu Hause ist. Es endet, wenn die Feuchtigkeit 3 % niedriger ist.",
+          "ventilation_advice": "Benötigt den Außenfeuchtigkeitssensor. Liegt ein Raum über 60 % und hält die Außenluft deutlich weniger Wasser, bekommst du eine Nachricht (höchstens alle 6 Stunden, 8:00–22:00, wenn jemand zu Hause ist).",
+          "nearby_km": "Verwendet die Entfernungssensoren oben. 0: aus. Z. B. 5 km für „irgendwo in der Stadt“: das Haus bleibt auf Eco und ist schneller warm, wenn du zurückkommst."
+        }
+      },
+      "notify": {
+        "title": "Benachrichtigungen",
+        "description": "Nachrichten gehen an die Benachrichtigungsdienste, die du wählst (die Mobile App, Telegram, dauerhafte Benachrichtigung…).",
+        "data": {
+          "notify_targets": "Senden an",
+          "notify_window_targets": "Fenster-, Feuchtigkeits- und Lüftungshinweise auch senden an",
+          "notify_window": "Fenster geöffnet",
+          "notify_offline": "Thermostat, Ventil oder Klimaanlage reagiert nicht mehr (15 min) oder übernimmt keine Temperatur",
+          "notify_battery": "Schwache Batterie an einem Ventil, Sensor oder Thermostat (unter 20 %)",
+          "weekly_report": "Wochenbericht am Sonntag um 19:00 (Gas, Strom, Kosten)",
+          "monthly_report": "Monatsbericht am 1. um 19:00 (Gas gegen Klimaanlage, Kosten, Ersparnis)",
+          "meter_reminder_days": "Erinnere mich alle (Tage), den Gaszähler abzulesen"
+        },
+        "data_description": {
+          "notify_window_targets": "Nur die Fenstermeldungen gehen hierhin, z. B. an das Handy einer anderen Person im Haus. Die Ziele oben bekommen jede Nachricht.",
+          "meter_reminder_days": "Eine Nachricht, wenn so viele Tage kein Gaszählerstand eingegeben wurde, um 19:00. 0: aus."
+        }
+      }
+    },
+    "error": {
+      "zone_needs_device": "Füge mindestens ein Heizkörperventil oder eine Klimaanlage hinzu."
+    }
+  },
+  "selector": {
+    "hybrid_mode": {
+      "options": {
+        "auto": "Automatisch (günstigste / Außentemperatur)",
+        "boiler_only": "Nur Heizkessel",
+        "ac_only": "Nur Klimaanlage"
+      }
+    },
+    "boiler_type": {
+      "options": {
+        "condensing": "Brennwert",
+        "conventional": "Konventionell (kein Brennwert)",
+        "unknown": "Weiß ich nicht"
+      }
+    },
+    "ac_energy_class": {
+      "options": {
+        "a3p": "A+++",
+        "a2p": "A++",
+        "a1p": "A+",
+        "a": "A",
+        "b": "B",
+        "unknown": "Weiß ich nicht"
+      }
+    },
+    "language": {
+      "options": {
+        "auto": "Automatisch (Home Assistant)",
+        "en": "English",
+        "ro": "Română",
+        "de": "Deutsch",
+        "fr": "Français",
+        "hu": "Magyar",
+        "it": "Italiano",
+        "es": "Español",
+        "pl": "Polski",
+        "nl": "Nederlands"
+      }
+    },
+    "fallback_mode": {
+      "options": {
+        "keep": "Letzte Temperatur beibehalten",
+        "temperature": "Eine feste Temperatur",
+        "preset": "Eine Voreinstellung des Thermostats"
+      }
+    }
+  },
+  "entity": {
+    "climate": {
+      "heatwise": {
+        "state_attributes": {
+          "preset_mode": {
+            "state": {
+              "schedule": "Zeitplan",
+              "comfort": "Komfort",
+              "eco": "Eco",
+              "away": "Abwesend",
+              "boost": "Boost"
+            }
+          }
+        }
+      }
+    },
+    "sensor": {
+      "decision": {
+        "name": "Entscheidung"
+      },
+      "boiler_target": {
+        "name": "Ziel des Hauptthermostats"
+      },
+      "heat_source": {
+        "name": "Wärmequelle",
+        "state": {
+          "boiler": "Heizkessel",
+          "ac": "Klimaanlage"
+        }
+      },
+      "burner_runtime": {
+        "name": "Brennerlaufzeit heute"
+      },
+      "gas_today": {
+        "name": "Gas heute"
+      },
+      "gas_total": {
+        "name": "Gas gesamt"
+      },
+      "gas_cost_today": {
+        "name": "Gaskosten heute"
+      },
+      "gas_rate": {
+        "name": "Gas pro Brennerstunde"
+      },
+      "gas_month": {
+        "name": "Gas diesen Monat"
+      },
+      "gas_year": {
+        "name": "Gas dieses Jahr"
+      },
+      "gas_cost_month": {
+        "name": "Gaskosten diesen Monat"
+      },
+      "gas_cost_year": {
+        "name": "Gaskosten dieses Jahr"
+      },
+      "ac_energy_today": {
+        "name": "Heizenergie Klimaanlage heute"
+      },
+      "ac_energy_month": {
+        "name": "Heizenergie Klimaanlage diesen Monat"
+      },
+      "ac_energy_year": {
+        "name": "Heizenergie Klimaanlage dieses Jahr"
+      },
+      "ac_cost_today": {
+        "name": "Heizkosten Klimaanlage heute"
+      },
+      "ac_cost_month": {
+        "name": "Heizkosten Klimaanlage diesen Monat"
+      },
+      "ac_cost_year": {
+        "name": "Heizkosten Klimaanlage dieses Jahr"
+      },
+      "heating_cost_today": {
+        "name": "Heizkosten heute"
+      },
+      "heating_cost_month": {
+        "name": "Heizkosten diesen Monat"
+      },
+      "heating_cost_year": {
+        "name": "Heizkosten dieses Jahr"
+      },
+      "hot_water_today": {
+        "name": "Warmwasser-Gas heute"
+      },
+      "hot_water_month": {
+        "name": "Warmwasser-Gas diesen Monat"
+      },
+      "hot_water_year": {
+        "name": "Warmwasser-Gas dieses Jahr"
+      },
+      "hot_water_cost_today": {
+        "name": "Warmwasserkosten heute"
+      },
+      "hot_water_cost_month": {
+        "name": "Warmwasserkosten diesen Monat"
+      },
+      "hot_water_cost_year": {
+        "name": "Warmwasserkosten dieses Jahr"
+      },
+      "efficiency": {
+        "name": "Heizeffizienz"
+      }
+    },
+    "binary_sensor": {
+      "burner_running": {
+        "name": "Brenner läuft"
+      },
+      "anyone_home": {
+        "name": "Jemand zu Hause"
+      }
+    },
+    "switch": {
+      "control": {
+        "name": "HeatWise-Steuerung"
+      },
+      "use_ac": {
+        "name": "Mit Klimaanlagen heizen"
+      }
+    },
+    "number": {
+      "gas_meter_reading": {
+        "name": "Gaszählerstand"
+      }
+    },
+    "button": {
+      "send_report": {
+        "name": "Wochenbericht senden"
+      },
+      "send_monthly_report": {
+        "name": "Monatsbericht senden"
+      }
+    }
+  },
+  "exceptions": {
+    "meter_negative": {
+      "message": "Der Gaszählerstand kann nicht negativ sein."
+    },
+    "meter_too_low": {
+      "message": "Dieser Stand ist niedriger als der letzte ({last} m³). Prüfe die Ziffern; ein neuer Zähler beginnt bei einem viel niedrigeren Stand."
+    }
+  }
+}

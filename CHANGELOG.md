@@ -17,6 +17,12 @@
 - On the 1st of every month at 19:00 a notification about the month that ended: gas for heating (and hot water apart, when it can be told), AC electricity, the total, how much the ACs saved (or cost more) against making the same heat with gas (from the AC's efficiency at the outdoor temperature of the time and the boiler's efficiency), and the cost per degree-day against the month before, so a colder month is not mistaken for a worse one
 - New option "Monthly report" (Notifications, on by default) and button "Send monthly report". The savings are counted from this version on, so the first report (1 January) has them only for the part of December after the update
 
+### Seven more languages
+
+- HeatWise now speaks German, French, Hungarian, Italian, Spanish, Polish and Dutch, besides English and Romanian: setup and options, entity names, the panel, the decision texts, the notifications and the weekly and monthly reports. Automatic follows Home Assistant's language; the language option lists all nine
+- Numbers in the reports use the decimal comma and thousands separator of the language, and month names their own form (e.g. "2026. november", "noviembre de 2026")
+- The new translations were not written by native speakers: corrections are welcome
+
 ## 1.5.0 - unreleased
 
 ### Rooms for their own people

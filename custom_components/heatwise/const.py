@@ -66,7 +66,7 @@ CONF_WINDOW_DROP = "window_drop"
 CONF_WINDOW_DROP_MINUTES = "window_drop_minutes"
 CONF_WINDOW_HOLD = "window_hold_minutes"
 LANG_AUTO = "auto"
-LANGUAGES = (LANG_AUTO, "en", "ro")
+LANGUAGES = (LANG_AUTO, "en", "ro", "de", "fr", "hu", "it", "es", "pl", "nl")
 
 # Smart start: preheat before the schedule, warm up when someone heads home
 CONF_PREHEAT = "preheat"
