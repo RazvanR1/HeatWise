@@ -91,6 +91,9 @@ const STR = {
     exercise: "Valve exercise",
     low_battery: "Low battery",
     batteries: "Batteries",
+    humidity: "Humidity",
+    dew_point: "dew point",
+    mould_risk: "mould risk",
     people: { home: "Home", arriving: "On the way home", nearby: "Nearby", away: "Away", unknown: "Unknown" },
     presets: { schedule: "Schedule", comfort: "Comfort", eco: "Eco", away: "Away", boost: "Boost" },
   },
@@ -184,6 +187,9 @@ const STR = {
     exercise: "Mișcare capete",
     low_battery: "Baterie descărcată",
     batteries: "Baterii",
+    humidity: "Umiditate",
+    dew_point: "punct de rouă",
+    mould_risk: "risc de mucegai",
     people: { home: "Acasă", arriving: "Vine spre casă", nearby: "Aproape", away: "Plecat", unknown: "Necunoscut" },
     presets: { schedule: "Program", comfort: "Confort", eco: "Eco", away: "Plecat", boost: "Boost" },
   },
@@ -277,6 +283,9 @@ const STR = {
     exercise: "Ventilbewegung",
     low_battery: "Batterie schwach",
     batteries: "Batterien",
+    humidity: "Feuchtigkeit",
+    dew_point: "Taupunkt",
+    mould_risk: "Schimmelgefahr",
     people: { home: "Zu Hause", arriving: "Auf dem Heimweg", nearby: "In der Nähe", away: "Unterwegs", unknown: "Unbekannt" },
     presets: { schedule: "Zeitplan", comfort: "Komfort", eco: "Eco", away: "Abwesend", boost: "Boost" },
   },
@@ -370,6 +379,9 @@ const STR = {
     exercise: "Dégommage des vannes",
     low_battery: "Pile faible",
     batteries: "Piles",
+    humidity: "Humidité",
+    dew_point: "point de rosée",
+    mould_risk: "risque de moisissure",
     people: { home: "À la maison", arriving: "Rentre", nearby: "Tout près", away: "Absent", unknown: "Inconnu" },
     presets: { schedule: "Planning", comfort: "Confort", eco: "Éco", away: "Absence", boost: "Boost" },
   },
@@ -463,6 +475,9 @@ const STR = {
     exercise: "Szelepmozgatás",
     low_battery: "Gyenge elem",
     batteries: "Elemek",
+    humidity: "Páratartalom",
+    dew_point: "harmatpont",
+    mould_risk: "penészveszély",
     people: { home: "Otthon", arriving: "Hazafelé tart", nearby: "A közelben", away: "Távol", unknown: "Ismeretlen" },
     presets: { schedule: "Ütemezés", comfort: "Komfort", eco: "Eco", away: "Távol", boost: "Boost" },
   },
@@ -556,6 +571,9 @@ const STR = {
     exercise: "Movimento valvole",
     low_battery: "Batteria scarica",
     batteries: "Batterie",
+    humidity: "Umidità",
+    dew_point: "punto di rugiada",
+    mould_risk: "rischio muffa",
     people: { home: "A casa", arriving: "Sta tornando", nearby: "Vicino", away: "Fuori", unknown: "Sconosciuto" },
     presets: { schedule: "Programma", comfort: "Comfort", eco: "Eco", away: "Assenza", boost: "Boost" },
   },
@@ -649,6 +667,9 @@ const STR = {
     exercise: "Ejercicio de válvulas",
     low_battery: "Batería baja",
     batteries: "Baterías",
+    humidity: "Humedad",
+    dew_point: "punto de rocío",
+    mould_risk: "riesgo de moho",
     people: { home: "En casa", arriving: "Volviendo a casa", nearby: "Cerca", away: "Fuera", unknown: "Desconocido" },
     presets: { schedule: "Horario", comfort: "Confort", eco: "Eco", away: "Ausente", boost: "Boost" },
   },
@@ -742,6 +763,9 @@ const STR = {
     exercise: "Ruszanie zaworów",
     low_battery: "Słaba bateria",
     batteries: "Baterie",
+    humidity: "Wilgotność",
+    dew_point: "punkt rosy",
+    mould_risk: "ryzyko pleśni",
     people: { home: "W domu", arriving: "Wraca do domu", nearby: "W pobliżu", away: "Poza domem", unknown: "Nieznane" },
     presets: { schedule: "Harmonogram", comfort: "Komfort", eco: "Eko", away: "Poza domem", boost: "Boost" },
   },
@@ -835,6 +859,9 @@ const STR = {
     exercise: "Kranen bewegen",
     low_battery: "Batterij bijna leeg",
     batteries: "Batterijen",
+    humidity: "Vochtigheid",
+    dew_point: "dauwpunt",
+    mould_risk: "schimmelrisico",
     people: { home: "Thuis", arriving: "Onderweg naar huis", nearby: "Dichtbij", away: "Weg", unknown: "Onbekend" },
     presets: { schedule: "Schema", comfort: "Comfort", eco: "Eco", away: "Afwezig", boost: "Boost" },
   },
@@ -1201,6 +1228,7 @@ class HeatWisePanel extends HTMLElement {
       ${this._section("chart", t.chart, `<div class="card chart-card">${this._renderChart()}</div>`)}
       ${this._renderUsage(h)}
       ${this._renderRuns(h)}
+      ${this._renderHumidity(h)}
       ${this._renderBatteries(h)}`;
   }
 
@@ -1540,6 +1568,24 @@ class HeatWisePanel extends HTMLElement {
 
   _tile(icon, label, value, extra = "") {
     return `<div class="stat"><ha-icon icon="${icon}"></ha-icon><div><div class="stat-label">${esc(label)}</div><div class="stat-val">${esc(value)}${extra}</div></div></div>`;
+  }
+
+  /* Humidity of the rooms HeatWise follows (heated or only watched), with the mould risk. */
+  _renderHumidity(h) {
+    const rooms = Object.entries(this._st(h.entities.decision)?.attributes?.humidity || {})
+      .filter(([, r]) => r && r.humidity !== null && r.humidity !== undefined);
+    if (!rooms.length) return "";
+    const t = this._t;
+    const chips = rooms.map(([name, r]) => {
+      const cls = r.risk ? "bad" : r.damp ? "warn" : "";
+      const icon = r.risk ? "mdi:water-percent-alert" : "mdi:water-percent";
+      const temp = r.temperature !== null && r.temperature !== undefined ? ` · ${fmtT(r.temperature)}` : "";
+      const title = r.dew_point !== null && r.dew_point !== undefined ? `${t.dew_point} ${fmtT(r.dew_point)}` : "";
+      return `<span class="bat hum ${cls}" title="${esc(title)}"><ha-icon icon="${icon}"></ha-icon>${esc(name)}<b>${Math.round(r.humidity)}%${temp}</b></span>`;
+    });
+    const risky = rooms.filter(([, r]) => r.risk).length;
+    return this._section("humidity", t.humidity, `<div class="card bats">${chips.join("")}</div>`,
+      risky ? `<span class="bad">${risky} ${esc(t.mould_risk)}</span>` : `${rooms.length}`);
   }
 
   _renderBatteries(h) {
@@ -1892,6 +1938,8 @@ const CSS = `
   .bat { display:inline-flex; align-items:center; gap:6px; font-size:13px; padding:4px 10px 4px 7px; border-radius:8px; background:var(--hw-soft); }
   .bat ha-icon { color:var(--hw-ok); }
   .bat b { font-weight:600; font-variant-numeric:tabular-nums; }
+  .bat.hum ha-icon { color:var(--info-color, #039be5); }
+  .bat.hum.warn ha-icon { color:var(--hw-warn); }
   .bat.bad ha-icon, .bat.bad b { color:var(--hw-bad); }
   .legend { display:flex; flex-wrap:wrap; gap:14px; font-size:13px; color:var(--secondary-text-color); margin-bottom:10px; }
   .lg { display:inline-flex; align-items:center; gap:6px; }

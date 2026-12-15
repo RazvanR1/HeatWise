@@ -19,6 +19,7 @@ from homeassistant.const import (
     STATE_UNKNOWN,
 )
 from homeassistant.core import Event, HomeAssistant, State, callback
+from homeassistant.helpers import area_registry as ar
 from homeassistant.helpers import device_registry as dr
 from homeassistant.helpers import entity_registry as er
 from homeassistant.helpers.dispatcher import async_dispatcher_send
@@ -102,6 +103,10 @@ from .const import (
     CONF_MOULD_HOURS,
     CONF_MOULD_RH,
     CONF_MOULD_TEMP,
+    CONF_MOULD_COLD,
+    CONF_HUMIDITY_WATCH,
+    DEFAULT_MOULD_COLD,
+    WATCH_PREFIX,
     CONF_HYBRID_MODE,
     CONF_LANGUAGE,
     CONF_NAME,
@@ -186,7 +191,6 @@ from .const import (
     HOT_WATER_GRACE_SECONDS,
     HOUSE_ZONE_ID,
     LANG_AUTO,
-    MOULD_HYSTERESIS,
     METER_SOURCE_MANUAL,
     METER_SOURCE_SENSOR,
     OFFLINE_MINUTES,
@@ -222,6 +226,9 @@ from .smart import (
     cool_rate,
     parse_forecast,
     rate_for,
+    airing_advice,
+    damp_reason,
+    dew_point,
     notify_text,
     rooms_to_air,
     weekly_report,
@@ -383,6 +390,10 @@ class HeatWiseController:
         self._preheat_until: dict[str, datetime] = {}
         self._humid_since: dict[str, datetime] = {}
         self.mould_risk: dict[str, bool] = {}
+        self.mould_reason: dict[str, str] = {}
+        # key (zone id or "watch:<humidity sensor>") -> what the panel and sensors show
+        self.humidity_view: dict[str, dict[str, Any]] = {}
+        self._watched: list[tuple[str, str, str | None]] | None = None
         self.air_rooms: list[str] = []
         self.runs: list[dict[str, Any]] = []
         self._hdd_at: datetime | None = None
@@ -591,6 +602,8 @@ class HeatWiseController:
                 self._humid_since[zid] = since
             if item.get("risk"):
                 self.mould_risk[zid] = True
+            if item.get("reason"):
+                self.mould_reason[zid] = item["reason"]
         self._vent_last = dt_util.parse_datetime(data.get("vent_last") or "")
         self._meter_reminded = dt_util.parse_datetime(data.get("meter_reminded") or "")
         self.runs = [r for r in data.get("runs", []) if isinstance(r, dict) and "device" in r]
@@ -746,6 +759,7 @@ class HeatWiseController:
                 zid: {
                     "since": self._humid_since[zid].isoformat() if zid in self._humid_since else None,
                     "risk": bool(self.mould_risk.get(zid)),
+                    "reason": self.mould_reason.get(zid),
                 }
                 for zid in set(self._humid_since) | {z for z, on in self.mould_risk.items() if on}
             },
@@ -1724,7 +1738,7 @@ class HeatWiseController:
             enabled=self.enabled.get(zone_id, True),
             preheat=preheat,
             coast=coast,
-            min_temp=self._mould_floor(zone_id, humidity),
+            min_temp=self._mould_floor(zone_id, humidity, room),
         )
 
     def _period_end(self, schedule: str | None) -> datetime:
@@ -1778,52 +1792,149 @@ class HeatWiseController:
         left = dt_util.as_utc(next_event) - dt_util.utcnow()
         return timedelta(0) <= left <= timedelta(minutes=AC_NO_START_MINUTES)
 
-    def _mould_floor(self, zone_id: str, sensor: str | None) -> float | None:
+    def _mould_floor(self, zone_id: str, sensor: str | None, room: float | None) -> float | None:
         """Keep a damp room warm: after hours of high humidity, never below a floor.
 
         A room heated only by air conditioners just gets the message: keeping it
-        warm would mean running an AC at night.
+        warm would mean running an AC at night. A room that is cold and damp
+        (but under the humidity limit) also just gets the message.
         """
         zone = self._zone(zone_id) if zone_id != HOUSE_ZONE_ID else None
         alert_only = bool(zone and zone.get(CONF_ZONE_ACS) and not zone.get(CONF_ZONE_TRVS))
+        reason = self._check_damp(zone_id, self.zone_name(zone_id), sensor, room, alert_only)
+        if reason != "humid" or alert_only:
+            return None
+        return float(self.config.get(CONF_MOULD_TEMP, DEFAULT_MOULD_TEMP))
+
+    def _forget_damp(self, key: str) -> None:
+        had = self._humid_since.pop(key, None), self.mould_risk.pop(key, None)
+        self.mould_reason.pop(key, None)
+        self.humidity_view.pop(key, None)
+        if any(had):
+            self._save()
+
+    def _check_damp(
+        self, key: str, name: str, sensor: str | None, temp: float | None, alert_only: bool
+    ) -> str | None:
+        """Follow how long a room stays damp; warn once when it is too long.
+
+        Returns the reason of a mould risk ("humid" or "cold"), None without one.
+        """
         if not sensor or not self.config.get(CONF_MOULD, True):
-            had = self._humid_since.pop(zone_id, None), self.mould_risk.pop(zone_id, None)
-            if any(had):
-                self._save()
+            self._forget_damp(key)
             return None
         rh = _float(self._state(sensor))
         limit = float(self.config.get(CONF_MOULD_RH, DEFAULT_MOULD_RH))
         hours = float(self.config.get(CONF_MOULD_HOURS, DEFAULT_MOULD_HOURS))
+        cold = float(self.config.get(CONF_MOULD_COLD, DEFAULT_MOULD_COLD))
         floor = float(self.config.get(CONF_MOULD_TEMP, DEFAULT_MOULD_TEMP))
         now = dt_util.utcnow()
-        if rh is not None:
-            if rh >= limit:
-                if zone_id not in self._humid_since:
-                    self._humid_since[zone_id] = now
-                    self._save()
-                since = self._humid_since[zone_id]
-                if not self.mould_risk.get(zone_id) and now - since >= timedelta(hours=hours):
-                    self.mould_risk[zone_id] = True
-                    self._save()
-                    self.hass.async_create_task(
-                        self.notify(
-                            notify_text("mould_title", self.language),
-                            notify_text(
-                                "mould_alert" if alert_only else "mould",
-                                self.language,
-                                rh=round(rh),
-                                zone=self.zone_name(zone_id),
-                                hours=f"{hours:g}",
-                                temp=self.format_temp(floor),
-                            ),
-                            self.config.get(CONF_NOTIFY_WINDOW_TARGETS, []),
-                        )
+        was = self.mould_reason.get(key) if key in self._humid_since else None
+        reason = damp_reason(temp, rh, limit, cold, was)
+        if reason is None:
+            if self._humid_since.pop(key, None) or self.mould_risk.get(key):
+                self._save()
+            self.mould_risk[key] = False
+            self.mould_reason.pop(key, None)
+        else:
+            if key not in self._humid_since:
+                self._humid_since[key] = now
+                self._save()
+            if reason != self.mould_reason.get(key):
+                self.mould_reason[key] = reason
+                self._save()
+            since = self._humid_since[key]
+            if not self.mould_risk.get(key) and now - since >= timedelta(hours=hours) and rh is not None:
+                self.mould_risk[key] = True
+                self._save()
+                advice = airing_advice(
+                    self.language, temp, rh, self._outdoor(),
+                    _float(self._state(self.config.get(CONF_OUTDOOR_HUMIDITY))), VENT_MIN_DIFF,
+                )
+                if reason == "cold":
+                    text = notify_text(
+                        "mould_cold", self.language, zone=name, hours=f"{hours:g}", rh=round(rh),
+                        temp_now=self.format_temp(temp) if temp is not None else "?", advice=advice,
                     )
-            elif rh < limit - MOULD_HYSTERESIS:
-                if self._humid_since.pop(zone_id, None) or self.mould_risk.get(zone_id):
-                    self._save()
-                self.mould_risk[zone_id] = False
-        return floor if self.mould_risk.get(zone_id) and not alert_only else None
+                else:
+                    text = notify_text(
+                        "mould_alert" if alert_only else "mould",
+                        self.language, rh=round(rh), zone=name, hours=f"{hours:g}",
+                        temp=self.format_temp(floor), advice=advice,
+                    )
+                self.hass.async_create_task(
+                    self.notify(
+                        notify_text("mould_title", self.language),
+                        text,
+                        self.config.get(CONF_NOTIFY_WINDOW_TARGETS, []),
+                    )
+                )
+        since = self._humid_since.get(key)
+        self.humidity_view[key] = {
+            "name": name,
+            "humidity": rh,
+            "temperature": temp,
+            "dew_point": round(dew_point(temp, rh), 1) if temp is not None and rh is not None else None,
+            "damp": reason,
+            "damp_hours": round((now - since).total_seconds() / 3600, 1) if since else 0.0,
+            "risk": bool(self.mould_risk.get(key)),
+        }
+        return reason if self.mould_risk.get(key) else None
+
+    def watched_rooms(self) -> list[tuple[str, str, str | None]]:
+        """Rooms HeatWise only watches for damp: (humidity sensor, room name, temperature sensor).
+
+        The name is the area of the sensor (or its device), the temperature
+        sensor is the one on the same device.
+        """
+        if self._watched is not None:
+            return self._watched
+        zone_sensors = {z.get(CONF_ZONE_HUMIDITY) for z in self.zones} | {self.config.get(CONF_HOUSE_HUMIDITY)}
+        ent_reg = er.async_get(self.hass)
+        dev_reg = dr.async_get(self.hass)
+        area_reg = ar.async_get(self.hass)
+        rooms: list[tuple[str, str, str | None]] = []
+        for eid in self.config.get(CONF_HUMIDITY_WATCH, []):
+            if eid in zone_sensors:
+                continue
+            entry = ent_reg.async_get(eid)
+            device = dev_reg.async_get(entry.device_id) if entry and entry.device_id else None
+            area_id = (entry.area_id if entry else None) or (device.area_id if device else None)
+            area = area_reg.async_get_area(area_id) if area_id else None
+            state = self.hass.states.get(eid)
+            name = (
+                (area.name if area else None)
+                or (device and (device.name_by_user or device.name))
+                or (state.attributes.get("friendly_name") if state else None)
+                or eid
+            )
+            temp_eid = None
+            if device is not None:
+                for other in er.async_entries_for_device(ent_reg, device.id):
+                    if other.domain == "sensor" and (
+                        other.device_class or other.original_device_class
+                    ) == "temperature":
+                        temp_eid = other.entity_id
+                        break
+            rooms.append((eid, name, temp_eid))
+        self._watched = rooms
+        return rooms
+
+    @callback
+    def _check_watched(self) -> None:
+        """Rooms that HeatWise does not heat, such as a kitchen or a bathroom."""
+        keys = set()
+        for eid, name, temp_eid in self.watched_rooms():
+            key = WATCH_PREFIX + eid
+            keys.add(key)
+            self._check_damp(key, name, eid, self._temp(self._state(temp_eid)), True)
+        for key in [k for k in self._humid_since if k.startswith(WATCH_PREFIX) and k not in keys]:
+            self._forget_damp(key)
+        for key in [k for k in self.humidity_view if k.startswith(WATCH_PREFIX) and k not in keys]:
+            self.humidity_view.pop(key, None)
+
+    def mould_risk_names(self) -> list[str]:
+        return [v["name"] for k, v in self.humidity_view.items() if v.get("risk")]
 
     # ------------------------------------------------------------ smart start
     def heat_rate(self, zone_id: str, outdoor: float | None = None) -> float:
@@ -2236,6 +2347,8 @@ class HeatWiseController:
             for zid, st in states.items()
             if not (st.window_open or st.window_detected)
         }
+        for eid, name, temp_eid in self.watched_rooms():
+            rooms.setdefault(name, (self._temp(self._state(temp_eid)), _float(self._state(eid))))
         names, outside, inside = rooms_to_air(
             rooms,
             self._outdoor(),
@@ -2533,6 +2646,7 @@ class HeatWiseController:
             self._learn_heat(zid)
             self._learn_cool(zid, states[zid])
         self._check_windows(states)
+        self._check_watched()
         self._check_ventilation(states)
         plan = engine.evaluate(house_cfg, zone_cfgs, states, house, self._hybrid())
         self._note_ac_done(plan, states)
@@ -2790,6 +2904,8 @@ class HeatWiseController:
                 for k, v in self._cool_sessions.items()
             },
             "air_rooms": self.air_rooms,
+            "humidity": {k: dict(v) for k, v in self.humidity_view.items()},
+            "watched_rooms": [list(r) for r in self.watched_rooms()],
             "arrival": {
                 "until": self.arrival.until.isoformat() if self.arrival.until else None,
                 "who": self.arrival.who,

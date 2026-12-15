@@ -314,6 +314,8 @@
           "mould_humidity": "Umidità alta da (%)",
           "mould_hours": "Per almeno (ore)",
           "mould_min_temp": "Poi tieni la stanza almeno a",
+          "mould_cold_temp": "Una stanza fredda è a rischio sotto",
+          "humidity_watch": "Controlla anche queste stanze (sensori di umidità)",
           "ventilation_advice": "Dimmi quando è il momento giusto per arieggiare"
         },
         "data_description": {
@@ -322,6 +324,8 @@
           "forecast_hours": "Richiede le previsioni meteo (pagina Casa). 0: le previsioni non si usano né per scegliere caldaia o condizionatore né per fermare prima il riscaldamento.",
           "arrival_sensors": "Uno per persona, ad es. sensor.home_alex_distance. Si usa anche il sensore di direzione della stessa voce Proximity, se presente.",
           "mould_protection": "Richiede sensori di umidità nella casa o nelle stanze. Dopo ore di umidità alta HeatWise manda un messaggio per arieggiare e non lascia scendere la stanza sotto la temperatura scelta, anche quando non c'è nessuno. Termina quando l'umidità è più bassa del 3 %.",
+          "mould_cold_temp": "Sotto questa temperatura una stanza conta come umida già al 5 % sotto il limite di umidità: le sue pareti sono fredde e la muffa nasce lì per prima. In questo caso HeatWise manda solo un messaggio, senza scaldare di più.",
+          "humidity_watch": "Sensori di umidità di stanze che HeatWise non scalda, come la cucina o un bagno. Ricevono gli stessi messaggi e un sensore Rischio muffa. Il nome viene dall'area del sensore, la temperatura da un sensore dello stesso dispositivo.",
           "ventilation_advice": "Richiede il sensore di umidità esterna. Quando una stanza supera il 60 % e l'aria esterna contiene molta meno acqua, ricevi un messaggio (al massimo ogni 6 ore, 8:00–22:00, quando qualcuno è in casa).",
           "nearby_km": "Usa i sensori di distanza qui sopra. 0: spento. Ad es. 5 km per «da qualche parte in città»: la casa resta in eco ed è calda prima quando torni."
         }
@@ -508,6 +512,12 @@
       },
       "anyone_home": {
         "name": "Qualcuno in casa"
+      },
+      "mould_risk": {
+        "name": "Rischio muffa"
+      },
+      "mould_risk_room": {
+        "name": "Rischio muffa {room}"
       }
     },
     "switch": {

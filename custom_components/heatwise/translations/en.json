@@ -314,6 +314,8 @@
           "mould_humidity": "High humidity from (%)",
           "mould_hours": "For at least (hours)",
           "mould_min_temp": "Then keep the room at least",
+          "mould_cold_temp": "A cold room is at risk below",
+          "humidity_watch": "Also watch these rooms (humidity sensors)",
           "ventilation_advice": "Tell me when it is a good time to air"
         },
         "data_description": {
@@ -322,6 +324,8 @@
           "forecast_hours": "Needs a weather forecast (House page). 0: the forecast is not used for the boiler or AC choice or to stop the heating early.",
           "arrival_sensors": "One per person, e.g. sensor.home_alex_distance. The direction-of-travel sensor of the same Proximity entry is used when present.",
           "mould_protection": "Needs humidity sensors on the house or the rooms. After hours of high humidity HeatWise sends a message to air the room and does not let it drop below the temperature you choose, even when nobody is home. It ends when the humidity is 3 % lower.",
+          "mould_cold_temp": "Below this temperature a room counts as damp already at 5 % under the humidity limit: its walls are cold and mould grows there first. For this HeatWise only sends a message, it does not heat more.",
+          "humidity_watch": "Humidity sensors of rooms HeatWise does not heat, such as the kitchen or a bathroom. They get the same messages and a Mould risk sensor. The name comes from the sensor's area, the temperature from a sensor on the same device.",
           "ventilation_advice": "Needs the outdoor humidity sensor. When a room is above 60 % and the outside air holds clearly less water, you get a message (at most every 6 hours, 8:00–22:00, when someone is home).",
           "nearby_km": "Uses the distance sensors above. 0: off. E.g. 5 km for \"somewhere in town\": the house stays at eco and is warm sooner when you come back."
         }
@@ -508,6 +512,12 @@
       },
       "anyone_home": {
         "name": "Anyone home"
+      },
+      "mould_risk": {
+        "name": "Mould risk"
+      },
+      "mould_risk_room": {
+        "name": "Mould risk {room}"
       }
     },
     "switch": {

@@ -314,6 +314,8 @@
           "mould_humidity": "Wysoka wilgotność od (%)",
           "mould_hours": "Przez co najmniej (godziny)",
           "mould_min_temp": "Wtedy utrzymuj pokój co najmniej w",
+          "mould_cold_temp": "Zimny pokój jest zagrożony poniżej",
+          "humidity_watch": "Obserwuj też te pokoje (czujniki wilgotności)",
           "ventilation_advice": "Powiedz mi, kiedy warto wietrzyć"
         },
         "data_description": {
@@ -322,6 +324,8 @@
           "forecast_hours": "Wymaga prognozy pogody (strona Dom). 0: prognoza nie jest używana do wyboru kocioł/klimatyzator ani do wcześniejszego zatrzymania ogrzewania.",
           "arrival_sensors": "Jeden na osobę, np. sensor.home_alex_distance. Czujnik kierunku z tego samego wpisu Proximity jest używany, jeśli istnieje.",
           "mould_protection": "Wymaga czujników wilgotności w domu lub pokojach. Po godzinach wysokiej wilgotności HeatWise wysyła wiadomość, aby przewietrzyć, i nie pozwala, by pokój spadł poniżej wybranej temperatury, nawet gdy nikogo nie ma w domu. Kończy się, gdy wilgotność jest o 3 % niższa.",
+          "mould_cold_temp": "Poniżej tej temperatury pokój uznaje się za wilgotny już 5 % pod progiem wilgotności: jego ściany są zimne i tam najpierw rośnie pleśń. Wtedy HeatWise tylko wysyła wiadomość, nie grzeje mocniej.",
+          "humidity_watch": "Czujniki wilgotności pokoi, których HeatWise nie ogrzewa, np. kuchni lub łazienki. Dostają te same wiadomości i czujnik Ryzyko pleśni. Nazwa pochodzi z obszaru czujnika, temperatura z czujnika na tym samym urządzeniu.",
           "ventilation_advice": "Wymaga czujnika wilgotności zewnętrznej. Gdy pokój ma ponad 60 %, a powietrze na zewnątrz zawiera wyraźnie mniej wody, dostajesz wiadomość (najwyżej co 6 godzin, 8:00–22:00, gdy ktoś jest w domu).",
           "nearby_km": "Używa czujników odległości powyżej. 0: wyłączone. Np. 5 km dla „gdzieś w mieście”: dom zostaje na eko i jest szybciej ciepły po powrocie."
         }
@@ -508,6 +512,12 @@
       },
       "anyone_home": {
         "name": "Ktoś w domu"
+      },
+      "mould_risk": {
+        "name": "Ryzyko pleśni"
+      },
+      "mould_risk_room": {
+        "name": "Ryzyko pleśni {room}"
       }
     },
     "switch": {

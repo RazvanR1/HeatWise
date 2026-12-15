@@ -24,6 +24,8 @@ from .const import (
     HEAT_SAMPLES_MIN,
     HEAT_SAMPLES_SPREAD,
     HEAT_SLOPE_MAX,
+    MOULD_COLD_RH_MARGIN,
+    MOULD_HYSTERESIS,
     WINDOW_CLOSED_RISE,
     WINDOW_MIN_OPEN_MINUTES,
 )
@@ -105,6 +107,60 @@ def absolute_humidity(temp: float, rh: float) -> float:
     """Grams of water per m³ of air at ``temp`` °C and ``rh`` % relative humidity."""
     saturation = 6.112 * math.exp(17.67 * temp / (temp + 243.5))  # hPa
     return saturation * rh * 2.1674 / (273.15 + temp)
+
+
+def dew_point(temp: float, rh: float) -> float:
+    """Dew point (°C) of air at ``temp`` °C and ``rh`` % (Magnus formula)."""
+    gamma = math.log(max(rh, 1.0) / 100) + 17.62 * temp / (243.12 + temp)
+    return 243.12 * gamma / (17.62 - gamma)
+
+
+def damp_reason(
+    temp: float | None, rh: float | None, limit: float, cold: float, was: str | None
+) -> str | None:
+    """Why a room is damp: "humid" (over the limit), "cold" (cold and nearly as humid) or None.
+
+    ``was`` is the reason so far: a damp room stays damp until the humidity is
+    clearly lower (or the room clearly warmer), so the state does not flicker.
+    """
+    if rh is None:
+        return was
+    slack = MOULD_HYSTERESIS if was else 0.0
+    if rh >= limit - (slack if was == "humid" else 0.0):
+        return "humid"
+    if temp is not None and temp < cold + (1.0 if was else 0.0) and rh >= limit - MOULD_COLD_RH_MARGIN - slack:
+        return "cold"
+    return None
+
+
+def airing_minutes(outdoor: float | None) -> int:
+    """How long a wide-open window needs: short when it is cold outside."""
+    if outdoor is None:
+        return 10
+    if outdoor < 0:
+        return 5
+    if outdoor < 10:
+        return 10
+    return 15
+
+
+def airing_advice(
+    lang: str,
+    temp: float | None,
+    rh: float | None,
+    outdoor_temp: float | None,
+    outdoor_rh: float | None,
+    min_diff: float,
+) -> str:
+    """One sentence on airing: now, later (the air outside is as damp), or just how long."""
+    minutes = airing_minutes(outdoor_temp)
+    if None in (temp, rh, outdoor_temp, outdoor_rh):
+        return notify_text("air_any", lang, minutes=minutes)
+    inside = absolute_humidity(temp, rh)
+    outside = absolute_humidity(outdoor_temp, outdoor_rh)
+    if inside - outside >= min_diff:
+        return notify_text("air_now", lang, minutes=minutes)
+    return notify_text("air_later", lang)
 
 
 def rooms_to_air(
@@ -399,8 +455,8 @@ MESSAGES = {
         "battery_title": "HeatWise: low battery",
         "battery": "{device}: the battery is low ({level}). Change it soon.",
         "mould_title": "HeatWise: high humidity",
-        "mould": "Humidity has been {rh}% in {zone} for {hours} h. Air the room for 5–10 minutes with the window wide open. It will not drop below {temp} until the humidity is down.",
-        "mould_alert": "Humidity has been {rh}% in {zone} for {hours} h. Air the room for 5–10 minutes with the window wide open.",
+        "mould": "Humidity has been {rh}% in {zone} for {hours} h. {advice} The room will not drop below {temp} until the humidity is down.",
+        "mould_alert": "Humidity has been {rh}% in {zone} for {hours} h. {advice}",
         "vent_title": "HeatWise: good time to air",
         "vent": "The air outside is drier ({out} g/m³ of water against {inside} g/m³ in {zones}). Open the windows wide for 5–10 minutes, then close them.",
         "meter_title": "HeatWise: gas meter reading",
@@ -427,6 +483,10 @@ MESSAGES = {
         "month_empty": "No heating counted in {month}.",
         "restore_title": "HeatWise: thermostat preset",
         "restore": "{device} is still in the {preset} preset from while HeatWise was not in charge, and HeatWise cannot tell which preset it had before. Choose its preset on the thermostat: HeatWise leaves it as it is.",
+        "mould_cold": "{zone} has been cold and damp for {hours} h ({temp_now}, {rh}% humidity): mould can grow on the cold walls. {advice} Keeping the room a little warmer helps too.",
+        "air_now": "The air outside is drier now: air the room for {minutes} minutes with the window wide open, then close it.",
+        "air_later": "The air outside is damp now, so airing helps little: warm the room a little or run a dehumidifier. HeatWise will tell you when it is a good time to air.",
+        "air_any": "Air the room for {minutes} minutes with the window wide open, then close it.",
     },
     "ro": {
         "window_title": "HeatWise: fereastră deschisă",
@@ -442,8 +502,8 @@ MESSAGES = {
         "battery_title": "HeatWise: baterie descărcată",
         "battery": "{device}: bateria e pe terminate ({level}). Schimb-o curând.",
         "mould_title": "HeatWise: umiditate mare",
-        "mould": "Umiditatea e {rh}% în {zone} de {hours} h. Aerisește 5–10 minute cu geamul larg deschis. Camera nu coboară sub {temp} până scade umiditatea.",
-        "mould_alert": "Umiditatea e {rh}% în {zone} de {hours} h. Aerisește 5–10 minute cu geamul larg deschis.",
+        "mould": "Umiditatea e {rh}% în {zone} de {hours} h. {advice} Camera nu coboară sub {temp} până scade umiditatea.",
+        "mould_alert": "Umiditatea e {rh}% în {zone} de {hours} h. {advice}",
         "vent_title": "HeatWise: e momentul să aerisești",
         "vent": "Aerul de afară e mai uscat ({out} g/m³ apă față de {inside} g/m³ în {zones}). Deschide geamurile larg 5–10 minute, apoi închide-le.",
         "meter_title": "HeatWise: indexul de gaz",
@@ -470,6 +530,10 @@ MESSAGES = {
         "month_empty": "Nicio încălzire numărată în {month}.",
         "restore_title": "HeatWise: presetarea termostatului",
         "restore": "{device} a rămas pe presetarea {preset}, pusă cât HeatWise nu a controlat încălzirea, iar HeatWise nu știe ce presetare avea înainte. Alege presetarea din termostat: HeatWise o lasă cum e.",
+        "mould_cold": "{zone} e rece și umedă de {hours} h ({temp_now}, umiditate {rh}%): pe pereții reci poate apărea mucegai. {advice} Ajută și să ții camera puțin mai caldă.",
+        "air_now": "Aerul de afară e mai uscat acum: aerisește camera {minutes} minute cu geamul larg deschis, apoi închide-l.",
+        "air_later": "Aerul de afară e umed acum, deci aerisirea ajută puțin: încălzește puțin camera sau pornește un dezumidificator. HeatWise îți spune când e un moment bun de aerisit.",
+        "air_any": "Aerisește camera {minutes} minute cu geamul larg deschis, apoi închide-l.",
     },
     "de": {
         "window_title": "HeatWise: Fenster offen",
@@ -485,8 +549,8 @@ MESSAGES = {
         "battery_title": "HeatWise: Batterie schwach",
         "battery": "{device}: die Batterie ist schwach ({level}). Bald wechseln.",
         "mould_title": "HeatWise: hohe Feuchtigkeit",
-        "mould": "Die Feuchtigkeit liegt seit {hours} h bei {rh} % in {zone}. Lüfte den Raum 5–10 Minuten mit weit offenem Fenster. Er fällt nicht unter {temp}, bis die Feuchtigkeit gesunken ist.",
-        "mould_alert": "Die Feuchtigkeit liegt seit {hours} h bei {rh} % in {zone}. Lüfte den Raum 5–10 Minuten mit weit offenem Fenster.",
+        "mould": "Die Feuchtigkeit liegt seit {hours} h bei {rh} % in {zone}. {advice} Der Raum fällt nicht unter {temp}, bis die Feuchtigkeit gesunken ist.",
+        "mould_alert": "Die Feuchtigkeit liegt seit {hours} h bei {rh} % in {zone}. {advice}",
         "vent_title": "HeatWise: gute Zeit zum Lüften",
         "vent": "Die Luft draußen ist trockener ({out} g/m³ Wasser gegen {inside} g/m³ in {zones}). Öffne die Fenster 5–10 Minuten weit und schließe sie dann.",
         "meter_title": "HeatWise: Gaszählerstand",
@@ -513,6 +577,10 @@ MESSAGES = {
         "month_empty": "Im {month} keine Heizung gezählt.",
         "restore_title": "HeatWise: Voreinstellung des Thermostats",
         "restore": "{device} ist noch in der Voreinstellung {preset} aus der Zeit, als HeatWise nicht gesteuert hat, und HeatWise weiß nicht, welche Voreinstellung es vorher hatte. Wähle die Voreinstellung am Thermostat: HeatWise lässt sie, wie sie ist.",
+        "mould_cold": "{zone} ist seit {hours} h kalt und feucht ({temp_now}, {rh} % Feuchtigkeit): An den kalten Wänden kann Schimmel wachsen. {advice} Den Raum etwas wärmer zu halten hilft auch.",
+        "air_now": "Die Luft draußen ist jetzt trockener: Lüfte den Raum {minutes} Minuten mit weit offenem Fenster und schließe es dann.",
+        "air_later": "Die Luft draußen ist gerade feucht, Lüften hilft wenig: Heize den Raum etwas mehr oder nutze einen Luftentfeuchter. HeatWise sagt dir, wann Lüften sich lohnt.",
+        "air_any": "Lüfte den Raum {minutes} Minuten mit weit offenem Fenster und schließe es dann.",
     },
     "fr": {
         "window_title": "HeatWise : fenêtre ouverte",
@@ -528,8 +596,8 @@ MESSAGES = {
         "battery_title": "HeatWise : pile faible",
         "battery": "{device} : la pile est faible ({level}). Changez-la bientôt.",
         "mould_title": "HeatWise : humidité élevée",
-        "mould": "L'humidité est à {rh} % dans {zone} depuis {hours} h. Aérez 5 à 10 minutes, fenêtre grande ouverte. La pièce ne descendra pas sous {temp} tant que l'humidité n'aura pas baissé.",
-        "mould_alert": "L'humidité est à {rh} % dans {zone} depuis {hours} h. Aérez 5 à 10 minutes, fenêtre grande ouverte.",
+        "mould": "L'humidité est à {rh} % dans {zone} depuis {hours} h. {advice} La pièce ne descendra pas sous {temp} tant que l'humidité n'aura pas baissé.",
+        "mould_alert": "L'humidité est à {rh} % dans {zone} depuis {hours} h. {advice}",
         "vent_title": "HeatWise : bon moment pour aérer",
         "vent": "L'air extérieur est plus sec ({out} g/m³ d'eau contre {inside} g/m³ dans {zones}). Ouvrez grand les fenêtres 5 à 10 minutes, puis refermez-les.",
         "meter_title": "HeatWise : relevé du compteur de gaz",
@@ -556,6 +624,10 @@ MESSAGES = {
         "month_empty": "Aucun chauffage compté en {month}.",
         "restore_title": "HeatWise : préréglage du thermostat",
         "restore": "{device} est toujours sur le préréglage {preset} mis pendant que HeatWise ne pilotait pas, et HeatWise ne sait pas quel préréglage il avait avant. Choisissez son préréglage sur le thermostat : HeatWise le laisse tel quel.",
+        "mould_cold": "{zone} est froide et humide depuis {hours} h ({temp_now}, {rh} % d'humidité) : la moisissure peut se former sur les murs froids. {advice} Garder la pièce un peu plus chaude aide aussi.",
+        "air_now": "L'air extérieur est plus sec maintenant : aérez la pièce {minutes} minutes, fenêtre grande ouverte, puis refermez.",
+        "air_later": "L'air extérieur est humide en ce moment, aérer aide peu : chauffez un peu plus la pièce ou utilisez un déshumidificateur. HeatWise vous dira quand il est bon d'aérer.",
+        "air_any": "Aérez la pièce {minutes} minutes, fenêtre grande ouverte, puis refermez.",
     },
     "hu": {
         "window_title": "HeatWise: nyitott ablak",
@@ -571,8 +643,8 @@ MESSAGES = {
         "battery_title": "HeatWise: gyenge elem",
         "battery": "{device}: az elem gyenge ({level}). Cseréld hamarosan.",
         "mould_title": "HeatWise: magas páratartalom",
-        "mould": "A páratartalom {hours} órája {rh} % itt: {zone}. Szellőztess 5–10 percig tárt ablakkal. A szoba nem megy {temp} alá, amíg a páratartalom nem csökken.",
-        "mould_alert": "A páratartalom {hours} órája {rh} % itt: {zone}. Szellőztess 5–10 percig tárt ablakkal.",
+        "mould": "A páratartalom {hours} órája {rh} % itt: {zone}. {advice} A szoba nem megy {temp} alá, amíg a páratartalom nem csökken.",
+        "mould_alert": "A páratartalom {hours} órája {rh} % itt: {zone}. {advice}",
         "vent_title": "HeatWise: jó idő a szellőztetésre",
         "vent": "Kint szárazabb a levegő ({out} g/m³ víz, szemben a bent mért {inside} g/m³-rel: {zones}). Nyisd ki az ablakokat 5–10 percre, aztán csukd be őket.",
         "meter_title": "HeatWise: gázóra-leolvasás",
@@ -599,6 +671,10 @@ MESSAGES = {
         "month_empty": "Nem volt számolt fűtés: {month}.",
         "restore_title": "HeatWise: termosztát előbeállítás",
         "restore": "{device} még a(z) {preset} előbeállításban van abból az időből, amikor nem a HeatWise irányított, és a HeatWise nem tudja, milyen előbeállítás volt előtte. Válaszd ki az előbeállítást a termosztáton: a HeatWise úgy hagyja.",
+        "mould_cold": "{zone} {hours} órája hideg és nyirkos ({temp_now}, {rh} % páratartalom): a hideg falakon penész nőhet. {advice} Az is segít, ha kicsit melegebben tartod a szobát.",
+        "air_now": "Kint most szárazabb a levegő: szellőztess {minutes} percig tárt ablakkal, aztán csukd be.",
+        "air_later": "Kint most nyirkos a levegő, a szellőztetés keveset segít: fűtsd kicsit jobban a szobát, vagy kapcsolj be párátlanítót. A HeatWise szól, mikor érdemes szellőztetni.",
+        "air_any": "Szellőztess {minutes} percig tárt ablakkal, aztán csukd be.",
     },
     "it": {
         "window_title": "HeatWise: finestra aperta",
@@ -614,8 +690,8 @@ MESSAGES = {
         "battery_title": "HeatWise: batteria scarica",
         "battery": "{device}: la batteria è scarica ({level}). Cambiala presto.",
         "mould_title": "HeatWise: umidità alta",
-        "mould": "L'umidità è al {rh} % in {zone} da {hours} h. Arieggia per 5–10 minuti con la finestra spalancata. La stanza non scenderà sotto {temp} finché l'umidità non cala.",
-        "mould_alert": "L'umidità è al {rh} % in {zone} da {hours} h. Arieggia per 5–10 minuti con la finestra spalancata.",
+        "mould": "L'umidità è al {rh} % in {zone} da {hours} h. {advice} La stanza non scenderà sotto {temp} finché l'umidità non cala.",
+        "mould_alert": "L'umidità è al {rh} % in {zone} da {hours} h. {advice}",
         "vent_title": "HeatWise: momento giusto per arieggiare",
         "vent": "L'aria fuori è più secca ({out} g/m³ di acqua contro {inside} g/m³ in {zones}). Spalanca le finestre per 5–10 minuti, poi chiudile.",
         "meter_title": "HeatWise: lettura del contatore del gas",
@@ -642,6 +718,10 @@ MESSAGES = {
         "month_empty": "Nessun riscaldamento conteggiato a {month}.",
         "restore_title": "HeatWise: preset del termostato",
         "restore": "{device} è ancora nel preset {preset} impostato mentre HeatWise non comandava, e HeatWise non sa quale preset avesse prima. Scegli il preset sul termostato: HeatWise lo lascia com'è.",
+        "mould_cold": "{zone} è fredda e umida da {hours} h ({temp_now}, umidità {rh} %): sulle pareti fredde può crescere la muffa. {advice} Aiuta anche tenere la stanza un po' più calda.",
+        "air_now": "Ora l'aria fuori è più secca: arieggia la stanza per {minutes} minuti con la finestra spalancata, poi chiudila.",
+        "air_later": "Ora l'aria fuori è umida, arieggiare serve a poco: scalda un po' di più la stanza o usa un deumidificatore. HeatWise ti dirà quando conviene arieggiare.",
+        "air_any": "Arieggia la stanza per {minutes} minuti con la finestra spalancata, poi chiudila.",
     },
     "es": {
         "window_title": "HeatWise: ventana abierta",
@@ -657,8 +737,8 @@ MESSAGES = {
         "battery_title": "HeatWise: batería baja",
         "battery": "{device}: la batería está baja ({level}). Cámbiala pronto.",
         "mould_title": "HeatWise: humedad alta",
-        "mould": "La humedad lleva {hours} h en {rh} % en {zone}. Ventila 5–10 minutos con la ventana abierta del todo. No bajará de {temp} hasta que baje la humedad.",
-        "mould_alert": "La humedad lleva {hours} h en {rh} % en {zone}. Ventila 5–10 minutos con la ventana abierta del todo.",
+        "mould": "La humedad lleva {hours} h en {rh} % en {zone}. {advice} No bajará de {temp} hasta que baje la humedad.",
+        "mould_alert": "La humedad lleva {hours} h en {rh} % en {zone}. {advice}",
         "vent_title": "HeatWise: buen momento para ventilar",
         "vent": "El aire de fuera es más seco ({out} g/m³ de agua frente a {inside} g/m³ en {zones}). Abre bien las ventanas 5–10 minutos y luego ciérralas.",
         "meter_title": "HeatWise: lectura del contador de gas",
@@ -685,6 +765,10 @@ MESSAGES = {
         "month_empty": "No se ha contado calefacción en {month}.",
         "restore_title": "HeatWise: preajuste del termostato",
         "restore": "{device} sigue en el preajuste {preset} puesto mientras HeatWise no tenía el control, y HeatWise no sabe qué preajuste tenía antes. Elige el preajuste en el termostato: HeatWise lo deja como está.",
+        "mould_cold": "{zone} lleva {hours} h fría y húmeda ({temp_now}, {rh} % de humedad): puede salir moho en las paredes frías. {advice} Mantenerla un poco más caliente también ayuda.",
+        "air_now": "El aire de fuera está más seco ahora: ventila la habitación {minutes} minutos con la ventana abierta del todo y luego ciérrala.",
+        "air_later": "El aire de fuera está húmedo ahora y ventilar ayuda poco: calienta un poco más la habitación o usa un deshumidificador. HeatWise te avisará cuando sea buen momento para ventilar.",
+        "air_any": "Ventila la habitación {minutes} minutos con la ventana abierta del todo y luego ciérrala.",
     },
     "pl": {
         "window_title": "HeatWise: otwarte okno",
@@ -700,8 +784,8 @@ MESSAGES = {
         "battery_title": "HeatWise: słaba bateria",
         "battery": "{device}: bateria jest słaba ({level}). Wymień ją wkrótce.",
         "mould_title": "HeatWise: wysoka wilgotność",
-        "mould": "Wilgotność wynosi {rh}% ({zone}) od {hours} h. Przewietrz pokój 5–10 minut przy szeroko otwartym oknie. Nie spadnie poniżej {temp}, dopóki wilgotność nie spadnie.",
-        "mould_alert": "Wilgotność wynosi {rh}% ({zone}) od {hours} h. Przewietrz pokój 5–10 minut przy szeroko otwartym oknie.",
+        "mould": "Wilgotność wynosi {rh}% ({zone}) od {hours} h. {advice} Nie spadnie poniżej {temp}, dopóki wilgotność nie spadnie.",
+        "mould_alert": "Wilgotność wynosi {rh}% ({zone}) od {hours} h. {advice}",
         "vent_title": "HeatWise: dobry moment na wietrzenie",
         "vent": "Powietrze na zewnątrz jest suchsze ({out} g/m³ wody wobec {inside} g/m³: {zones}). Otwórz szeroko okna na 5–10 minut, potem je zamknij.",
         "meter_title": "HeatWise: odczyt licznika gazu",
@@ -728,6 +812,10 @@ MESSAGES = {
         "month_empty": "Nie policzono ogrzewania: {month}.",
         "restore_title": "HeatWise: tryb termostatu",
         "restore": "{device} wciąż jest w trybie {preset} ustawionym, gdy HeatWise nie sterował, a HeatWise nie wie, jaki tryb był wcześniej. Wybierz tryb na termostacie: HeatWise zostawi go bez zmian.",
+        "mould_cold": "{zone}: od {hours} h jest zimno i wilgotno ({temp_now}, wilgotność {rh}%), na zimnych ścianach może rosnąć pleśń. {advice} Pomaga też trzymać pokój trochę cieplej.",
+        "air_now": "Powietrze na zewnątrz jest teraz suchsze: przewietrz pokój przez {minutes} minut przy szeroko otwartym oknie, potem je zamknij.",
+        "air_later": "Powietrze na zewnątrz jest teraz wilgotne, wietrzenie niewiele da: ogrzej pokój trochę bardziej albo włącz osuszacz. HeatWise powie ci, kiedy warto wietrzyć.",
+        "air_any": "Przewietrz pokój przez {minutes} minut przy szeroko otwartym oknie, potem je zamknij.",
     },
     "nl": {
         "window_title": "HeatWise: raam open",
@@ -743,8 +831,8 @@ MESSAGES = {
         "battery_title": "HeatWise: batterij bijna leeg",
         "battery": "{device}: de batterij is bijna leeg ({level}). Vervang hem binnenkort.",
         "mould_title": "HeatWise: hoge vochtigheid",
-        "mould": "De vochtigheid is al {hours} uur {rh}% in {zone}. Lucht de kamer 5–10 minuten met het raam wijd open. Ze zakt niet onder {temp} tot de vochtigheid omlaag is.",
-        "mould_alert": "De vochtigheid is al {hours} uur {rh}% in {zone}. Lucht de kamer 5–10 minuten met het raam wijd open.",
+        "mould": "De vochtigheid is al {hours} uur {rh}% in {zone}. {advice} Ze zakt niet onder {temp} tot de vochtigheid omlaag is.",
+        "mould_alert": "De vochtigheid is al {hours} uur {rh}% in {zone}. {advice}",
         "vent_title": "HeatWise: goed moment om te luchten",
         "vent": "De lucht buiten is droger ({out} g/m³ water tegen {inside} g/m³ in {zones}). Zet de ramen 5–10 minuten wijd open en doe ze daarna dicht.",
         "meter_title": "HeatWise: gasmeterstand",
@@ -771,6 +859,10 @@ MESSAGES = {
         "month_empty": "Geen verwarming geteld in {month}.",
         "restore_title": "HeatWise: voorinstelling van de thermostaat",
         "restore": "{device} staat nog op de voorinstelling {preset} uit de tijd dat HeatWise niet regelde, en HeatWise weet niet welke voorinstelling hij daarvoor had. Kies de voorinstelling op de thermostaat: HeatWise laat hem zoals hij is.",
+        "mould_cold": "{zone} is al {hours} uur koud en vochtig ({temp_now}, {rh}% vochtigheid): op de koude muren kan schimmel groeien. {advice} De kamer iets warmer houden helpt ook.",
+        "air_now": "De lucht buiten is nu droger: lucht de kamer {minutes} minuten met het raam wijd open en doe het daarna dicht.",
+        "air_later": "De lucht buiten is nu vochtig, luchten helpt weinig: verwarm de kamer iets meer of zet een ontvochtiger aan. HeatWise laat weten wanneer luchten zin heeft.",
+        "air_any": "Lucht de kamer {minutes} minuten met het raam wijd open en doe het daarna dicht.",
     },
 }
 

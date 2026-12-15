@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.7.0 - unreleased
+
+### Damp and mould
+
+- Cold and damp counts too: a room under 16 °C (option "A cold room is at risk below") is at risk already at 5 % under the humidity limit, because its walls are colder. After the usual time HeatWise sends a message; it does not heat more for this
+- Watch rooms that HeatWise does not heat, such as the kitchen or a bathroom (option "Also watch these rooms"): pick their humidity sensors, the name comes from the sensor's area and the temperature from a sensor on the same device. They get the same messages and are included in the "good time to air" hints
+- Better airing advice in the message: whether the air outside is drier right now (then air for 5 minutes in frost, 10 when cool, 15 when mild) or too damp to help (then warm the room a little or run a dehumidifier, and wait for HeatWise's airing hint)
+- New "Mould risk" binary sensors for every room with a humidity sensor and every watched room, with humidity, temperature, dew point, why it is damp and for how long
+- Panel: a Humidity section with every room's humidity and temperature, amber while damp, red at mould risk
+
 ## 1.6.0 - unreleased
 
 ### Smarter warm-up and optimal stop

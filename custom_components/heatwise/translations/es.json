@@ -314,6 +314,8 @@
           "mould_humidity": "Humedad alta a partir de (%)",
           "mould_hours": "Durante al menos (horas)",
           "mould_min_temp": "Entonces mantener la habitación al menos a",
+          "mould_cold_temp": "Una habitación fría está en riesgo por debajo de",
+          "humidity_watch": "Vigilar también estas habitaciones (sensores de humedad)",
           "ventilation_advice": "Avísame cuando sea buen momento para ventilar"
         },
         "data_description": {
@@ -322,6 +324,8 @@
           "forecast_hours": "Necesita una previsión meteorológica (página Casa). 0: la previsión no se usa para elegir entre caldera y aire acondicionado ni para detener antes la calefacción.",
           "arrival_sensors": "Uno por persona, p. ej. sensor.home_alex_distance. Se usa también el sensor de dirección de la misma entrada de Proximity, si existe.",
           "mould_protection": "Necesita sensores de humedad en la casa o en las habitaciones. Tras horas de humedad alta, HeatWise envía un mensaje para ventilar y no deja que la habitación baje de la temperatura elegida, aunque no haya nadie. Termina cuando la humedad es un 3 % más baja.",
+          "mould_cold_temp": "Por debajo de esta temperatura una habitación cuenta como húmeda ya un 5 % bajo el límite de humedad: sus paredes están frías y el moho sale primero ahí. En este caso HeatWise solo envía un mensaje, no calienta más.",
+          "humidity_watch": "Sensores de humedad de habitaciones que HeatWise no calienta, como la cocina o un baño. Reciben los mismos mensajes y un sensor Riesgo de moho. El nombre sale del área del sensor y la temperatura de un sensor del mismo dispositivo.",
           "ventilation_advice": "Necesita el sensor de humedad exterior. Cuando una habitación supera el 60 % y el aire exterior contiene claramente menos agua, recibes un mensaje (como mucho cada 6 horas, 8:00–22:00, cuando hay alguien en casa).",
           "nearby_km": "Usa los sensores de distancia de arriba. 0: apagado. P. ej. 5 km para «en algún lugar de la ciudad»: la casa se queda en eco y está caliente antes cuando vuelves."
         }
@@ -508,6 +512,12 @@
       },
       "anyone_home": {
         "name": "Alguien en casa"
+      },
+      "mould_risk": {
+        "name": "Riesgo de moho"
+      },
+      "mould_risk_room": {
+        "name": "Riesgo de moho {room}"
       }
     },
     "switch": {

@@ -314,6 +314,8 @@
           "mould_humidity": "Magas páratartalom ettől (%)",
           "mould_hours": "Legalább ennyi ideig (óra)",
           "mould_min_temp": "Ekkor a szoba legalább ennyi",
+          "mould_cold_temp": "Hideg szoba veszélyben ez alatt",
+          "humidity_watch": "Ezeket a szobákat is figyelje (páratartalom-érzékelők)",
           "ventilation_advice": "Szólj, ha jó idő van szellőztetni"
         },
         "data_description": {
@@ -322,6 +324,8 @@
           "forecast_hours": "Időjárás-előrejelzés kell hozzá (Ház oldal). 0: az előrejelzést nem használja a kazán/klíma választáshoz, sem a fűtés korai leállításához.",
           "arrival_sensors": "Személyenként egy, pl. sensor.home_alex_distance. Ugyanannak a Proximity bejegyzésnek a haladási irány érzékelőjét is használja, ha van.",
           "mould_protection": "Páratartalom-érzékelők kellenek a házban vagy a szobákban. Órákig tartó magas páratartalom után a HeatWise üzenetet küld, hogy szellőztess, és nem engedi a szobát a választott hőmérséklet alá, akkor sem, ha senki sincs otthon. Akkor ér véget, ha a páratartalom 3 %-kal alacsonyabb.",
+          "mould_cold_temp": "Ez alatt a hőmérséklet alatt a szoba már 5 %-kal a páratartalom-határ alatt is nyirkosnak számít: a falai hidegek, ott jelenik meg először a penész. Ilyenkor a HeatWise csak üzenetet küld, nem fűt jobban.",
+          "humidity_watch": "Olyan szobák páratartalom-érzékelői, amelyeket a HeatWise nem fűt, például konyha vagy fürdő. Ugyanazokat az üzeneteket kapják, és egy Penészveszély érzékelőt. A név az érzékelő területéből, a hőmérséklet ugyanazon eszköz érzékelőjéből jön.",
           "ventilation_advice": "A külső páratartalom-érzékelő kell hozzá. Ha egy szoba 60 % fölött van, és a külső levegő jóval kevesebb vizet tartalmaz, üzenetet kapsz (legfeljebb 6 óránként, 8:00–22:00, ha valaki otthon van).",
           "nearby_km": "A fenti távolság-érzékelőket használja. 0: ki. Pl. 5 km a „valahol a városban” esetre: a ház eco-n marad, és hamarabb meleg, amikor visszaérsz."
         }
@@ -508,6 +512,12 @@
       },
       "anyone_home": {
         "name": "Valaki otthon"
+      },
+      "mould_risk": {
+        "name": "Penészveszély"
+      },
+      "mould_risk_room": {
+        "name": "Penészveszély {room}"
       }
     },
     "switch": {
