@@ -512,6 +512,7 @@ MESSAGES = {
         "report_gas_heating": "Gas for heating: {m3} m³ ({cost} {cur}), burner {hours} h",
         "report_hot_water": "Hot water: {m3} m³ of gas ({cost} {cur})",
         "report_ac": "AC electricity: {kwh} kWh ({cost} {cur})",
+        "report_heaters": "Electric heaters: {kwh} kWh ({cost} {cur})",
         "report_total": "Total heating: {cost} {cur}",
         "report_last": "Last week: {cost} {cur}",
         "report_empty": "No heating counted this week.",
@@ -559,6 +560,7 @@ MESSAGES = {
         "report_gas_heating": "Gaz pentru încălzire: {m3} m³ ({cost} {cur}), arzătorul a mers {hours} h",
         "report_hot_water": "Apă caldă: {m3} m³ gaz ({cost} {cur})",
         "report_ac": "Curent AC: {kwh} kWh ({cost} {cur})",
+        "report_heaters": "Calorifere electrice: {kwh} kWh ({cost} {cur})",
         "report_total": "Total încălzire: {cost} {cur}",
         "report_last": "Săptămâna trecută: {cost} {cur}",
         "report_empty": "Nicio încălzire numărată săptămâna aceasta.",
@@ -606,6 +608,7 @@ MESSAGES = {
         "report_gas_heating": "Gas zum Heizen: {m3} m³ ({cost} {cur}), Brenner {hours} h",
         "report_hot_water": "Warmwasser: {m3} m³ Gas ({cost} {cur})",
         "report_ac": "Strom Klimaanlage: {kwh} kWh ({cost} {cur})",
+        "report_heaters": "Elektroheizungen: {kwh} kWh ({cost} {cur})",
         "report_total": "Heizung gesamt: {cost} {cur}",
         "report_last": "Letzte Woche: {cost} {cur}",
         "report_empty": "Diese Woche keine Heizung gezählt.",
@@ -653,6 +656,7 @@ MESSAGES = {
         "report_gas_heating": "Gaz pour le chauffage : {m3} m³ ({cost} {cur}), brûleur {hours} h",
         "report_hot_water": "Eau chaude : {m3} m³ de gaz ({cost} {cur})",
         "report_ac": "Électricité clim : {kwh} kWh ({cost} {cur})",
+        "report_heaters": "Radiateurs électriques : {kwh} kWh ({cost} {cur})",
         "report_total": "Chauffage total : {cost} {cur}",
         "report_last": "Semaine dernière : {cost} {cur}",
         "report_empty": "Aucun chauffage compté cette semaine.",
@@ -700,6 +704,7 @@ MESSAGES = {
         "report_gas_heating": "Gáz fűtésre: {m3} m³ ({cost} {cur}), égő {hours} óra",
         "report_hot_water": "Melegvíz: {m3} m³ gáz ({cost} {cur})",
         "report_ac": "Klíma áram: {kwh} kWh ({cost} {cur})",
+        "report_heaters": "Elektromos fűtőtestek: {kwh} kWh ({cost} {cur})",
         "report_total": "Fűtés összesen: {cost} {cur}",
         "report_last": "Múlt hét: {cost} {cur}",
         "report_empty": "Ezen a héten nem volt számolt fűtés.",
@@ -747,6 +752,7 @@ MESSAGES = {
         "report_gas_heating": "Gas per il riscaldamento: {m3} m³ ({cost} {cur}), bruciatore {hours} h",
         "report_hot_water": "Acqua calda: {m3} m³ di gas ({cost} {cur})",
         "report_ac": "Elettricità clima: {kwh} kWh ({cost} {cur})",
+        "report_heaters": "Radiatori elettrici: {kwh} kWh ({cost} {cur})",
         "report_total": "Riscaldamento totale: {cost} {cur}",
         "report_last": "Settimana scorsa: {cost} {cur}",
         "report_empty": "Nessun riscaldamento conteggiato questa settimana.",
@@ -794,6 +800,7 @@ MESSAGES = {
         "report_gas_heating": "Gas para calefacción: {m3} m³ ({cost} {cur}), quemador {hours} h",
         "report_hot_water": "Agua caliente: {m3} m³ de gas ({cost} {cur})",
         "report_ac": "Electricidad del aire: {kwh} kWh ({cost} {cur})",
+        "report_heaters": "Radiadores eléctricos: {kwh} kWh ({cost} {cur})",
         "report_total": "Calefacción total: {cost} {cur}",
         "report_last": "Semana pasada: {cost} {cur}",
         "report_empty": "No se ha contado calefacción esta semana.",
@@ -841,6 +848,7 @@ MESSAGES = {
         "report_gas_heating": "Gaz na ogrzewanie: {m3} m³ ({cost} {cur}), palnik {hours} h",
         "report_hot_water": "Ciepła woda: {m3} m³ gazu ({cost} {cur})",
         "report_ac": "Prąd klimatyzatorów: {kwh} kWh ({cost} {cur})",
+        "report_heaters": "Grzejniki elektryczne: {kwh} kWh ({cost} {cur})",
         "report_total": "Ogrzewanie łącznie: {cost} {cur}",
         "report_last": "Zeszły tydzień: {cost} {cur}",
         "report_empty": "W tym tygodniu nie policzono ogrzewania.",
@@ -888,6 +896,7 @@ MESSAGES = {
         "report_gas_heating": "Gas voor verwarming: {m3} m³ ({cost} {cur}), brander {hours} uur",
         "report_hot_water": "Warm water: {m3} m³ gas ({cost} {cur})",
         "report_ac": "Stroom airco: {kwh} kWh ({cost} {cur})",
+        "report_heaters": "Elektrische kachels: {kwh} kWh ({cost} {cur})",
         "report_total": "Verwarming totaal: {cost} {cur}",
         "report_last": "Vorige week: {cost} {cur}",
         "report_empty": "Deze week geen verwarming geteld.",
@@ -948,8 +957,10 @@ def notify_text(key: str, lang: str, **values: Any) -> str:
     return table.get(key, MESSAGES["en"][key]).format(**values)
 
 
-def _heating_total(values: dict[str, float], has_gas: bool, has_ac: bool, has_hot_water: bool) -> float:
-    total = 0.0
+def _heating_total(
+    values: dict[str, float], has_gas: bool, has_ac: bool, has_hot_water: bool, has_heaters: bool = False
+) -> float:
+    total = values.get("heater_cost", 0.0) if has_heaters else 0.0
     if has_gas:
         total += values.get("gas_cost", 0.0)
         if has_hot_water:
@@ -969,20 +980,14 @@ def weekly_report(
     has_hot_water: bool = False,
     efficiency: float | None = None,
     last_efficiency: float | None = None,
+    has_heaters: bool = False,
 ) -> str:
     """Text of the Sunday report. With the hot water split, gas lines are heating only."""
     lang = lang[:2].lower()
     lines: list[str] = []
 
     def heating_total(values: dict[str, float]) -> float:
-        total = 0.0
-        if has_gas:
-            total += values.get("gas_cost", 0.0)
-            if has_hot_water:
-                total -= values.get("dhw_cost", 0.0)
-        if has_ac:
-            total += values.get("ac_cost", 0.0)
-        return total
+        return _heating_total(values, has_gas, has_ac, has_hot_water, has_heaters)
 
     if has_gas:
         m3 = week.get("gas_m3", 0.0)
@@ -1020,6 +1025,16 @@ def weekly_report(
                 cur=currency,
             )
         )
+    if has_heaters:
+        lines.append(
+            notify_text(
+                "report_heaters",
+                lang,
+                kwh=_num(week.get("heater_kwh", 0.0), lang),
+                cost=_num(week.get("heater_cost", 0.0), lang, 2),
+                cur=currency,
+            )
+        )
     if not lines:
         return notify_text("report_empty", lang)
     lines.append(notify_text("report_total", lang, cost=_num(heating_total(week), lang, 2), cur=currency))
@@ -1048,6 +1063,7 @@ def monthly_report(
     has_hot_water: bool,
     month_key: str | None,
     previous_key: str | None,
+    has_heaters: bool = False,
 ) -> str:
     """Text of the report on the first of the month about the month that ended.
 
@@ -1058,11 +1074,13 @@ def monthly_report(
     lang = lang[:2].lower()
     this_name = month_name(month_key, lang)
     prev_name = month_name(previous_key, lang)
-    total = _heating_total(month, has_gas, has_ac, has_hot_water)
-    if not (has_gas or has_ac) or total <= 0 and not month.get("gas_m3") and not month.get("ac_kwh"):
+    total = _heating_total(month, has_gas, has_ac, has_hot_water, has_heaters)
+    used = month.get("gas_m3") or month.get("ac_kwh") or month.get("heater_kwh")
+    if not (has_gas or has_ac or has_heaters) or total <= 0 and not used:
         return notify_text("month_empty", lang, month=this_name)
-    # gas, hot water, AC and total lines as in the weekly report
-    lines = weekly_report(month, None, lang, currency, has_gas, has_ac, has_hot_water).split("\n")
+    # gas, hot water, AC, heater and total lines as in the weekly report
+    text = weekly_report(month, None, lang, currency, has_gas, has_ac, has_hot_water, has_heaters=has_heaters)
+    lines = text.split("\n")
     equivalent = month.get("ac_gas_cost", 0.0)
     if has_ac and has_gas and equivalent > 0 and month.get("ac_cost", 0.0) > 0:
         saved = equivalent - month.get("ac_cost", 0.0)
@@ -1078,7 +1096,7 @@ def monthly_report(
     hdd = month.get("hdd", 0.0)
     if hdd >= 10 and total > 0:
         per = total / hdd
-        prev_total = _heating_total(previous, has_gas, has_ac, has_hot_water) if previous else 0.0
+        prev_total = _heating_total(previous, has_gas, has_ac, has_hot_water, has_heaters) if previous else 0.0
         prev_hdd = previous.get("hdd", 0.0) if previous else 0.0
         if prev_hdd >= 10 and prev_total > 0:
             prev_per = prev_total / prev_hdd
@@ -1096,7 +1114,7 @@ def monthly_report(
             lines.append(notify_text("month_per_hdd_first", lang, cost=_num(per, lang, 2),
                                      hdd=_num(hdd, lang, 0), cur=currency))
     if previous:
-        prev_total = _heating_total(previous, has_gas, has_ac, has_hot_water)
+        prev_total = _heating_total(previous, has_gas, has_ac, has_hot_water, has_heaters)
         if prev_total > 0:
             lines.append(notify_text("month_prev", lang, prev_month=prev_name,
                                      cost=_num(prev_total, lang, 2), cur=currency))

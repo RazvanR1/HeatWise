@@ -211,7 +211,7 @@
         "data": {
           "zone_name": "Nombre de la zona",
           "temp_sensor": "Sensor de temperatura de la habitación",
-          "trvs": "Válvulas de radiador (TRV)",
+          "trvs": "Válvulas de radiador (TRV) o radiadores eléctricos",
           "acs": "Aires acondicionados",
           "window_sensors": "Sensores de ventana",
           "schedule_entity": "Horario propio (vacío = seguir la casa)",
@@ -223,16 +223,22 @@
           "away_temp": "Ausencia (vacío = casa)",
           "trv_follow_boiler": "Las válvulas copian el termostato principal",
           "ac_power_sensors": "Sensores de potencia de los aires acondicionados (opcional)",
+          "electric_heaters": "Son radiadores eléctricos",
+          "heater_power_sensors": "Sensores de potencia de los radiadores (opcional)",
+          "heater_watts": "Potencia de cada radiador (W, sin sensores de potencia)",
           "trv_calibrate": "Corregir las válvulas con el sensor de la habitación",
           "trv_exercise": "Abrir las válvulas del todo una vez por semana"
         },
         "data_description": {
           "ac_power_sensors": "Enchufes inteligentes o medidores con la potencia de los aires acondicionados de esta habitación. HeatWise cuenta su energía y su coste mientras calientan.",
           "trv_calibrate": "Con un sensor de temperatura de habitación: una válvula en el radiador mide más calor que la habitación y cierra demasiado pronto. HeatWise desplaza su consigna la diferencia (como mucho 3 °C) para que la habitación alcance el objetivo. Desactívalo para una válvula que ya usa el sensor de la habitación (modo sensor externo).",
-          "trv_exercise": "Los lunes a las 10:00 durante 5 minutos, para que los vástagos de las válvulas no se atasquen, también en verano.",
+          "trv_exercise": "Los lunes a las 10:00 durante 5 minutos, para que los vástagos de las válvulas no se atasquen, también en verano. Nunca para radiadores eléctricos.",
           "schedule_offday": "Opcional, con el sensor de día laborable. Cuando está apagado (fin de semana o festivo) se usa este horario en su lugar.",
           "persons": "Opcional. Vincula a las personas que usan esta habitación (p. ej. un hijo en la universidad): la habitación pasa entonces a ausencia, a eco cerca y al calentamiento al volver solo según su presencia, esté quien esté en casa. Vacío: la habitación sigue a toda la casa.",
-          "arrival_sensors": "Opcional. Sus sensores de distancia de Proximity, para el eco cuando están cerca y el calentamiento cuando vuelven. Los límites son los de Arranque inteligente."
+          "arrival_sensors": "Opcional. Sus sensores de distancia de Proximity, para el eco cuando están cerca y el calentamiento cuando vuelven. Los límites son los de Arranque inteligente.",
+          "electric_heaters": "Actívalo cuando los termostatos de arriba controlan radiadores eléctricos (convectores, de aceite, cerámicos, infrarrojos). Un generic_thermostat se considera siempre un radiador eléctrico. Los radiadores eléctricos nunca se abren en el ejercicio semanal de las válvulas.",
+          "heater_power_sensors": "Enchufes inteligentes o medidores con la potencia de los radiadores de esta habitación. HeatWise cuenta su energía y su coste (al precio de la electricidad de Aire acondicionado y precios).",
+          "heater_watts": "Sin enchufes: la potencia nominal de cada radiador, de su etiqueta. HeatWise la cuenta mientras el termostato del radiador indica que calienta."
         }
       },
       "zone": {
@@ -242,7 +248,7 @@
           "zone_name": "Nombre de la zona",
           "temp_sensor": "Sensor de temperatura de la habitación",
           "humidity_sensor": "Sensor de humedad de la habitación",
-          "trvs": "Válvulas de radiador (TRV)",
+          "trvs": "Válvulas de radiador (TRV) o radiadores eléctricos",
           "acs": "Aires acondicionados",
           "window_sensors": "Sensores de ventana",
           "schedule_entity": "Horario propio (vacío = seguir la casa)",
@@ -254,6 +260,9 @@
           "away_temp": "Ausencia (vacío = casa)",
           "trv_follow_boiler": "Las válvulas copian el termostato principal",
           "ac_power_sensors": "Sensores de potencia de los aires acondicionados (opcional)",
+          "electric_heaters": "Son radiadores eléctricos",
+          "heater_power_sensors": "Sensores de potencia de los radiadores (opcional)",
+          "heater_watts": "Potencia de cada radiador (W, sin sensores de potencia)",
           "trv_calibrate": "Corregir las válvulas con el sensor de la habitación",
           "trv_exercise": "Abrir las válvulas del todo una vez por semana"
         },
@@ -261,10 +270,13 @@
           "ac_power_sensors": "Enchufes inteligentes o medidores con la potencia de los aires acondicionados de esta habitación. HeatWise cuenta su energía y su coste mientras calientan.",
           "humidity_sensor": "Opcional. Con él HeatWise mantiene esta habitación caliente contra el moho cuando la humedad sigue alta.",
           "trv_calibrate": "Con un sensor de temperatura de habitación: una válvula en el radiador mide más calor que la habitación y cierra demasiado pronto. HeatWise desplaza su consigna la diferencia (como mucho 3 °C) para que la habitación alcance el objetivo. Desactívalo para una válvula que ya usa el sensor de la habitación (modo sensor externo).",
-          "trv_exercise": "Los lunes a las 10:00 durante 5 minutos, para que los vástagos de las válvulas no se atasquen, también en verano.",
+          "trv_exercise": "Los lunes a las 10:00 durante 5 minutos, para que los vástagos de las válvulas no se atasquen, también en verano. Nunca para radiadores eléctricos.",
           "schedule_offday": "Opcional, con el sensor de día laborable. Cuando está apagado (fin de semana o festivo) se usa este horario en su lugar.",
           "persons": "Opcional. Vincula a las personas que usan esta habitación (p. ej. un hijo en la universidad): la habitación pasa entonces a ausencia, a eco cerca y al calentamiento al volver solo según su presencia, esté quien esté en casa. Vacío: la habitación sigue a toda la casa.",
-          "arrival_sensors": "Opcional. Sus sensores de distancia de Proximity, para el eco cuando están cerca y el calentamiento cuando vuelven. Los límites son los de Arranque inteligente."
+          "arrival_sensors": "Opcional. Sus sensores de distancia de Proximity, para el eco cuando están cerca y el calentamiento cuando vuelven. Los límites son los de Arranque inteligente.",
+          "electric_heaters": "Actívalo cuando los termostatos de arriba controlan radiadores eléctricos (convectores, de aceite, cerámicos, infrarrojos). Un generic_thermostat se considera siempre un radiador eléctrico. Los radiadores eléctricos nunca se abren en el ejercicio semanal de las válvulas.",
+          "heater_power_sensors": "Enchufes inteligentes o medidores con la potencia de los radiadores de esta habitación. HeatWise cuenta su energía y su coste (al precio de la electricidad de Aire acondicionado y precios).",
+          "heater_watts": "Sin enchufes: la potencia nominal de cada radiador, de su etiqueta. HeatWise la cuenta mientras el termostato del radiador indica que calienta."
         }
       },
       "edit_zone": {
@@ -480,6 +492,24 @@
       "ac_cost_year": {
         "name": "Coste de calefacción del aire este año"
       },
+      "heater_energy_today": {
+        "name": "Energía de radiadores eléctricos hoy"
+      },
+      "heater_energy_month": {
+        "name": "Energía de radiadores eléctricos este mes"
+      },
+      "heater_energy_year": {
+        "name": "Energía de radiadores eléctricos este año"
+      },
+      "heater_cost_today": {
+        "name": "Coste de radiadores eléctricos hoy"
+      },
+      "heater_cost_month": {
+        "name": "Coste de radiadores eléctricos este mes"
+      },
+      "heater_cost_year": {
+        "name": "Coste de radiadores eléctricos este año"
+      },
       "heating_cost_today": {
         "name": "Coste de calefacción hoy"
       },
@@ -521,6 +551,12 @@
       },
       "ac_cost_total": {
         "name": "Coste de calefacción del aire total"
+      },
+      "heater_energy_total": {
+        "name": "Energía de radiadores eléctricos total"
+      },
+      "heater_cost_total": {
+        "name": "Coste de radiadores eléctricos total"
       },
       "heating_cost_total": {
         "name": "Coste de calefacción total"

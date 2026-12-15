@@ -211,7 +211,7 @@
         "data": {
           "zone_name": "Nazwa strefy",
           "temp_sensor": "Czujnik temperatury pokoju",
-          "trvs": "Zawory grzejnikowe (TRV)",
+          "trvs": "Zawory grzejnikowe (TRV) lub grzejniki elektryczne",
           "acs": "Klimatyzatory",
           "window_sensors": "Czujniki okien",
           "schedule_entity": "Własny harmonogram (puste = jak dom)",
@@ -223,16 +223,22 @@
           "away_temp": "Nieobecność (puste = dom)",
           "trv_follow_boiler": "Zawory kopiują główny termostat",
           "ac_power_sensors": "Czujniki mocy klimatyzatorów (opcjonalnie)",
+          "electric_heaters": "To są grzejniki elektryczne",
+          "heater_power_sensors": "Czujniki mocy grzejników (opcjonalnie)",
+          "heater_watts": "Moc każdego grzejnika (W, bez czujników mocy)",
           "trv_calibrate": "Koryguj zawory czujnikiem pokoju",
           "trv_exercise": "Otwieraj zawory całkowicie raz w tygodniu"
         },
         "data_description": {
           "ac_power_sensors": "Inteligentne gniazdka lub liczniki z mocą klimatyzatorów w tym pokoju. HeatWise liczy ich energię i koszt, gdy grzeją.",
           "trv_calibrate": "Z czujnikiem temperatury pokoju: zawór na grzejniku mierzy cieplej niż pokój i zamyka się za wcześnie. HeatWise przesuwa jego nastawę o różnicę (najwyżej 3 °C), aby pokój osiągnął cel. Wyłącz dla zaworu, który już używa czujnika pokoju (tryb czujnika zewnętrznego).",
-          "trv_exercise": "W poniedziałki o 10:00 przez 5 minut, żeby trzpienie zaworów się nie zablokowały, także latem.",
+          "trv_exercise": "W poniedziałki o 10:00 przez 5 minut, żeby trzpienie zaworów się nie zablokowały, także latem. Nigdy dla grzejników elektrycznych.",
           "schedule_offday": "Opcjonalne, z czujnikiem dnia roboczego. Gdy czujnik dnia roboczego jest wyłączony (weekend lub święto), używany jest zamiast tego ten harmonogram.",
           "persons": "Opcjonalne. Powiąż osoby, które używają tego pokoju (np. dziecko na studiach): pokój przechodzi wtedy na nieobecność, na eko w pobliżu i nagrzewa się przy powrocie wyłącznie według ich obecności, niezależnie od tego, kto jeszcze jest w domu. Puste: pokój podąża za całym domem.",
-          "arrival_sensors": "Opcjonalne. Ich czujniki odległości Proximity, dla eko w pobliżu i nagrzewania przy powrocie. Limity są te z Inteligentnego startu."
+          "arrival_sensors": "Opcjonalne. Ich czujniki odległości Proximity, dla eko w pobliżu i nagrzewania przy powrocie. Limity są te z Inteligentnego startu.",
+          "electric_heaters": "Włącz, gdy termostaty powyżej sterują grzejnikami elektrycznymi (konwektory, olejowe, ceramiczne, podczerwień). generic_thermostat jest zawsze traktowany jako grzejnik elektryczny. Grzejniki elektryczne nigdy nie są włączane podczas cotygodniowego ruszania zaworów.",
+          "heater_power_sensors": "Inteligentne gniazdka lub liczniki z mocą grzejników w tym pomieszczeniu. HeatWise liczy ich energię i koszt (po cenie prądu z Klimatyzator i ceny).",
+          "heater_watts": "Bez gniazdek: moc znamionowa każdego grzejnika z tabliczki. HeatWise liczy ją, dopóki termostat grzejnika zgłasza grzanie."
         }
       },
       "zone": {
@@ -242,7 +248,7 @@
           "zone_name": "Nazwa strefy",
           "temp_sensor": "Czujnik temperatury pokoju",
           "humidity_sensor": "Czujnik wilgotności pokoju",
-          "trvs": "Zawory grzejnikowe (TRV)",
+          "trvs": "Zawory grzejnikowe (TRV) lub grzejniki elektryczne",
           "acs": "Klimatyzatory",
           "window_sensors": "Czujniki okien",
           "schedule_entity": "Własny harmonogram (puste = jak dom)",
@@ -254,6 +260,9 @@
           "away_temp": "Nieobecność (puste = dom)",
           "trv_follow_boiler": "Zawory kopiują główny termostat",
           "ac_power_sensors": "Czujniki mocy klimatyzatorów (opcjonalnie)",
+          "electric_heaters": "To są grzejniki elektryczne",
+          "heater_power_sensors": "Czujniki mocy grzejników (opcjonalnie)",
+          "heater_watts": "Moc każdego grzejnika (W, bez czujników mocy)",
           "trv_calibrate": "Koryguj zawory czujnikiem pokoju",
           "trv_exercise": "Otwieraj zawory całkowicie raz w tygodniu"
         },
@@ -261,10 +270,13 @@
           "ac_power_sensors": "Inteligentne gniazdka lub liczniki z mocą klimatyzatorów w tym pokoju. HeatWise liczy ich energię i koszt, gdy grzeją.",
           "humidity_sensor": "Opcjonalne. Dzięki niemu HeatWise utrzymuje ten pokój w cieple przeciw pleśni, gdy wilgotność pozostaje wysoka.",
           "trv_calibrate": "Z czujnikiem temperatury pokoju: zawór na grzejniku mierzy cieplej niż pokój i zamyka się za wcześnie. HeatWise przesuwa jego nastawę o różnicę (najwyżej 3 °C), aby pokój osiągnął cel. Wyłącz dla zaworu, który już używa czujnika pokoju (tryb czujnika zewnętrznego).",
-          "trv_exercise": "W poniedziałki o 10:00 przez 5 minut, żeby trzpienie zaworów się nie zablokowały, także latem.",
+          "trv_exercise": "W poniedziałki o 10:00 przez 5 minut, żeby trzpienie zaworów się nie zablokowały, także latem. Nigdy dla grzejników elektrycznych.",
           "schedule_offday": "Opcjonalne, z czujnikiem dnia roboczego. Gdy czujnik dnia roboczego jest wyłączony (weekend lub święto), używany jest zamiast tego ten harmonogram.",
           "persons": "Opcjonalne. Powiąż osoby, które używają tego pokoju (np. dziecko na studiach): pokój przechodzi wtedy na nieobecność, na eko w pobliżu i nagrzewa się przy powrocie wyłącznie według ich obecności, niezależnie od tego, kto jeszcze jest w domu. Puste: pokój podąża za całym domem.",
-          "arrival_sensors": "Opcjonalne. Ich czujniki odległości Proximity, dla eko w pobliżu i nagrzewania przy powrocie. Limity są te z Inteligentnego startu."
+          "arrival_sensors": "Opcjonalne. Ich czujniki odległości Proximity, dla eko w pobliżu i nagrzewania przy powrocie. Limity są te z Inteligentnego startu.",
+          "electric_heaters": "Włącz, gdy termostaty powyżej sterują grzejnikami elektrycznymi (konwektory, olejowe, ceramiczne, podczerwień). generic_thermostat jest zawsze traktowany jako grzejnik elektryczny. Grzejniki elektryczne nigdy nie są włączane podczas cotygodniowego ruszania zaworów.",
+          "heater_power_sensors": "Inteligentne gniazdka lub liczniki z mocą grzejników w tym pomieszczeniu. HeatWise liczy ich energię i koszt (po cenie prądu z Klimatyzator i ceny).",
+          "heater_watts": "Bez gniazdek: moc znamionowa każdego grzejnika z tabliczki. HeatWise liczy ją, dopóki termostat grzejnika zgłasza grzanie."
         }
       },
       "edit_zone": {
@@ -480,6 +492,24 @@
       "ac_cost_year": {
         "name": "Koszt grzania klimatyzatorów w tym roku"
       },
+      "heater_energy_today": {
+        "name": "Energia grzejników elektrycznych dziś"
+      },
+      "heater_energy_month": {
+        "name": "Energia grzejników elektrycznych w tym miesiącu"
+      },
+      "heater_energy_year": {
+        "name": "Energia grzejników elektrycznych w tym roku"
+      },
+      "heater_cost_today": {
+        "name": "Koszt grzejników elektrycznych dziś"
+      },
+      "heater_cost_month": {
+        "name": "Koszt grzejników elektrycznych w tym miesiącu"
+      },
+      "heater_cost_year": {
+        "name": "Koszt grzejników elektrycznych w tym roku"
+      },
       "heating_cost_today": {
         "name": "Koszt ogrzewania dziś"
       },
@@ -521,6 +551,12 @@
       },
       "ac_cost_total": {
         "name": "Koszt grzania klimatyzatorów łącznie"
+      },
+      "heater_energy_total": {
+        "name": "Energia grzejników elektrycznych łącznie"
+      },
+      "heater_cost_total": {
+        "name": "Koszt grzejników elektrycznych łącznie"
       },
       "heating_cost_total": {
         "name": "Koszt ogrzewania łącznie"

@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.9.0
+
+### Electric heaters
+
+- Electric heaters (convectors, oil-filled, ceramic, infrared) behind a `generic_thermostat` or any thermostat entity are fully supported: put them in a room's valves, no boiler needed
+- Energy and cost: per room, the heaters' power sensors (smart plugs), or the rated power of each heater, counted while its thermostat says it heats. Priced at the electricity price (tariff by the hour, days off and price sensor included)
+- New sensors: electric heater energy and cost today, this month, this year and in total (for the Energy dashboard); the heating cost, the panel's usage table, the weekly and monthly reports and the voice answer about the cost include them
+- The weekly valve exercise skips electric heaters by itself: a `generic_thermostat` counts as an electric heater, other thermostats with the new "These are electric heaters" option or a heater power. Real valves in other rooms are still exercised
+
 ## 1.8.3
 
 - Rooms now learn how fast they warm up: a radiator valve is set above the room's target (to open it, plus its calibration) and an AC too, so a warm-up was measured against a temperature the room never reached and never ended. Only the whole house learned; the rooms used the house's rate. Preheat and the per-room thermal model now learn per room

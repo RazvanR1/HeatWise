@@ -33,6 +33,7 @@ const STR = {
     meter_saved: "Saved. The gas estimate is corrected from this reading.",
     meter_bad: "Type the index as a number, e.g. 312.456",
     ac_power: "AC electricity",
+    heater_power: "Electric heaters",
     total: "Total heating",
     estimate_note: "Gas is estimated from the burner time and the plug power, and corrected at every meter reading. Hot water is counted apart from version 0.7. Counting starts when HeatWise is installed.",
     burning: "burning now",
@@ -129,6 +130,7 @@ const STR = {
     meter_saved: "Salvat. Estimarea gazului se corectează de la această citire.",
     meter_bad: "Scrie indexul ca număr, de ex. 312,456",
     ac_power: "Curent AC",
+    heater_power: "Calorifere electrice",
     total: "Total încălzire",
     estimate_note: "Gazul e estimat din timpul și puterea arzătorului și corectat la fiecare citire a contorului. Apa caldă e numărată separat de la versiunea 0.7. Numărătoarea începe de la instalarea HeatWise.",
     burning: "arde acum",
@@ -225,6 +227,7 @@ const STR = {
     meter_saved: "Gespeichert. Die Gasschätzung wird mit diesem Stand korrigiert.",
     meter_bad: "Gib den Stand als Zahl ein, z. B. 312,456",
     ac_power: "Strom Klimaanlage",
+    heater_power: "Elektroheizungen",
     total: "Heizung gesamt",
     estimate_note: "Gas wird aus der Brennerzeit und der Steckdosenleistung geschätzt und bei jedem Zählerstand korrigiert. Warmwasser wird ab Version 0.7 getrennt gezählt. Die Zählung beginnt mit der Installation von HeatWise.",
     burning: "brennt gerade",
@@ -321,6 +324,7 @@ const STR = {
     meter_saved: "Enregistré. L'estimation du gaz est corrigée à partir de ce relevé.",
     meter_bad: "Saisissez l'index comme un nombre, par ex. 312,456",
     ac_power: "Électricité clim",
+    heater_power: "Radiateurs électriques",
     total: "Chauffage total",
     estimate_note: "Le gaz est estimé à partir du temps de brûleur et de la puissance de la prise, et corrigé à chaque relevé du compteur. L'eau chaude est comptée à part depuis la version 0.7. Le comptage commence à l'installation de HeatWise.",
     burning: "allumé",
@@ -417,6 +421,7 @@ const STR = {
     meter_saved: "Mentve. A gázbecslés ebből a leolvasásból korrigálva.",
     meter_bad: "Az állást számként írd be, pl. 312,456",
     ac_power: "Klíma áram",
+    heater_power: "Elektromos fűtőtestek",
     total: "Fűtés összesen",
     estimate_note: "A gázt az égőidőből és a dugalj teljesítményéből becsüli, és minden gázóra-leolvasáskor korrigálja. A melegvizet a 0.7-es verziótól külön számolja. A számolás a HeatWise telepítésétől indul.",
     burning: "most ég",
@@ -513,6 +518,7 @@ const STR = {
     meter_saved: "Salvato. La stima del gas è corretta da questa lettura.",
     meter_bad: "Scrivi la lettura come numero, ad es. 312,456",
     ac_power: "Elettricità clima",
+    heater_power: "Radiatori elettrici",
     total: "Riscaldamento totale",
     estimate_note: "Il gas è stimato dal tempo di bruciatore e dalla potenza della presa, e corretto a ogni lettura del contatore. L'acqua calda è contata a parte dalla versione 0.7. Il conteggio parte dall'installazione di HeatWise.",
     burning: "acceso ora",
@@ -609,6 +615,7 @@ const STR = {
     meter_saved: "Guardado. La estimación de gas se corrige con esta lectura.",
     meter_bad: "Escribe la lectura como número, p. ej. 312,456",
     ac_power: "Electricidad del aire",
+    heater_power: "Radiadores eléctricos",
     total: "Calefacción total",
     estimate_note: "El gas se estima a partir del tiempo de quemador y la potencia del enchufe, y se corrige con cada lectura del contador. El agua caliente se cuenta aparte desde la versión 0.7. El recuento empieza al instalar HeatWise.",
     burning: "encendido ahora",
@@ -705,6 +712,7 @@ const STR = {
     meter_saved: "Zapisano. Szacunek gazu jest korygowany według tego odczytu.",
     meter_bad: "Wpisz stan jako liczbę, np. 312,456",
     ac_power: "Prąd klimatyzatorów",
+    heater_power: "Grzejniki elektryczne",
     total: "Ogrzewanie łącznie",
     estimate_note: "Gaz jest szacowany z czasu pracy palnika i mocy gniazdka oraz korygowany przy każdym odczycie licznika. Ciepła woda jest liczona osobno od wersji 0.7. Liczenie zaczyna się od instalacji HeatWise.",
     burning: "pali się teraz",
@@ -801,6 +809,7 @@ const STR = {
     meter_saved: "Opgeslagen. De gasschatting wordt met deze stand gecorrigeerd.",
     meter_bad: "Typ de stand als getal, bijv. 312,456",
     ac_power: "Stroom airco",
+    heater_power: "Elektrische kachels",
     total: "Verwarming totaal",
     estimate_note: "Gas wordt geschat uit de branderttijd en het vermogen van de stekker, en bij elke meterstand gecorrigeerd. Warm water wordt vanaf versie 0.7 apart geteld. Het tellen begint bij de installatie van HeatWise.",
     burning: "brandt nu",
@@ -1396,6 +1405,9 @@ class HeatWisePanel extends HTMLElement {
     }
     if (p.ac_energy?.today && this._st(p.ac_energy.today)) {
       rows.push(`<tr><th><ha-icon icon="mdi:air-conditioner"></ha-icon>${t.ac_power}</th>${periods.map((x) => cell(val("ac_energy", x), val("ac_cost", x))).join("")}</tr>`);
+    }
+    if (p.heater_energy?.today && this._st(p.heater_energy.today)) {
+      rows.push(`<tr><th><ha-icon icon="mdi:lightning-bolt"></ha-icon>${t.heater_power}</th>${periods.map((x) => cell(val("heater_energy", x), val("heater_cost", x))).join("")}</tr>`);
     }
     if (!rows.length) return "";
     if (p.heating_cost?.today && this._st(p.heating_cost.today)) {

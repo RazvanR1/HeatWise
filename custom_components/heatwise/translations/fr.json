@@ -211,7 +211,7 @@
         "data": {
           "zone_name": "Nom de la zone",
           "temp_sensor": "Capteur de température de la pièce",
-          "trvs": "Vannes de radiateur (TRV)",
+          "trvs": "Vannes de radiateur (TRV) ou radiateurs électriques",
           "acs": "Climatiseurs",
           "window_sensors": "Capteurs de fenêtre",
           "schedule_entity": "Planning propre (vide = suivre la maison)",
@@ -223,16 +223,22 @@
           "away_temp": "Absence (vide = maison)",
           "trv_follow_boiler": "Les vannes copient le thermostat principal",
           "ac_power_sensors": "Capteurs de puissance des climatiseurs (facultatif)",
+          "electric_heaters": "Ce sont des radiateurs électriques",
+          "heater_power_sensors": "Capteurs de puissance des radiateurs (facultatif)",
+          "heater_watts": "Puissance de chaque radiateur (W, sans capteurs de puissance)",
           "trv_calibrate": "Corriger les vannes avec le capteur de la pièce",
           "trv_exercise": "Ouvrir complètement les vannes une fois par semaine"
         },
         "data_description": {
           "ac_power_sensors": "Prises connectées ou compteurs avec la puissance des climatiseurs de cette pièce. HeatWise compte leur énergie et leur coût pendant qu'ils chauffent.",
           "trv_calibrate": "Avec un capteur de température de pièce : une vanne sur le radiateur mesure plus chaud que la pièce et ferme trop tôt. HeatWise décale sa consigne de la différence (au plus 3 °C) pour que la pièce atteigne la cible. Désactivez-le pour une vanne qui utilise déjà le capteur de la pièce (mode capteur externe).",
-          "trv_exercise": "Le lundi à 10:00 pendant 5 minutes, pour que les pointeaux des vannes ne se bloquent pas, aussi en été.",
+          "trv_exercise": "Le lundi à 10:00 pendant 5 minutes, pour que les pointeaux des vannes ne se bloquent pas, aussi en été. Jamais pour les radiateurs électriques.",
           "schedule_offday": "Facultatif, avec le capteur de jour ouvré. Quand il est éteint (week-end ou jour férié), ce planning est utilisé à la place.",
           "persons": "Facultatif. Reliez les personnes qui utilisent cette pièce (par ex. un enfant parti à l'université) : la pièce passe alors en absence, en éco à proximité et en préchauffage au retour selon leur seule présence, quels que soient les autres à la maison. Vide : la pièce suit toute la maison.",
-          "arrival_sensors": "Facultatif. Leurs capteurs de distance Proximity, pour l'éco à proximité et le préchauffage à leur retour. Les limites sont celles du Démarrage intelligent."
+          "arrival_sensors": "Facultatif. Leurs capteurs de distance Proximity, pour l'éco à proximité et le préchauffage à leur retour. Les limites sont celles du Démarrage intelligent.",
+          "electric_heaters": "À activer quand les thermostats ci-dessus pilotent des radiateurs électriques (convecteurs, bain d'huile, céramique, infrarouge). Un generic_thermostat est toujours considéré comme un radiateur électrique. Les radiateurs électriques ne sont jamais ouverts pour l'exercice hebdomadaire des vannes.",
+          "heater_power_sensors": "Prises connectées ou compteurs avec la puissance des radiateurs de cette pièce. HeatWise compte leur énergie et leur coût (au prix de l'électricité sous Climatiseur et prix).",
+          "heater_watts": "Sans prises : la puissance nominale de chaque radiateur, sur son étiquette. HeatWise la compte tant que le thermostat du radiateur indique qu'il chauffe."
         }
       },
       "zone": {
@@ -242,7 +248,7 @@
           "zone_name": "Nom de la zone",
           "temp_sensor": "Capteur de température de la pièce",
           "humidity_sensor": "Capteur d'humidité de la pièce",
-          "trvs": "Vannes de radiateur (TRV)",
+          "trvs": "Vannes de radiateur (TRV) ou radiateurs électriques",
           "acs": "Climatiseurs",
           "window_sensors": "Capteurs de fenêtre",
           "schedule_entity": "Planning propre (vide = suivre la maison)",
@@ -254,6 +260,9 @@
           "away_temp": "Absence (vide = maison)",
           "trv_follow_boiler": "Les vannes copient le thermostat principal",
           "ac_power_sensors": "Capteurs de puissance des climatiseurs (facultatif)",
+          "electric_heaters": "Ce sont des radiateurs électriques",
+          "heater_power_sensors": "Capteurs de puissance des radiateurs (facultatif)",
+          "heater_watts": "Puissance de chaque radiateur (W, sans capteurs de puissance)",
           "trv_calibrate": "Corriger les vannes avec le capteur de la pièce",
           "trv_exercise": "Ouvrir complètement les vannes une fois par semaine"
         },
@@ -261,10 +270,13 @@
           "ac_power_sensors": "Prises connectées ou compteurs avec la puissance des climatiseurs de cette pièce. HeatWise compte leur énergie et leur coût pendant qu'ils chauffent.",
           "humidity_sensor": "Facultatif. Avec lui, HeatWise garde cette pièce au chaud contre la moisissure quand l'humidité reste élevée.",
           "trv_calibrate": "Avec un capteur de température de pièce : une vanne sur le radiateur mesure plus chaud que la pièce et ferme trop tôt. HeatWise décale sa consigne de la différence (au plus 3 °C) pour que la pièce atteigne la cible. Désactivez-le pour une vanne qui utilise déjà le capteur de la pièce (mode capteur externe).",
-          "trv_exercise": "Le lundi à 10:00 pendant 5 minutes, pour que les pointeaux des vannes ne se bloquent pas, aussi en été.",
+          "trv_exercise": "Le lundi à 10:00 pendant 5 minutes, pour que les pointeaux des vannes ne se bloquent pas, aussi en été. Jamais pour les radiateurs électriques.",
           "schedule_offday": "Facultatif, avec le capteur de jour ouvré. Quand il est éteint (week-end ou jour férié), ce planning est utilisé à la place.",
           "persons": "Facultatif. Reliez les personnes qui utilisent cette pièce (par ex. un enfant parti à l'université) : la pièce passe alors en absence, en éco à proximité et en préchauffage au retour selon leur seule présence, quels que soient les autres à la maison. Vide : la pièce suit toute la maison.",
-          "arrival_sensors": "Facultatif. Leurs capteurs de distance Proximity, pour l'éco à proximité et le préchauffage à leur retour. Les limites sont celles du Démarrage intelligent."
+          "arrival_sensors": "Facultatif. Leurs capteurs de distance Proximity, pour l'éco à proximité et le préchauffage à leur retour. Les limites sont celles du Démarrage intelligent.",
+          "electric_heaters": "À activer quand les thermostats ci-dessus pilotent des radiateurs électriques (convecteurs, bain d'huile, céramique, infrarouge). Un generic_thermostat est toujours considéré comme un radiateur électrique. Les radiateurs électriques ne sont jamais ouverts pour l'exercice hebdomadaire des vannes.",
+          "heater_power_sensors": "Prises connectées ou compteurs avec la puissance des radiateurs de cette pièce. HeatWise compte leur énergie et leur coût (au prix de l'électricité sous Climatiseur et prix).",
+          "heater_watts": "Sans prises : la puissance nominale de chaque radiateur, sur son étiquette. HeatWise la compte tant que le thermostat du radiateur indique qu'il chauffe."
         }
       },
       "edit_zone": {
@@ -480,6 +492,24 @@
       "ac_cost_year": {
         "name": "Coût de chauffage clim cette année"
       },
+      "heater_energy_today": {
+        "name": "Énergie des radiateurs électriques aujourd'hui"
+      },
+      "heater_energy_month": {
+        "name": "Énergie des radiateurs électriques ce mois-ci"
+      },
+      "heater_energy_year": {
+        "name": "Énergie des radiateurs électriques cette année"
+      },
+      "heater_cost_today": {
+        "name": "Coût des radiateurs électriques aujourd'hui"
+      },
+      "heater_cost_month": {
+        "name": "Coût des radiateurs électriques ce mois-ci"
+      },
+      "heater_cost_year": {
+        "name": "Coût des radiateurs électriques cette année"
+      },
       "heating_cost_today": {
         "name": "Coût du chauffage aujourd'hui"
       },
@@ -521,6 +551,12 @@
       },
       "ac_cost_total": {
         "name": "Coût de chauffage clim total"
+      },
+      "heater_energy_total": {
+        "name": "Énergie des radiateurs électriques total"
+      },
+      "heater_cost_total": {
+        "name": "Coût des radiateurs électriques total"
       },
       "heating_cost_total": {
         "name": "Coût du chauffage total"

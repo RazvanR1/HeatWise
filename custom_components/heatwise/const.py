@@ -103,7 +103,7 @@ CONF_GAS_PRICE_ENTITY = "gas_price_entity"
 CONF_GAS_PRICE = "gas_price"
 CONF_EL_PRICE_ENTITY = "electricity_price_entity"
 CONF_EL_PRICE = "electricity_price"
-TOTAL_METRICS = ("ac_kwh", "ac_cost", "gas_cost", "dhw_m3", "dhw_cost")
+TOTAL_METRICS = ("ac_kwh", "ac_cost", "gas_cost", "dhw_m3", "dhw_cost", "heater_kwh", "heater_cost")
 CONF_EL_TARIFF = "electricity_tariff"  # time of use: "07:00-22:00=1.20; 22:00-07:00=0.75"
 CONF_EL_PRICE_OFFDAY = "electricity_price_offday"  # whole-day price on weekends and holidays
 CONF_BOILER_EFFICIENCY = "boiler_efficiency"
@@ -153,6 +153,11 @@ CONF_ZONE_FOLLOW_BOILER = "trv_follow_boiler"
 CONF_ZONE_AC_POWER = "ac_power_sensors"
 CONF_ZONE_TRV_CALIBRATE = "trv_calibrate"
 CONF_ZONE_TRV_EXERCISE = "trv_exercise"
+# Electric heaters (a generic_thermostat or any climate entity around a heater)
+CONF_ZONE_ELECTRIC = "electric_heaters"  # the room's "valves" are electric heaters
+CONF_ZONE_HEATER_POWER = "heater_power_sensors"  # their plugs (W)
+CONF_ZONE_HEATER_WATTS = "heater_watts"  # rated power of each heater, without plugs
+ELECTRIC_PLATFORMS = ("generic_thermostat",)  # climate platforms that are always electric
 
 # Consumption periods
 PERIODS = ("today", "month", "year")

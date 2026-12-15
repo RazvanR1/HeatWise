@@ -211,7 +211,7 @@
         "data": {
           "zone_name": "Zóna neve",
           "temp_sensor": "Szoba hőmérséklet-érzékelője",
-          "trvs": "Radiátorszelepek (TRV)",
+          "trvs": "Radiátorszelepek (TRV) vagy elektromos fűtőtestek",
           "acs": "Klímák",
           "window_sensors": "Ablakérzékelők",
           "schedule_entity": "Saját ütemezés (üres = a házat követi)",
@@ -223,16 +223,22 @@
           "away_temp": "Távollét (üres = ház)",
           "trv_follow_boiler": "A szelepek a fő termosztátot követik",
           "ac_power_sensors": "A klímák teljesítmény-érzékelői (opcionális)",
+          "electric_heaters": "Ezek elektromos fűtőtestek",
+          "heater_power_sensors": "A fűtőtestek teljesítmény-érzékelői (opcionális)",
+          "heater_watts": "Egy fűtőtest teljesítménye (W, teljesítmény-érzékelők nélkül)",
           "trv_calibrate": "Szelepek korrigálása a szobaérzékelővel",
           "trv_exercise": "Szelepek teljes nyitása hetente egyszer"
         },
         "data_description": {
           "ac_power_sensors": "Okosdugaljak vagy mérők a szoba klímáinak teljesítményével. A HeatWise számolja az energiájukat és költségüket, amíg fűtenek.",
           "trv_calibrate": "Szoba hőmérséklet-érzékelővel: a radiátoron lévő szelep melegebbet mér, mint a szoba, és túl korán zár. A HeatWise a különbséggel (legfeljebb 3 °C) eltolja az alapjelét, hogy a szoba elérje a célt. Kapcsold ki olyan szelepnél, amely már a szobaérzékelőt használja (külső érzékelő mód).",
-          "trv_exercise": "Hétfőnként 10:00-kor 5 percre, hogy a szeleptüskék ne ragadjanak be, nyáron is.",
+          "trv_exercise": "Hétfőnként 10:00-kor 5 percre, hogy a szeleptüskék ne ragadjanak be, nyáron is. Elektromos fűtőtesteknél soha.",
           "schedule_offday": "Opcionális, a munkanap-érzékelővel. Amikor a munkanap-érzékelő ki van kapcsolva (hétvége vagy ünnepnap), ez az ütemezés érvényes helyette.",
           "persons": "Opcionális. Kapcsold a szobához azokat, akik használják (pl. egy egyetemre járó gyereket): a szoba ekkor csak az ő jelenlétük alapján megy távollétre, közelben eco-ra és felfűtésre hazaérkezéskor, bárki más is van otthon. Üres: a szoba az egész házat követi.",
-          "arrival_sensors": "Opcionális. Az ő Proximity távolság-érzékelőik, a közeli eco-hoz és a hazaindulási felfűtéshez. A határok az Okos indításnál beállítottak."
+          "arrival_sensors": "Opcionális. Az ő Proximity távolság-érzékelőik, a közeli eco-hoz és a hazaindulási felfűtéshez. A határok az Okos indításnál beállítottak.",
+          "electric_heaters": "Kapcsold be, ha a fenti termosztátok elektromos fűtőtesteket vezérelnek (konvektor, olajradiátor, kerámia, infra). A generic_thermostat mindig elektromos fűtőtestnek számít. Az elektromos fűtőtesteket a heti szelepmozgatás soha nem kapcsolja be.",
+          "heater_power_sensors": "Okos konnektorok vagy mérők a szoba fűtőtesteinek teljesítményével. A HeatWise számolja az energiájukat és a költségüket (a Klíma és árak alatt megadott áramárral).",
+          "heater_watts": "Konnektorok nélkül: minden fűtőtest névleges teljesítménye a címkéről. A HeatWise addig számolja, amíg a fűtőtest termosztátja fűtést jelez."
         }
       },
       "zone": {
@@ -242,7 +248,7 @@
           "zone_name": "Zóna neve",
           "temp_sensor": "Szoba hőmérséklet-érzékelője",
           "humidity_sensor": "Szoba páratartalom-érzékelője",
-          "trvs": "Radiátorszelepek (TRV)",
+          "trvs": "Radiátorszelepek (TRV) vagy elektromos fűtőtestek",
           "acs": "Klímák",
           "window_sensors": "Ablakérzékelők",
           "schedule_entity": "Saját ütemezés (üres = a házat követi)",
@@ -254,6 +260,9 @@
           "away_temp": "Távollét (üres = ház)",
           "trv_follow_boiler": "A szelepek a fő termosztátot követik",
           "ac_power_sensors": "A klímák teljesítmény-érzékelői (opcionális)",
+          "electric_heaters": "Ezek elektromos fűtőtestek",
+          "heater_power_sensors": "A fűtőtestek teljesítmény-érzékelői (opcionális)",
+          "heater_watts": "Egy fűtőtest teljesítménye (W, teljesítmény-érzékelők nélkül)",
           "trv_calibrate": "Szelepek korrigálása a szobaérzékelővel",
           "trv_exercise": "Szelepek teljes nyitása hetente egyszer"
         },
@@ -261,10 +270,13 @@
           "ac_power_sensors": "Okosdugaljak vagy mérők a szoba klímáinak teljesítményével. A HeatWise számolja az energiájukat és költségüket, amíg fűtenek.",
           "humidity_sensor": "Opcionális. Vele a HeatWise melegen tartja ezt a szobát a penész ellen, ha a páratartalom magas marad.",
           "trv_calibrate": "Szoba hőmérséklet-érzékelővel: a radiátoron lévő szelep melegebbet mér, mint a szoba, és túl korán zár. A HeatWise a különbséggel (legfeljebb 3 °C) eltolja az alapjelét, hogy a szoba elérje a célt. Kapcsold ki olyan szelepnél, amely már a szobaérzékelőt használja (külső érzékelő mód).",
-          "trv_exercise": "Hétfőnként 10:00-kor 5 percre, hogy a szeleptüskék ne ragadjanak be, nyáron is.",
+          "trv_exercise": "Hétfőnként 10:00-kor 5 percre, hogy a szeleptüskék ne ragadjanak be, nyáron is. Elektromos fűtőtesteknél soha.",
           "schedule_offday": "Opcionális, a munkanap-érzékelővel. Amikor a munkanap-érzékelő ki van kapcsolva (hétvége vagy ünnepnap), ez az ütemezés érvényes helyette.",
           "persons": "Opcionális. Kapcsold a szobához azokat, akik használják (pl. egy egyetemre járó gyereket): a szoba ekkor csak az ő jelenlétük alapján megy távollétre, közelben eco-ra és felfűtésre hazaérkezéskor, bárki más is van otthon. Üres: a szoba az egész házat követi.",
-          "arrival_sensors": "Opcionális. Az ő Proximity távolság-érzékelőik, a közeli eco-hoz és a hazaindulási felfűtéshez. A határok az Okos indításnál beállítottak."
+          "arrival_sensors": "Opcionális. Az ő Proximity távolság-érzékelőik, a közeli eco-hoz és a hazaindulási felfűtéshez. A határok az Okos indításnál beállítottak.",
+          "electric_heaters": "Kapcsold be, ha a fenti termosztátok elektromos fűtőtesteket vezérelnek (konvektor, olajradiátor, kerámia, infra). A generic_thermostat mindig elektromos fűtőtestnek számít. Az elektromos fűtőtesteket a heti szelepmozgatás soha nem kapcsolja be.",
+          "heater_power_sensors": "Okos konnektorok vagy mérők a szoba fűtőtesteinek teljesítményével. A HeatWise számolja az energiájukat és a költségüket (a Klíma és árak alatt megadott áramárral).",
+          "heater_watts": "Konnektorok nélkül: minden fűtőtest névleges teljesítménye a címkéről. A HeatWise addig számolja, amíg a fűtőtest termosztátja fűtést jelez."
         }
       },
       "edit_zone": {
@@ -480,6 +492,24 @@
       "ac_cost_year": {
         "name": "Klíma fűtési költség ebben az évben"
       },
+      "heater_energy_today": {
+        "name": "Elektromos fűtőtestek energiája ma"
+      },
+      "heater_energy_month": {
+        "name": "Elektromos fűtőtestek energiája ebben a hónapban"
+      },
+      "heater_energy_year": {
+        "name": "Elektromos fűtőtestek energiája ebben az évben"
+      },
+      "heater_cost_today": {
+        "name": "Elektromos fűtőtestek költsége ma"
+      },
+      "heater_cost_month": {
+        "name": "Elektromos fűtőtestek költsége ebben a hónapban"
+      },
+      "heater_cost_year": {
+        "name": "Elektromos fűtőtestek költsége ebben az évben"
+      },
       "heating_cost_today": {
         "name": "Fűtési költség ma"
       },
@@ -521,6 +551,12 @@
       },
       "ac_cost_total": {
         "name": "Klíma fűtési költség összesen"
+      },
+      "heater_energy_total": {
+        "name": "Elektromos fűtőtestek energiája összesen"
+      },
+      "heater_cost_total": {
+        "name": "Elektromos fűtőtestek költsége összesen"
       },
       "heating_cost_total": {
         "name": "Fűtési költség összesen"

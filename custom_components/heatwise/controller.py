@@ -119,6 +119,10 @@ from .const import (
     CONF_NOTIFY_BATTERY,
     CONF_ZONE_TRV_CALIBRATE,
     CONF_ZONE_TRV_EXERCISE,
+    CONF_ZONE_ELECTRIC,
+    CONF_ZONE_HEATER_POWER,
+    CONF_ZONE_HEATER_WATTS,
+    ELECTRIC_PLATFORMS,
     DELIVERY_ATTEMPTS,
     DELIVERY_MINUTES,
     EXERCISE_MINUTES,
@@ -421,6 +425,8 @@ class HeatWiseController:
         self._exercise_done: str | None = None  # local date of the last valve exercise
         self.battery_low: dict[str, bool] = {}  # battery entity -> low (reported)
         self._ac_power_last: dict[str, tuple[float, datetime]] = {}
+        # heater plug or heater entity -> (watts, since): electric heater energy
+        self._heater_last: dict[str, tuple[float, datetime]] = {}
         self.gas_rate_learned: float | None = None
         self.gas_calibrations = 0
         self.gas_baseline: dict[str, Any] | None = None
@@ -831,7 +837,9 @@ class HeatWiseController:
             for key in (CONF_ZONE_SENSOR, CONF_ZONE_HUMIDITY, CONF_SCHEDULE, CONF_SCHEDULE_OFFDAY):
                 if zone.get(key):
                     ids.append(zone[key])
-            for key in (CONF_ZONE_TRVS, CONF_ZONE_ACS, CONF_WINDOWS, CONF_ZONE_AC_POWER, CONF_PERSONS):
+            for key in (
+                CONF_ZONE_TRVS, CONF_ZONE_ACS, CONF_WINDOWS, CONF_ZONE_AC_POWER, CONF_ZONE_HEATER_POWER, CONF_PERSONS
+            ):
                 ids.extend(zone.get(key, []))
             for eid in zone.get(CONF_ARRIVAL_SENSORS, []):
                 ids.append(eid)
@@ -849,6 +857,7 @@ class HeatWiseController:
         for zone in self.zones:
             for eid in zone.get(CONF_ZONE_AC_POWER, []):
                 self._integrate_ac_power(zone, eid, self.hass.states.get(eid))
+            self._integrate_heaters(zone)
         self.hass.async_create_task(self._check_offline())
         self.hass.async_create_task(self._check_batteries())
         self.async_schedule_evaluate(delay=0)
@@ -891,6 +900,10 @@ class HeatWiseController:
             zid = zone[CONF_ZONE_ID]
             if entity_id in zone.get(CONF_ZONE_TRVS, []):
                 self._detect_manual(zid, entity_id, old, new)
+                if self._heater_rated(zone):
+                    self._integrate_heater(entity_id, self._heater_watts(zone, new))
+            elif entity_id in zone.get(CONF_ZONE_HEATER_POWER, []):
+                self._integrate_heater(entity_id, max(_float(new) or 0.0, 0.0))
             elif entity_id in zone.get(CONF_ZONE_AC_POWER, []):
                 self._integrate_ac_power(zone, entity_id, old)
                 self._ac_power_last[entity_id] = (_float(new) or 0.0, dt_util.utcnow())
@@ -1216,6 +1229,8 @@ class HeatWiseController:
             "dhw_h": 0.0,
             "hdd": 0.0,
             "ac_gas_cost": 0.0,  # what the ACs' heat would have cost from gas
+            "heater_kwh": 0.0,  # electric heaters
+            "heater_cost": 0.0,
         }
 
     @staticmethod
@@ -1291,7 +1306,7 @@ class HeatWiseController:
         gas = self.total_value("gas_cost")
         if self.split_hot_water:
             gas -= self.total_value("dhw_cost")
-        return max(gas, 0.0) + self.total_value("ac_cost")
+        return max(gas, 0.0) + self.total_value("ac_cost") + self.total_value("heater_cost")
 
     @property
     def gas_price_m3(self) -> float | None:
@@ -1299,15 +1314,85 @@ class HeatWiseController:
         return price * self.gas_kwh_per_m3 if price is not None else None
 
     def heating_cost(self, period: str) -> float:
-        """Gas for the heating plus the ACs; hot water is counted apart when it can be told."""
+        """Gas for the heating plus the ACs and electric heaters; hot water is counted
+        apart when it can be told."""
         gas = self.period_value("gas_cost", period)
         if self.split_hot_water:
             gas -= self.period_value("dhw_cost", period)
-        return max(gas, 0.0) + self.period_value("ac_cost", period)
+        return max(gas, 0.0) + self.period_value("ac_cost", period) + self.period_value("heater_cost", period)
 
     @property
     def has_ac_power(self) -> bool:
         return any(z.get(CONF_ZONE_AC_POWER) for z in self.zones)
+
+    @property
+    def has_heater_power(self) -> bool:
+        """Electric heater energy is counted: from their plugs or their rated power."""
+        return any(
+            z.get(CONF_ZONE_TRVS) and (z.get(CONF_ZONE_HEATER_POWER) or self._heater_rated(z)) for z in self.zones
+        )
+
+    @property
+    def has_electric_heaters(self) -> bool:
+        return any(self.is_electric(z) for z in self.zones)
+
+    def is_electric(self, zone: dict[str, Any]) -> bool:
+        """The room's "valves" are electric heaters: said so, given a heater power,
+        or a thermostat platform that only ever drives a heater switch."""
+        trvs = zone.get(CONF_ZONE_TRVS, [])
+        if not trvs:
+            return False
+        if zone.get(CONF_ZONE_ELECTRIC) or zone.get(CONF_ZONE_HEATER_POWER) or zone.get(CONF_ZONE_HEATER_WATTS):
+            return True
+        reg = er.async_get(self.hass)
+        return any((e := reg.async_get(trv)) is not None and e.platform in ELECTRIC_PLATFORMS for trv in trvs)
+
+    @staticmethod
+    def _heater_rated(zone: dict[str, Any]) -> bool:
+        """Energy estimated from the rated power: only without heater plugs."""
+        return bool(zone.get(CONF_ZONE_HEATER_WATTS)) and not zone.get(CONF_ZONE_HEATER_POWER)
+
+    @staticmethod
+    def _heater_watts(zone: dict[str, Any], state: State | None) -> float:
+        """Rated power while the heater thermostat says it heats, else 0."""
+        if state is None or state.state in ("off", STATE_UNAVAILABLE, STATE_UNKNOWN):
+            return 0.0
+        action = state.attributes.get("hvac_action")
+        if action is not None:
+            heating = action == "heating"
+        else:  # no action reported: heating while below its setpoint
+            current = _float(state, "current_temperature")
+            target = _float(state, "temperature")
+            heating = current is not None and target is not None and current < target
+        return float(zone.get(CONF_ZONE_HEATER_WATTS) or 0.0) if heating else 0.0
+
+    @callback
+    def _integrate_heaters(self, zone: dict[str, Any]) -> None:
+        """Book the electric heater energy up to now (every minute)."""
+        for eid in zone.get(CONF_ZONE_HEATER_POWER, []):
+            self._integrate_heater(eid, max(_float(self.hass.states.get(eid)) or 0.0, 0.0))
+        if self._heater_rated(zone):
+            for trv in zone.get(CONF_ZONE_TRVS, []):
+                self._integrate_heater(trv, self._heater_watts(zone, self.hass.states.get(trv)))
+
+    @callback
+    def _integrate_heater(self, key: str, watts: float) -> None:
+        """Add the energy since the last reading of a heater plug or heater, at the
+        power it had then; `watts` is the power from now on."""
+        now = dt_util.utcnow()
+        last = self._heater_last.get(key)
+        self._heater_last[key] = (watts, now)
+        if last is None:
+            return
+        last_watts, since = last
+        seconds = min((now - since).total_seconds(), AC_POWER_MAX_GAP_SECONDS)
+        if seconds <= 0 or last_watts <= 0:
+            return
+        kwh = last_watts * seconds / 3600 / 1000
+        self._add_period("heater_kwh", kwh)
+        price = self.electricity_price_kwh
+        if price is not None:
+            self._add_period("heater_cost", kwh * price)
 
     @property
     def electricity_price_kwh(self) -> float | None:
@@ -2629,6 +2714,7 @@ class HeatWiseController:
             self.has_power,
             self.has_ac_power,
             self.split_hot_water,
+            has_heaters=self.has_heater_power,
             efficiency=self.efficiency(week),
             last_efficiency=self.efficiency(self.last_week) if self.last_week else None,
         )
@@ -2656,6 +2742,7 @@ class HeatWiseController:
             self.split_hot_water,
             self.last_month_key,
             self.prev_month_key,
+            has_heaters=self.has_heater_power,
         )
         self._month_reported = self.last_month_key
         self._save()
@@ -2812,7 +2899,7 @@ class HeatWiseController:
     def _trv_setpoint(self, zone: dict[str, Any], trv: str, target: float) -> float:
         """The setpoint a valve gets: opened fully for the weekly exercise, else
         moved by how much warmer the valve reads than the room sensor."""
-        if self.exercise_until is not None and zone.get(CONF_ZONE_TRV_EXERCISE, True):
+        if self.exercise_until is not None and self._exercises(zone):
             return 35.0  # clamped to the valve's maximum
         if target <= self._zone_temps(zone).frost:
             return target  # closed stays closed
@@ -2820,6 +2907,10 @@ class HeatWiseController:
         if offset is None or not self._calibrates(zone):
             return target
         return target + offset
+
+    def _exercises(self, zone: dict[str, Any]) -> bool:
+        """Real valves are opened once a week; an electric heater would only run at full power."""
+        return zone.get(CONF_ZONE_TRV_EXERCISE, True) and not self.is_electric(zone)
 
     def _calibrates(self, zone: dict[str, Any]) -> bool:
         return bool(zone.get(CONF_ZONE_SENSOR)) and zone.get(CONF_ZONE_TRV_CALIBRATE, True)
@@ -2845,7 +2936,7 @@ class HeatWiseController:
             _LOGGER.info("HeatWise valve exercise done")
         local = dt_util.now()
         if self.exercise_until is None and exercise_due(local, self._exercise_done):
-            if any(z.get(CONF_ZONE_TRVS) and z.get(CONF_ZONE_TRV_EXERCISE, True) for z in self.zones):
+            if any(z.get(CONF_ZONE_TRVS) and self._exercises(z) for z in self.zones):
                 self.exercise_until = now + timedelta(minutes=EXERCISE_MINUTES)
                 _LOGGER.info("HeatWise valve exercise: opening the radiator valves for %s minutes", EXERCISE_MINUTES)
             self._exercise_done = local.date().isoformat()
@@ -3025,6 +3116,7 @@ class HeatWiseController:
             "trv_offsets": self.trv_offsets,
             "deliveries": {eid: vars(d) | {"first": d.first.isoformat()} for eid, d in self._deliveries.items()},
             "exercise": {"until": self.exercise_until.isoformat() if self.exercise_until else None, "done": self._exercise_done},
+            "electric_rooms": [z[CONF_ZONE_ID] for z in self.zones if self.is_electric(z)],
             "battery_low": self.battery_low,
             "coasting": self.coasting,
             "cool_sessions": {
