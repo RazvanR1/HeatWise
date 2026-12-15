@@ -509,6 +509,27 @@
       },
       "efficiency": {
         "name": "Efficacité du chauffage"
+      },
+      "ac_energy_total": {
+        "name": "Énergie de chauffage clim totale"
+      },
+      "hot_water_total": {
+        "name": "Gaz eau chaude total"
+      },
+      "gas_cost_total": {
+        "name": "Coût du gaz total"
+      },
+      "ac_cost_total": {
+        "name": "Coût de chauffage clim total"
+      },
+      "heating_cost_total": {
+        "name": "Coût du chauffage total"
+      },
+      "gas_price": {
+        "name": "Prix du gaz"
+      },
+      "electricity_price": {
+        "name": "Prix de l'électricité"
       }
     },
     "binary_sensor": {

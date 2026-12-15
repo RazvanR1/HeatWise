@@ -47,6 +47,17 @@ async def async_setup_entry(
         entities += [PeriodSensor(controller, "ac_cost", p) for p in PERIODS]
     if controller.has_power or controller.has_ac_power:
         entities += [PeriodSensor(controller, "heating_cost", p) for p in PERIODS]
+    # running totals and prices for the Energy dashboard (long-term statistics)
+    if controller.has_power:
+        entities += [TotalSensor(controller, "gas_cost_total"), PriceSensor(controller, "gas_price")]
+        if controller.split_hot_water:
+            entities.append(TotalSensor(controller, "hot_water_total"))
+    if controller.has_ac_power:
+        entities += [TotalSensor(controller, "ac_energy_total"), TotalSensor(controller, "ac_cost_total")]
+    if controller.has_ac:
+        entities.append(PriceSensor(controller, "electricity_price"))
+    if controller.has_power or controller.has_ac_power:
+        entities.append(TotalSensor(controller, "heating_cost_total"))
     if controller.has_power and controller.config.get(CONF_OUTDOOR):
         entities.append(EfficiencySensor(controller))
     async_add_entities(entities)
@@ -363,3 +374,92 @@ class PeriodSensor(HeatWiseEntity, SensorEntity):
         if self._kind == "heating_cost" and c.split_hot_water:
             return {"hot_water_excluded": True}
         return {}
+
+
+_TOTALS = {
+    # kind: (controller total, device class, unit or None for currency, needs price)
+    "ac_energy_total": ("ac_kwh", SensorDeviceClass.ENERGY, UnitOfEnergy.KILO_WATT_HOUR, None),
+    "hot_water_total": ("dhw_m3", SensorDeviceClass.GAS, UnitOfVolume.CUBIC_METERS, None),
+    "gas_cost_total": ("gas_cost", SensorDeviceClass.MONETARY, None, "gas"),
+    "ac_cost_total": ("ac_cost", SensorDeviceClass.MONETARY, None, "electricity"),
+    "heating_cost_total": (None, SensorDeviceClass.MONETARY, None, "any"),
+}
+
+
+class TotalSensor(HeatWiseEntity, SensorEntity):
+    """A running total that never resets: for the Energy dashboard and long-term statistics."""
+
+    _attr_suggested_display_precision = 2
+
+    def __init__(self, controller, kind: str) -> None:
+        super().__init__(controller, HOUSE_ZONE_ID, kind)
+        self._kind = kind
+        metric, device_class, unit, price = _TOTALS[kind]
+        self._metric = metric
+        self._price = price
+        self._attr_translation_key = kind
+        self._attr_device_class = device_class
+        if device_class == SensorDeviceClass.MONETARY:
+            # money: "total" (the only class Home Assistant allows), never reset
+            self._attr_state_class = SensorStateClass.TOTAL
+            self._attr_native_unit_of_measurement = controller.hass.config.currency
+        else:
+            self._attr_state_class = SensorStateClass.TOTAL_INCREASING
+            self._attr_native_unit_of_measurement = unit
+
+    @property
+    def available(self) -> bool:
+        c = self.controller
+        if self._price == "gas":
+            return c.gas_price_kwh is not None
+        if self._price == "electricity":
+            return c.electricity_price_kwh is not None
+        if self._price == "any":
+            return c.gas_price_kwh is not None or c.electricity_price_kwh is not None
+        return True
+
+    @property
+    def native_value(self) -> float:
+        c = self.controller
+        if self._kind == "heating_cost_total":
+            return round(c.heating_cost_total(), 2)
+        return round(c.total_value(self._metric), 3)
+
+    @property
+    def extra_state_attributes(self) -> dict[str, Any]:
+        if self._kind == "heating_cost_total" and self.controller.split_hot_water:
+            return {"hot_water_excluded": True}
+        return {}
+
+
+class PriceSensor(HeatWiseEntity, SensorEntity):
+    """The price HeatWise uses now, in the unit the Energy dashboard asks for."""
+
+    _attr_suggested_display_precision = 4
+    _attr_icon = "mdi:cash"
+
+    def __init__(self, controller, kind: str) -> None:
+        super().__init__(controller, HOUSE_ZONE_ID, kind)
+        self._kind = kind
+        self._attr_translation_key = kind
+        unit = UnitOfVolume.CUBIC_METERS if kind == "gas_price" else UnitOfEnergy.KILO_WATT_HOUR
+        self._attr_native_unit_of_measurement = f"{controller.hass.config.currency}/{unit}"
+
+    @property
+    def available(self) -> bool:
+        return self.native_value is not None
+
+    @property
+    def native_value(self) -> float | None:
+        c = self.controller
+        value = c.gas_price_m3 if self._kind == "gas_price" else c.electricity_price_kwh
+        return round(value, 4) if value is not None else None
+
+    @property
+    def extra_state_attributes(self) -> dict[str, Any]:
+        c = self.controller
+        if self._kind == "gas_price":
+            return {"per_kwh": c.gas_price_kwh, "kwh_per_m3": c.gas_kwh_per_m3}
+        _price, source = c.electricity_tariff_now()
+        nxt = c.electricity_next_change()
+        return {"from": source, "changes_at": nxt.isoformat() if nxt else None}

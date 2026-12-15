@@ -92,6 +92,7 @@ from .const import (
     CONF_EL_PRICE,
     CONF_EL_PRICE_OFFDAY,
     CONF_EL_TARIFF,
+    TOTAL_METRICS,
     CONF_EL_PRICE_ENTITY,
     CONF_FROST,
     CONF_GAS_BY_POWER,
@@ -362,6 +363,8 @@ class HeatWiseController:
         self._fallback_preset_before: str | None = None  # thermostat preset to restore on return
         self._restore_notified = False  # told the user the preset could not be restored
         self.gas_total_m3 = 0.0
+        # running totals that never reset, for the Energy dashboard and long-term statistics
+        self.totals: dict[str, float] = dict.fromkeys(TOTAL_METRICS, 0.0)
         self.period_keys: dict[str, str] = self._current_period_keys()
         self.period_values: dict[str, dict[str, float]] = {
             p: self._empty_period() for p in STORED_PERIODS
@@ -572,6 +575,14 @@ class HeatWiseController:
                 self.period_values[period].update(stored.get("values", {}).get(period, {}))
         if data.get("periods_version", 0) < 2:
             self._migrate_periods(gas, same_day)
+        if "totals" in data:
+            for metric in TOTAL_METRICS:
+                self.totals[metric] = float(data["totals"].get(metric, 0.0))
+        else:
+            # first start with totals: begin from what this year counted so far
+            year = self.period_values.get("year", {})
+            for metric in TOTAL_METRICS:
+                self.totals[metric] = float(year.get(metric, 0.0))
         self.gas_rate_learned = gas.get("rate_learned")
         self.gas_calibrations = int(gas.get("calibrations", 0))
         self.gas_baseline = gas.get("baseline")
@@ -774,6 +785,7 @@ class HeatWiseController:
             "runs": self.runs,
             "fallback_preset_before": self._fallback_preset_before,
             "periods_version": 2,
+            "totals": dict(self.totals),
             "gas": {
                 "total_m3": self.gas_total_live,
                 "rate_learned": self.gas_rate_learned,
@@ -1213,6 +1225,8 @@ class HeatWiseController:
 
     @callback
     def _add_period(self, metric: str, amount: float) -> None:
+        if metric in self.totals:
+            self.totals[metric] += amount
         self._roll_periods()
         for period in STORED_PERIODS:
             values = self.period_values[period]
@@ -1238,6 +1252,32 @@ class HeatWiseController:
         elif metric == "dhw_cost" and price is not None:
             value += live_dhw * self.gas_kwh_per_m3 * price
         return value
+
+    def total_value(self, metric: str) -> float:
+        """A running total that never resets, with the burner run in progress."""
+        value = self.totals.get(metric, 0.0)
+        if self.burner_on_since is None:
+            return value
+        live_gas, live_dhw = self._live_gas()
+        price = self.gas_price_kwh
+        if metric == "dhw_m3":
+            value += live_dhw
+        elif metric == "gas_cost" and price is not None:
+            value += live_gas * self.gas_kwh_per_m3 * price
+        elif metric == "dhw_cost" and price is not None:
+            value += live_dhw * self.gas_kwh_per_m3 * price
+        return value
+
+    def heating_cost_total(self) -> float:
+        gas = self.total_value("gas_cost")
+        if self.split_hot_water:
+            gas -= self.total_value("dhw_cost")
+        return max(gas, 0.0) + self.total_value("ac_cost")
+
+    @property
+    def gas_price_m3(self) -> float | None:
+        price = self.gas_price_kwh
+        return price * self.gas_kwh_per_m3 if price is not None else None
 
     def heating_cost(self, period: str) -> float:
         """Gas for the heating plus the ACs; hot water is counted apart when it can be told."""

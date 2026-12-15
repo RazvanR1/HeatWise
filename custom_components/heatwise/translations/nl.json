@@ -509,6 +509,27 @@
       },
       "efficiency": {
         "name": "Verwarmingsefficiëntie"
+      },
+      "ac_energy_total": {
+        "name": "Verwarmingsenergie airco totaal"
+      },
+      "hot_water_total": {
+        "name": "Gas warm water totaal"
+      },
+      "gas_cost_total": {
+        "name": "Gaskosten totaal"
+      },
+      "ac_cost_total": {
+        "name": "Verwarmingskosten airco totaal"
+      },
+      "heating_cost_total": {
+        "name": "Verwarmingskosten totaal"
+      },
+      "gas_price": {
+        "name": "Gasprijs"
+      },
+      "electricity_price": {
+        "name": "Stroomprijs"
       }
     },
     "binary_sensor": {

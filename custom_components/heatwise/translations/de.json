@@ -509,6 +509,27 @@
       },
       "efficiency": {
         "name": "Heizeffizienz"
+      },
+      "ac_energy_total": {
+        "name": "Heizenergie Klimaanlage gesamt"
+      },
+      "hot_water_total": {
+        "name": "Warmwasser-Gas gesamt"
+      },
+      "gas_cost_total": {
+        "name": "Gaskosten gesamt"
+      },
+      "ac_cost_total": {
+        "name": "Heizkosten Klimaanlage gesamt"
+      },
+      "heating_cost_total": {
+        "name": "Heizkosten gesamt"
+      },
+      "gas_price": {
+        "name": "Gaspreis"
+      },
+      "electricity_price": {
+        "name": "Strompreis"
       }
     },
     "binary_sensor": {

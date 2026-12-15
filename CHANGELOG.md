@@ -1,6 +1,6 @@
 # Changelog
 
-## 1.7.0 - unreleased
+## 1.7.0
 
 ### Damp and mould
 
@@ -16,6 +16,12 @@
 - New option "Electricity price on weekends and holidays" for tariffs that are cheap all weekend (workday sensor, else Saturday and Sunday)
 - The gas against AC choice and the AC costs (today, month, year, run log, reports) use the price of the hour. A price sensor still wins over both
 - Heat source sensor: new attributes `electricity_price_now`, `electricity_price_from` (sensor, tariff, day_off or flat) and `electricity_price_changes_at`
+
+### Energy dashboard and long-term statistics
+
+- New running totals that never reset, so Home Assistant keeps their long-term statistics: gas cost, AC heating energy and cost, hot water gas and total heating cost (`…_total`). Energy in kWh and gas in m³ are `total_increasing`, money is `total` without a reset. On the first start they begin with what this year counted so far
+- New price sensors `…_gas_price` (per m³) and `…_electricity_price` (per kWh, following the tariff of the hour), in the units the Energy dashboard asks for "Use an entity with current price"
+- README: how to set up the Energy dashboard with HeatWise
 
 ## 1.6.0 - unreleased
 
