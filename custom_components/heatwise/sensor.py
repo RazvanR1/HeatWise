@@ -71,6 +71,7 @@ class DecisionSensor(HeatWiseEntity, SensorEntity):
         plan = self.controller.plan
         if plan is None:
             return {}
+        known = self.controller.zone_ids()
         return {
             "house_reason": plan.house_reason,
             "source_reason": plan.source_reason,
@@ -101,9 +102,22 @@ class DecisionSensor(HeatWiseEntity, SensorEntity):
             ],
             "cooling_rate": {
                 self.controller.zone_name(zid): k for zid, k in self.controller.cool_rates.items()
+                if zid in known
             },
             "heat_up_rate": {
                 self.controller.zone_name(zid): rate for zid, rate in self.controller.heat_rates.items()
+                if zid in known
+            },
+            "thermal_model": {
+                self.controller.zone_name(zid): {
+                    "heating_strength": model.gain,
+                    "dead_time_min": model.lag,
+                    "loss_per_h": self.controller.cool_rate(zid),
+                    "preheat_correction": model.factor,
+                    "minutes_per_degree_now": self.controller.warmup_estimate(zid, 1.0),
+                }
+                for zid in known
+                if (model := self.controller.model(zid)).gain is not None or model.lag is not None
             },
             "zones": {
                 self.controller.zone_name(zid): engine.explain(zp.reason, self.controller.language)

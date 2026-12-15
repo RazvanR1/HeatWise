@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.6.0 - unreleased
+
+### Smarter warm-up and optimal stop
+
+- Every room gets its own small thermal model: how strong its heating is, how fast it loses heat to the outside (learned from cool-downs, as for optimal stop) and the dead time before the room starts to warm after the heating starts (water and radiators heat up first). The warm-up time before the schedule now follows the outdoor temperature by itself and includes that dead time. Until the model is learned, the plain learned warm-up rate is used as before
+- Self-correcting preheat: when comfort starts after a warm-up, HeatWise checks whether the room was warm on time. Late, it starts earlier next time; warm long before, it starts later (bounded between 0.7× and 1.6×)
+- Preheat and optimal stop use the mean forecast temperature of the whole time until the schedule changes, not only the hour at its end
+- Decision sensor: new `thermal_model` attribute per room; rooms that were removed no longer show in `cooling_rate` and `heat_up_rate`
+
 ## 1.5.0 - unreleased
 
 ### Rooms for their own people

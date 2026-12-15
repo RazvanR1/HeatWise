@@ -30,7 +30,7 @@ sau AC pe care îl vede Home Assistant, și totul rulează local.
 | 🏠 **Știe cine e acasă** | Confort cât e cineva acasă, temperatura „plecat” când casa e goală. Întârzierea pornește doar când cineva chiar pleacă. După o zi sau mai mult de plecare (opțional) coboară casa și mai mult, și tot o încălzește când veniți spre casă. |
 | 👤 **Camere pentru oamenii lor** | Legi o cameră de cei care o folosesc (fiul plecat la facultate, fiica la serviciu): camera trece pe „plecat”, pe eco când sunt aproape și se încălzește când vin spre casă doar după ei, iar restul casei urmează pe toată lumea. |
 | 📅 **Urmează programul tău** | Orice ajutor Program (Schedule) sau input boolean: pornit = confort, oprit = eco. Camerele pot avea program propriu sau urmează casa. |
-| ⏰ **Cald la timp** | Învață cât de repede se încălzește fiecare cameră, și cât de încet merge când e frig afară, și pornește din timp, ca în cameră să fie deja cald când programul trece pe confort – nu o oră mai târziu. O cameră cu AC și cap termostatic e încălzită din timp doar prin calorifer, ca să nu pornească AC-ul în zori. |
+| ⏰ **Cald la timp** | Învață un mic model termic al fiecărei camere – cât de puternică e încălzirea, cât de repede pierde căldură spre afară și cât durează până caloriferele încep să încălzească aerul – și pornește din timp, ca în cameră să fie deja cald când programul trece pe confort – nu o oră mai târziu. Când e frig afară pornește singur mai devreme, iar după fiecare încălzire verifică dacă a fost cald la timp și se corectează. O cameră cu AC și cap termostatic e încălzită din timp doar prin calorifer, ca să nu pornească AC-ul în zori. |
 | 🌦️ **Citește prognoza** (opțional) | Cu o entitate de vreme, pornirea din timp folosește temperatura prognozată pentru ora la care începe programul, alegerea între centrală și AC se uită și la orele următoare, iar cu o temperatură de oprire încălzirea se oprește când orele următoare vor fi calde. |
 | 🚗 **Încălzește când vii spre casă** | Cu senzorii de distanță din integrarea Proximity a Home Assistant ridică temperatura casei de la „plecat” la confort cât timp cineva conduce spre casă. |
 | 🌬️ **Sfat de aerisire** (opțional) | Cu un senzor de umiditate afară, HeatWise compară câtă apă are aerul înăuntru și afară și îți spune când câteva minute cu geamurile deschise chiar ar usca o cameră umedă. |
@@ -170,7 +170,7 @@ dezactivează automatizările vechi de încălzire și pornește **Control HeatW
 |---|---|
 | `climate.heatwise_<casa>` | Termostatul casei. Preseturi: program, confort, eco, plecat, boost (1 h). O temperatură setată e o modificare manuală. Oprit = protecție la îngheț. |
 | `climate.heatwise_<camera>` | Câte unul pe cameră, aceleași comenzi. |
-| `sensor.…_decision` | De ce face HeatWise ce face. Atributele arată și camerele care se încălzesc din timp, dacă vine cineva spre casă și viteza de încălzire învățată pe fiecare cameră. |
+| `sensor.…_decision` | De ce face HeatWise ce face. Atributele arată și camerele care se încălzesc din timp, dacă vine cineva spre casă și modelul termic învățat pe fiecare cameră (`thermal_model`: puterea încălzirii, timpul mort, pierderea de căldură, corecția pornirii din timp și câte minute ia un grad acum). |
 | `sensor.…_main_thermostat_target` | Ce cere HeatWise de la termostatul principal. |
 | `sensor.…_heat_source` | `boiler` (centrala) sau `ac`, cu COP-ul estimat și costul unui kWh de căldură din fiecare (doar cu AC). |
 | `sensor.…_burner_runtime_today` / `binary_sensor.…_burner_running` | Doar cu priză pe centrală. |

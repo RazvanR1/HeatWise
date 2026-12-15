@@ -5,6 +5,7 @@ from __future__ import annotations
 import asyncio
 
 import logging
+import math
 from datetime import datetime, timedelta
 from typing import Any
 
@@ -180,6 +181,7 @@ from .const import (
     DOMAIN,
     EVAL_INTERVAL_SECONDS,
     HEAT_SESSION_MAX_HOURS,
+    LAG_RISE,
     HOT_WATER_GRACE_SECONDS,
     HOUSE_ZONE_ID,
     LANG_AUTO,
@@ -218,9 +220,18 @@ from .smart import (
     parse_forecast,
     rate_for,
     notify_text,
-    preheat_due,
     rooms_to_air,
     weekly_report,
+)
+from .thermal import (
+    HeatSession,
+    RoomModel,
+    adjust_factor,
+    learn_gain,
+    learn_lag,
+    linear_minutes,
+    mean_outdoor,
+    warmup_minutes,
 )
 from .units import from_celsius, ha_unit, to_celsius, unit_symbol
 
@@ -344,7 +355,11 @@ class HeatWiseController:
         self.forecast: list[tuple[datetime, float]] = []
         self._forecast_at: datetime | None = None
         self._empty_since: datetime | None = None
-        self._heat_sessions: dict[str, tuple[datetime, float, float]] = {}
+        # zone id -> HeatSession of the warm-up being measured
+        self._heat_sessions: dict[str, HeatSession] = {}
+        self.models: dict[str, RoomModel] = {}
+        # zone id -> {"reached": when the room reached comfort, "capped": lead hit the maximum}
+        self._preheat_info: dict[str, dict[str, Any]] = {}
         self.cool_rates: dict[str, float] = {}
         # zone id -> (start, room at start, sum of outdoor readings, number of readings,
         #             last idle reading time, room at that reading)
@@ -485,6 +500,10 @@ class HeatWiseController:
             frost=house.frost,
         )
 
+    def zone_ids(self) -> list[str]:
+        """The house and every configured room."""
+        return [HOUSE_ZONE_ID, *(z[CONF_ZONE_ID] for z in self.zones)]
+
     def zone_name(self, zone_id: str) -> str:
         if zone_id == HOUSE_ZONE_ID:
             return self.name
@@ -541,6 +560,7 @@ class HeatWiseController:
             for k, v in data.get("heat_samples", {}).items()
         }
         self.cool_rates = {k: float(v) for k, v in data.get("cool_rates", {}).items()}
+        self.models = {k: RoomModel.from_dict(v) for k, v in (data.get("room_models") or {}).items()}
         self._exercise_done = data.get("exercise_done")
         self.battery_low = {eid: True for eid in data.get("battery_low", [])}
         self._empty_since = dt_util.parse_datetime(data.get("empty_since") or "")
@@ -696,6 +716,7 @@ class HeatWiseController:
             "heat_rates": self.heat_rates,
             "heat_samples": self.heat_samples,
             "cool_rates": self.cool_rates,
+            "room_models": {k: m.as_dict() for k, m in self.models.items()},
             "exercise_done": self._exercise_done,
             "battery_low": sorted(eid for eid, low in self.battery_low.items() if low),
             "empty_since": self._empty_since.isoformat() if self._empty_since else None,
@@ -1738,11 +1759,52 @@ class HeatWiseController:
 
     # ------------------------------------------------------------ smart start
     def heat_rate(self, zone_id: str, outdoor: float | None = None) -> float:
-        """How fast a zone warms up (°C/h), at ``outdoor`` °C when known."""
+        """How fast a zone warms up (°C/h), at ``outdoor`` °C when known (plain rate)."""
         if zone_id not in self.heat_rates and HOUSE_ZONE_ID in self.heat_rates:
             zone_id = HOUSE_ZONE_ID
         base = self.heat_rates.get(zone_id) or DEFAULT_HEAT_RATE
         return rate_for(self.heat_samples.get(zone_id), outdoor, base)
+
+    def model(self, zone_id: str) -> RoomModel:
+        """The learned model of a room; a room without one borrows the house's heating strength."""
+        own = self.models.get(zone_id)
+        if own is not None and own.gain is not None:
+            return own
+        house = self.models.get(HOUSE_ZONE_ID)
+        if own is None:
+            return RoomModel(gain=house.gain, lag=house.lag) if house else RoomModel()
+        if house is not None and house.gain is not None:
+            return RoomModel(gain=house.gain, lag=own.lag if own.lag is not None else house.lag,
+                             factor=own.factor, warmups=own.warmups)
+        return own
+
+    def _outdoor_between(self, start: datetime, end: datetime) -> float | None:
+        """Mean forecast temperature from ``start`` to ``end``, or the outdoor reading."""
+        hours = (end - start).total_seconds() / 3600
+        temps = forecast_window(self.forecast, start, hours) if self.forecast and hours > 0 else []
+        return mean_outdoor(temps, self._outdoor_at(end))
+
+    def warmup_minutes(
+        self, zone_id: str, room: float, target: float, outdoor: float | None
+    ) -> float:
+        """Minutes the heating needs to bring a room from ``room`` to ``target``.
+
+        The thermal model once learned (it follows the outdoor temperature and the
+        dead time of the radiators), a plain learned rate until then.
+        """
+        model = self.model(zone_id)
+        minutes = warmup_minutes(room, target, outdoor, self.cool_rate(zone_id), model)
+        if minutes is None:
+            minutes = linear_minutes(room, target, self.heat_rate(zone_id, outdoor), model.factor)
+        return minutes
+
+    def warmup_estimate(self, zone_id: str, degrees: float) -> int | None:
+        """Minutes to warm a room by ``degrees`` from now (for display), None when unknown."""
+        room = self.room_temperature(zone_id)
+        if room is None:
+            return None
+        minutes = self.warmup_minutes(zone_id, room, room + degrees, self._outdoor())
+        return None if math.isinf(minutes) else round(minutes)
 
     def _preheat(
         self, zone_id: str, schedule: str | None, room: float | None, comfort: float | None
@@ -1758,7 +1820,10 @@ class HeatWiseController:
             return False
         state = self._state(schedule)
         if state is None or state.state != "off":
+            if state is not None and state.state == "on":
+                self._preheat_result(zone_id, room, comfort)
             self._preheat_until.pop(zone_id, None)
+            self._preheat_info.pop(zone_id, None)
             return False
         next_event = state.attributes.get("next_event")
         if isinstance(next_event, str):
@@ -1770,18 +1835,45 @@ class HeatWiseController:
         # Once started, keep warming until the schedule turns on: stopping as soon as
         # the room touches comfort made the target jump comfort/eco every few minutes.
         if self._preheat_until.get(zone_id) == next_on and now < next_on:
+            info = self._preheat_info.setdefault(zone_id, {"reached": None, "capped": False})
+            if info["reached"] is None and room >= comfort - 0.1:
+                info["reached"] = now
             return True
         self._preheat_until.pop(zone_id, None)
-        due = preheat_due(
-            next_on,
-            now,
-            comfort - room,
-            self.heat_rate(zone_id, self._outdoor_at(next_on)),
-            float(self.config.get(CONF_PREHEAT_MAX, DEFAULT_PREHEAT_MAX)),
-        )
+        self._preheat_info.pop(zone_id, None)
+        minutes_left = (next_on - now).total_seconds() / 60
+        if minutes_left <= 0 or comfort <= room:
+            return False
+        max_minutes = float(self.config.get(CONF_PREHEAT_MAX, DEFAULT_PREHEAT_MAX))
+        needed = self.warmup_minutes(zone_id, room, comfort, self._outdoor_between(now, next_on))
+        due = minutes_left <= min(needed, max_minutes)
         if due:
             self._preheat_until[zone_id] = next_on
+            self._preheat_info[zone_id] = {"reached": None, "capped": needed >= max_minutes}
+            _LOGGER.debug("HeatWise %s: warming up early, about %.0f min needed",
+                          self.zone_name(zone_id), min(needed, 9999))
         return due
+
+    def _preheat_result(self, zone_id: str, room: float, comfort: float) -> None:
+        """When comfort starts after a warm-up, learn whether it began too late or too early."""
+        next_on = self._preheat_until.get(zone_id)
+        info = self._preheat_info.get(zone_id)
+        if next_on is None or info is None:
+            return
+        shortfall = comfort - room
+        if info.get("capped") and shortfall > 0:
+            return  # it started as early as allowed: a later start was not the problem
+        reached = info.get("reached")
+        early = (next_on - reached).total_seconds() / 60 if reached else None
+        model = self.models.setdefault(zone_id, RoomModel())
+        factor = adjust_factor(model.factor, shortfall, early)
+        if factor != model.factor:
+            _LOGGER.info(
+                "HeatWise %s: preheat %s, correction %.2f -> %.2f", self.zone_name(zone_id),
+                "late" if shortfall > 0.3 else "early", model.factor, factor,
+            )
+            model.factor = factor
+            self._save()
 
     def _coast(
         self, zone_id: str, schedule: str | None, room: float | None, comfort: float | None
@@ -1820,7 +1912,7 @@ class HeatWiseController:
             now,
             room,
             comfort,
-            self._outdoor_at(comfort_end),
+            self._outdoor_between(now, comfort_end),
             self.cool_rate(zone_id),
             float(self.config.get(CONF_COAST_MAX, DEFAULT_COAST_MAX)),
             margin,
@@ -1888,7 +1980,11 @@ class HeatWiseController:
 
     @callback
     def _learn_heat(self, zone_id: str) -> None:
-        """Measure how fast a zone warms up after its target is raised."""
+        """Measure how fast a zone warms up after its target is raised.
+
+        Learns the plain rate (°C/h), the dead time until the room starts to warm,
+        and, once the room's cooling is known, the heating strength of the model.
+        """
         state = self._state(self._heat_driver(zone_id))
         room = self.room_temperature(zone_id)
         target = self._temp(state, ATTR_TEMPERATURE)
@@ -1902,22 +1998,52 @@ class HeatWiseController:
         session = self._heat_sessions.get(zone_id)
         if session is None:
             if active and target - room >= 0.8:
-                self._heat_sessions[zone_id] = (now, room, target)
+                session = HeatSession(now, room, target)
+                session.add_outdoor(self._outdoor())
+                self._heat_sessions[zone_id] = session
             return
-        started, start_temp, session_target = session
-        hours = (now - started).total_seconds() / 3600
-        if not active or target < session_target - 0.01 or hours > HEAT_SESSION_MAX_HOURS:
+        hours = (now - session.started).total_seconds() / 3600
+        if not active or target < session.target - 0.01 or hours > HEAT_SESSION_MAX_HOURS:
             self._heat_sessions.pop(zone_id, None)
             return
-        if room >= session_target - 0.1:
-            self._heat_sessions.pop(zone_id, None)
-            raw = learn_rate(None, room - start_temp, hours)
-            rate = learn_rate(self.heat_rates.get(zone_id), room - start_temp, hours)
-            if rate is not None and raw is not None:
-                self.heat_rates[zone_id] = rate
-                self.heat_samples[zone_id] = add_sample(self.heat_samples.get(zone_id), self._outdoor(), raw)
-                _LOGGER.info("HeatWise learned %s warms up %.2f °C/h", self.zone_name(zone_id), rate)
-                self._save()
+        session.add_outdoor(self._outdoor())
+        if session.moved_at is None and room >= session.start_temp + LAG_RISE:
+            session.moved_at = now
+            session.moved_temp = room
+        if room < session.target - 0.1:
+            return
+        self._heat_sessions.pop(zone_id, None)
+        gain_c = room - session.start_temp
+        raw = learn_rate(None, gain_c, hours)
+        rate = learn_rate(self.heat_rates.get(zone_id), gain_c, hours)
+        if rate is None or raw is None:
+            return
+        self.heat_rates[zone_id] = rate
+        self.heat_samples[zone_id] = add_sample(self.heat_samples.get(zone_id), session.outdoor, raw)
+        model = self.models.setdefault(zone_id, RoomModel())
+        model.warmups += 1
+        if session.moved_at is not None:
+            lag_minutes = (session.moved_at - session.started).total_seconds() / 60
+            # the time to gain the first LAG_RISE °C at the plain rate is not dead time
+            lag_minutes -= LAG_RISE / max(raw, 0.1) * 60
+            lag = learn_lag(model.lag, max(lag_minutes, 0.0))
+            if lag is not None:
+                model.lag = lag
+        k = self.cool_rate(zone_id)
+        if k and session.outdoor is not None:
+            start_at = session.moved_at or session.started
+            start_temp = session.moved_temp if session.moved_temp is not None else session.start_temp
+            gain = learn_gain(
+                model.gain, start_temp, room, session.outdoor,
+                (now - start_at).total_seconds() / 3600, k,
+            )
+            if gain is not None:
+                model.gain = gain
+        _LOGGER.info(
+            "HeatWise learned %s warms up %.2f °C/h (strength %s °C/h, dead time %s min)",
+            self.zone_name(zone_id), rate, model.gain, model.lag,
+        )
+        self._save()
 
     # ---------------------------------------------------------------- forecast
     def _weather_entity(self) -> str | None:
@@ -2542,7 +2668,7 @@ class HeatWiseController:
             "cool_rates": self.cool_rates,
             "heat_rate_now": {
                 zid: self.heat_rate(zid, self._outdoor())
-                for zid in [HOUSE_ZONE_ID, *(z[CONF_ZONE_ID] for z in self.zones)]
+                for zid in self.zone_ids()
             },
             "forecast": {
                 "entity": self._weather_entity(),
@@ -2551,7 +2677,11 @@ class HeatWiseController:
                 "fetched": self._forecast_at.isoformat() if self._forecast_at else None,
             },
             "empty_since": self._empty_since.isoformat() if self._empty_since else None,
-            "heat_sessions": {k: [v[0].isoformat(), v[1], v[2]] for k, v in self._heat_sessions.items()},
+            "heat_sessions": {k: v.as_dict() for k, v in self._heat_sessions.items()},
+            "room_models": {k: m.as_dict() for k, m in self.models.items()},
+            "warmup_minutes_now": {
+                zid: self.warmup_estimate(zid, 1.0) for zid in self.zone_ids()
+            },
             "preheating": self.preheating,
             "trv_offsets": self.trv_offsets,
             "deliveries": {eid: vars(d) | {"first": d.first.isoformat()} for eid, d in self._deliveries.items()},
