@@ -382,6 +382,11 @@ class HeatWiseController:
         self.last_manual_reading: tuple[float, str] | None = None
         self.anyone_home: bool | None = None
         self._departed_at: datetime | None = None
+        # rooms linked to their own people: zone id -> last departure, arrival, empty since
+        self._zone_departed_at: dict[str, datetime] = {}
+        self.zone_arrival: dict[str, ArrivalWatcher] = {}
+        self._zone_empty_since: dict[str, datetime] = {}
+        self.zone_home: dict[str, bool | None] = {}
         self._last_sent: dict[str, tuple[float, datetime]] = {}
         self._unsubs: list = []
         self._debounce_unsub = None
@@ -539,6 +544,10 @@ class HeatWiseController:
         self._exercise_done = data.get("exercise_done")
         self.battery_low = {eid: True for eid in data.get("battery_low", [])}
         self._empty_since = dt_util.parse_datetime(data.get("empty_since") or "")
+        for zid, since in (data.get("zone_empty_since") or {}).items():
+            parsed = dt_util.parse_datetime(since or "")
+            if parsed is not None:
+                self._zone_empty_since[zid] = parsed
         # humidity counters survive a restart, so a reboot does not reset the 2 h wait
         for zid, item in data.get("mould", {}).items():
             since = dt_util.parse_datetime(item.get("since") or "")
@@ -690,6 +699,7 @@ class HeatWiseController:
             "exercise_done": self._exercise_done,
             "battery_low": sorted(eid for eid, low in self.battery_low.items() if low),
             "empty_since": self._empty_since.isoformat() if self._empty_since else None,
+            "zone_empty_since": {zid: t.isoformat() for zid, t in self._zone_empty_since.items()},
             "mould": {
                 zid: {
                     "since": self._humid_since[zid].isoformat() if zid in self._humid_since else None,
@@ -746,8 +756,11 @@ class HeatWiseController:
             for key in (CONF_ZONE_SENSOR, CONF_ZONE_HUMIDITY, CONF_SCHEDULE, CONF_SCHEDULE_OFFDAY):
                 if zone.get(key):
                     ids.append(zone[key])
-            for key in (CONF_ZONE_TRVS, CONF_ZONE_ACS, CONF_WINDOWS, CONF_ZONE_AC_POWER):
+            for key in (CONF_ZONE_TRVS, CONF_ZONE_ACS, CONF_WINDOWS, CONF_ZONE_AC_POWER, CONF_PERSONS):
                 ids.extend(zone.get(key, []))
+            for eid in zone.get(CONF_ARRIVAL_SENSORS, []):
+                ids.append(eid)
+                ids.append(ArrivalWatcher.direction_entity(eid))
         return sorted(set(ids))
 
     # ------------------------------------------------------------------ events
@@ -771,9 +784,13 @@ class HeatWiseController:
         old: State | None = event.data.get("old_state")
         new: State | None = event.data.get("new_state")
         c = self.config
-        if entity_id in c.get(CONF_PERSONS, []):
-            if old is not None and new is not None and old.state == "home" and new.state != "home":
-                self._departed_at = dt_util.utcnow()
+        left = old is not None and new is not None and old.state == "home" and new.state != "home"
+        if left and entity_id in c.get(CONF_PERSONS, []):
+            self._departed_at = dt_util.utcnow()
+        if left:
+            for zone in self.zones:
+                if entity_id in zone.get(CONF_PERSONS, []):
+                    self._zone_departed_at[zone[CONF_ZONE_ID]] = dt_util.utcnow()
         if entity_id == c.get(CONF_GAS_METER):
             self._gas_meter_update(new)
         if entity_id == c.get(CONF_HOT_WATER_SENSOR):
@@ -1405,10 +1422,13 @@ class HeatWiseController:
 
     def _nearby(self) -> bool:
         """Nobody home, but someone's distance to home is within the nearby limit."""
+        return self._near(self.config.get(CONF_ARRIVAL_SENSORS, []), self.anyone_home)
+
+    def _near(self, sensors: list[str], anyone_home: bool | None) -> bool:
         limit = float(self.config.get(CONF_NEARBY_KM, DEFAULT_NEARBY_KM) or 0)
-        if limit <= 0 or self.anyone_home is not False:
+        if limit <= 0 or anyone_home is not False:
             return False
-        for eid in self.config.get(CONF_ARRIVAL_SENSORS, []):
+        for eid in sensors:
             state = self._state(eid)
             if state is None or state.state in (STATE_UNAVAILABLE, STATE_UNKNOWN):
                 continue
@@ -1433,7 +1453,13 @@ class HeatWiseController:
         return False
 
     def _presence(self) -> bool | None:
-        persons = self.config.get(CONF_PERSONS, [])
+        home = self._people_home(self.config.get(CONF_PERSONS, []), self._departed_at)
+        if home is True:
+            self._departed_at = None
+        return home
+
+    def _people_home(self, persons: list[str], departed_at: datetime | None) -> bool | None:
+        """True while one of them is home or left less than the away delay ago."""
         if not persons:
             return None
         states = [self._state(p) for p in persons]
@@ -1441,12 +1467,44 @@ class HeatWiseController:
         if not known:
             return None
         if any(s.state == "home" for s in known):
-            self._departed_at = None
             return True
-        if self._departed_at is None:
+        if departed_at is None:
             return False
         delay = timedelta(minutes=int(self.config.get(CONF_AWAY_DELAY, DEFAULT_AWAY_DELAY)))
-        return dt_util.utcnow() - self._departed_at < delay
+        return dt_util.utcnow() - departed_at < delay
+
+    def _zone_presence(self, zone: dict[str, Any]) -> engine.Presence | None:
+        """Presence of the people linked to a room (None: the room follows the house)."""
+        persons = zone.get(CONF_PERSONS, [])
+        zid = zone[CONF_ZONE_ID]
+        if not persons:
+            self.zone_home.pop(zid, None)
+            self.zone_arrival.pop(zid, None)
+            return None
+        home = self._people_home(persons, self._zone_departed_at.get(zid))
+        self.zone_home[zid] = home
+        if home is None:
+            # no linked people, or none of them reports yet: the house decides
+            self.zone_arrival.pop(zid, None)
+            return None
+        if home is True:
+            self._zone_departed_at.pop(zid, None)
+        sensors = zone.get(CONF_ARRIVAL_SENSORS, [])
+        watcher = self.zone_arrival.setdefault(zid, ArrivalWatcher())
+        since = self._zone_empty_since.get(zid)
+        new_since, long_away = self._long_away(since, home)
+        if new_since != since:
+            if new_since is None:
+                self._zone_empty_since.pop(zid, None)
+            else:
+                self._zone_empty_since[zid] = new_since
+            self._save()
+        return engine.Presence(
+            anyone_home=home,
+            arriving=self._watch_arrival(watcher, sensors, home),
+            nearby=self._near(sensors, home),
+            long_away_temp=long_away,
+        )
 
     def room_temperature(self, zone_id: str) -> float | None:
         if zone_id == HOUSE_ZONE_ID:
@@ -1913,22 +1971,28 @@ class HeatWiseController:
 
     def _long_away_temp(self) -> float | None:
         """The deeper setback once nobody has been home for long (None: not yet / off)."""
-        now = dt_util.utcnow()
-        if self.anyone_home is not False:
-            if self._empty_since is not None:
-                self._empty_since = None
-                self._save()
-            return None
-        if self._empty_since is None:
-            self._empty_since = now
+        since, temp = self._long_away(self._empty_since, self.anyone_home)
+        if since != self._empty_since:
+            self._empty_since = since
             self._save()
+        return temp
+
+    def _long_away(self, since: datetime | None, anyone_home: bool | None) -> tuple[datetime | None, float | None]:
+        """(since when nobody has been home, the deeper setback once that is long enough)."""
+        now = dt_util.utcnow()
+        if anyone_home is not False:
+            return None, None
+        if since is None:
+            since = now
         hours = float(self.config.get(CONF_LONG_AWAY_HOURS, DEFAULT_LONG_AWAY_HOURS) or 0)
-        if hours <= 0 or now - self._empty_since < timedelta(hours=hours):
-            return None
-        return float(self.config.get(CONF_LONG_AWAY_TEMP, DEFAULT_LONG_AWAY_TEMP))
+        if hours <= 0 or now - since < timedelta(hours=hours):
+            return since, None
+        return since, float(self.config.get(CONF_LONG_AWAY_TEMP, DEFAULT_LONG_AWAY_TEMP))
 
     def _arriving(self) -> bool:
-        sensors = self.config.get(CONF_ARRIVAL_SENSORS, [])
+        return self._watch_arrival(self.arrival, self.config.get(CONF_ARRIVAL_SENSORS, []), self.anyone_home)
+
+    def _watch_arrival(self, watcher: ArrivalWatcher, sensors: list[str], anyone_home: bool | None) -> bool:
         if not sensors:
             return False
         readings: dict[str, tuple[float | None, str | None]] = {}
@@ -1939,10 +2003,10 @@ class HeatWiseController:
             km = ArrivalWatcher.to_km(state.state, state.attributes.get("unit_of_measurement"))
             direction = self._state(ArrivalWatcher.direction_entity(eid))
             readings[eid] = (km, direction.state if direction is not None else None)
-        return self.arrival.update(
+        return watcher.update(
             readings,
             float(self.config.get(CONF_ARRIVAL_KM, DEFAULT_ARRIVAL_KM)),
-            self.anyone_home,
+            anyone_home,
             dt_util.utcnow(),
         )
 
@@ -2220,6 +2284,7 @@ class HeatWiseController:
             st.ac_done = self._ac_done_now(zid)
             previous = self.plan.zones.get(zid) if self.plan else None
             st.prev_demand = bool(previous and previous.demand)
+            st.presence = self._zone_presence(zone)
             states[zid] = st
 
         house = engine.HouseState(
@@ -2502,6 +2567,17 @@ class HeatWiseController:
                 "until": self.arrival.until.isoformat() if self.arrival.until else None,
                 "who": self.arrival.who,
                 "farthest_km": self.arrival.farthest,
+            },
+            "zone_people": {
+                zid: {
+                    "home": home,
+                    "empty_since": self._zone_empty_since[zid].isoformat() if zid in self._zone_empty_since else None,
+                    "arriving_until": (
+                        self.zone_arrival[zid].until.isoformat()
+                        if zid in self.zone_arrival and self.zone_arrival[zid].until else None
+                    ),
+                }
+                for zid, home in self.zone_home.items()
             },
             "last_week": self.last_week,
             "equipment": vars(self.equipment),

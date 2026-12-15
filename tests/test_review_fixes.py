@@ -61,6 +61,8 @@ async def test_diagnostics_leave_out_people(hass: HomeAssistant) -> None:
             "notify_targets": ["notify.mobile_app_dana_phone"],
             "notify_window_targets": ["notify.mobile_app_alex_phone"],
             "arrival_sensors": ["sensor.dana_phone_distance"],
+            "zones": [{"zone_id": "r1", "zone_name": "Room", "trvs": ["climate.room_trv"],
+                       "persons": ["person.dana"], "arrival_sensors": ["sensor.dana_phone_distance"]}],
         },
     )
     await entry.runtime_data.async_evaluate()

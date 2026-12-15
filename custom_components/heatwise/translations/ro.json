@@ -212,6 +212,8 @@
           "window_sensors": "Senzori de fereastră",
           "schedule_entity": "Program propriu (gol = urmează casa)",
           "schedule_offday": "Program propriu în weekend și de sărbători",
+          "persons": "Persoanele camerei",
+          "arrival_sensors": "Distanța persoanelor camerei",
           "comfort_temp": "Confort (gol = ca la casă)",
           "eco_temp": "Eco (gol = ca la casă)",
           "away_temp": "Plecat (gol = ca la casă)",
@@ -224,7 +226,9 @@
           "ac_power_sensors": "Prize inteligente sau contoare cu puterea AC-urilor din cameră. HeatWise numără energia și costul cât încălzesc.",
           "trv_calibrate": "Cu un senzor de temperatură în cameră: capul de pe calorifer măsoară mai cald decât camera și se închide prea devreme. HeatWise îi mută temperatura setată cu diferența (cel mult 3 °C), ca să ajungă camera la țintă. Oprește-o pentru un cap care folosește deja senzorul camerei (mod senzor extern).",
           "trv_exercise": "Lunea la 10:00, 5 minute, ca să nu se blocheze pinii robinetelor, și vara.",
-          "schedule_offday": "Opțional, împreună cu senzorul de zi lucrătoare. Când senzorul e oprit (weekend sau sărbătoare legală) se folosește acest program."
+          "schedule_offday": "Opțional, împreună cu senzorul de zi lucrătoare. Când senzorul e oprit (weekend sau sărbătoare legală) se folosește acest program.",
+          "persons": "Opțional. Alege cine folosește camera (de ex. un copil plecat la facultate): camera trece pe plecat, eco când sunt aproape și încălzire la venire doar după ei, oricine altcineva ar fi acasă. Gol: camera urmează toată casa.",
+          "arrival_sensors": "Opțional. Senzorii lor de distanță Proximity, pentru eco când sunt aproape și încălzirea când vin spre casă. Limitele sunt cele din Pornire inteligentă."
         }
       },
       "zone": {
@@ -239,6 +243,8 @@
           "window_sensors": "Senzori de fereastră",
           "schedule_entity": "Program propriu (gol = urmează casa)",
           "schedule_offday": "Program propriu în weekend și de sărbători",
+          "persons": "Persoanele camerei",
+          "arrival_sensors": "Distanța persoanelor camerei",
           "comfort_temp": "Confort (gol = ca la casă)",
           "eco_temp": "Eco (gol = ca la casă)",
           "away_temp": "Plecat (gol = ca la casă)",
@@ -252,7 +258,9 @@
           "humidity_sensor": "Opțional. Cu el HeatWise ține camera caldă contra mucegaiului când umiditatea stă mare.",
           "trv_calibrate": "Cu un senzor de temperatură în cameră: capul de pe calorifer măsoară mai cald decât camera și se închide prea devreme. HeatWise îi mută temperatura setată cu diferența (cel mult 3 °C), ca să ajungă camera la țintă. Oprește-o pentru un cap care folosește deja senzorul camerei (mod senzor extern).",
           "trv_exercise": "Lunea la 10:00, 5 minute, ca să nu se blocheze pinii robinetelor, și vara.",
-          "schedule_offday": "Opțional, împreună cu senzorul de zi lucrătoare. Când senzorul e oprit (weekend sau sărbătoare legală) se folosește acest program."
+          "schedule_offday": "Opțional, împreună cu senzorul de zi lucrătoare. Când senzorul e oprit (weekend sau sărbătoare legală) se folosește acest program.",
+          "persons": "Opțional. Alege cine folosește camera (de ex. un copil plecat la facultate): camera trece pe plecat, eco când sunt aproape și încălzire la venire doar după ei, oricine altcineva ar fi acasă. Gol: camera urmează toată casa.",
+          "arrival_sensors": "Opțional. Senzorii lor de distanță Proximity, pentru eco când sunt aproape și încălzirea când vin spre casă. Limitele sunt cele din Pornire inteligentă."
         }
       },
       "edit_zone": {

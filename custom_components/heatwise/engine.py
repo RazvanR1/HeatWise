@@ -31,7 +31,8 @@ BOOST_DELTA = 2.0
 DEMAND_MARGIN = 0.3
 # How far above its own reading the main thermostat is pushed so it really fires
 # when a valve room far from it needs heat; never more than this above that room.
-_SETBACK = {"schedule_eco", "coast", "nearby", "night", "preset_eco", "preset_away", "away", "long_away", "off", "warm_outside", "window_open", "window_drop"}
+_SETBACK = {"schedule_eco", "coast", "nearby", "night", "preset_eco", "preset_away", "away", "long_away", "off", "warm_outside", "window_open", "window_drop",
+            "people_away", "people_nearby", "people_long_away"}
 DEMAND_BOOST = 0.5
 # A radiator valve opens only well below its setpoint (its own hysteresis): while the
 # room needs heat its setpoint is raised this much, so the valve really opens.
@@ -63,6 +64,16 @@ class ZoneConfig:
 
 
 @dataclass
+class Presence:
+    """Presence of the people linked to one room (they alone decide its away levels)."""
+
+    anyone_home: bool | None = None
+    arriving: bool = False
+    nearby: bool = False
+    long_away_temp: float | None = None
+
+
+@dataclass
 class ZoneState:
     """Live state of a zone."""
 
@@ -81,6 +92,8 @@ class ZoneState:
     prev_demand: bool = False  # the room was asking for heat at the last evaluation
     comfort_ending: bool = False  # the schedule leaves comfort within a few minutes
     ac_done: bool = False  # the AC already brought the room to target in this schedule period
+    # the room's own people (None: the room follows the whole house)
+    presence: Presence | None = None
 
 
 @dataclass
@@ -261,13 +274,15 @@ def _zone_target(
         return t.away, "preset_away"
     if preset == PRESET_BOOST:
         return t.comfort + BOOST_DELTA, "preset_boost"
-    arriving = house.anyone_home is False and house.arriving
-    if house.anyone_home is False and not arriving and house.nearby:
-        return t.eco, "nearby"
-    if house.anyone_home is False and not arriving:
-        if house.long_away_temp is not None and house.long_away_temp < t.away:
-            return max(house.long_away_temp, t.frost), "long_away"
-        return t.away, "away"
+    who: Presence | HouseState = state.presence or house
+    own = "people_" if state.presence is not None else ""
+    arriving = who.anyone_home is False and who.arriving
+    if who.anyone_home is False and not arriving and who.nearby:
+        return t.eco, own + "nearby"
+    if who.anyone_home is False and not arriving:
+        if who.long_away_temp is not None and who.long_away_temp < t.away:
+            return max(who.long_away_temp, t.frost), own + "long_away"
+        return t.away, own + "away"
     schedule_on = state.schedule_on if state.schedule_on is not None else house_schedule_on
     if schedule_on is None:
         target, reason = t.comfort, "home"
@@ -279,7 +294,7 @@ def _zone_target(
         target, reason = t.comfort, "preheat"
     else:
         target, reason = t.eco, "schedule_eco"
-    return target, ("arriving" if arriving else reason)
+    return target, (own + "arriving" if arriving else reason)
 
 
 def _ac_action(
@@ -425,6 +440,10 @@ REASONS: dict[str, dict[str, str]] = {
         "coast": "Stays warm until comfort ends: heating stopped early",
         "arriving": "Someone is on the way home",
         "nearby": "Nobody home, but someone is close by: eco",
+        "people_away": "This room's people are away",
+        "people_long_away": "This room's people are away for long: lowered further",
+        "people_arriving": "This room's people are on the way home",
+        "people_nearby": "This room's people are close by: eco",
         "no_ac": "No air conditioner configured",
         "forced_boiler": "Boiler only (set by you)",
         "forced_ac": "Air conditioner only (set by you)",
@@ -458,6 +477,10 @@ REASONS: dict[str, dict[str, str]] = {
         "coast": "Rămâne cald până se termină confortul: încălzirea s-a oprit mai devreme",
         "arriving": "Cineva vine spre casă",
         "nearby": "Nu e nimeni acasă, dar cineva e aproape: eco",
+        "people_away": "Cei din camera asta sunt plecați",
+        "people_long_away": "Cei din camera asta sunt plecați de mult: temperatură mai joasă",
+        "people_arriving": "Cei din camera asta vin spre casă",
+        "people_nearby": "Cei din camera asta sunt aproape: eco",
         "no_ac": "Niciun aer condiționat configurat",
         "forced_boiler": "Doar centrala (setat de tine)",
         "forced_ac": "Doar aerul condiționat (setat de tine)",
