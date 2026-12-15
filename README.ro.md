@@ -1,8 +1,8 @@
 # 🌡️ HeatWise – încălzire inteligentă și hibridă pentru Home Assistant
 
 [![Deschide Home Assistant și arată acest repository în HACS.](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=RazvanR1&repository=HeatWise&category=integration)
-![Version](https://img.shields.io/badge/version-1.1.0-blue)
-[![HACS Custom](https://img.shields.io/badge/HACS-Custom-41BDF5.svg)](https://hacs.xyz/)
+![Version](https://img.shields.io/badge/version-1.8.0-blue)
+[![HACS Default](https://img.shields.io/badge/HACS-Default-41BDF5.svg)](https://hacs.xyz/)
 ![Local only](https://img.shields.io/badge/cloud-none-success)
 [![Tests](https://github.com/RazvanR1/HeatWise/actions/workflows/tests.yml/badge.svg)](https://github.com/RazvanR1/HeatWise/actions/workflows/tests.yml)
 [![Installs](https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2FRazvanR1%2FHeatWise%2Fstats%2Fbadge-installs.json)](https://analytics.home-assistant.io/custom_integrations.json)
@@ -31,6 +31,8 @@ sau AC pe care îl vede Home Assistant, și totul rulează local.
 | 👤 **Camere pentru oamenii lor** | Legi o cameră de cei care o folosesc (fiul plecat la facultate, fiica la serviciu): camera trece pe „plecat”, pe eco când sunt aproape și se încălzește când vin spre casă doar după ei, iar restul casei urmează pe toată lumea. Panoul arată oamenii fiecărei camere și dacă sunt acasă, vin spre casă, sunt aproape sau plecați (cu distanța și zona în care sunt). |
 | 📅 **Urmează programul tău** | Orice ajutor Program (Schedule) sau input boolean: pornit = confort, oprit = eco. Camerele pot avea program propriu sau urmează casa. |
 | ⏰ **Cald la timp** | Învață un mic model termic al fiecărei camere – cât de puternică e încălzirea, cât de repede pierde căldură spre afară și cât durează până caloriferele încep să încălzească aerul – și pornește din timp, ca în cameră să fie deja cald când programul trece pe confort – nu o oră mai târziu. Când e frig afară pornește singur mai devreme, iar după fiecare încălzire verifică dacă a fost cald la timp și se corectează. O cameră cu AC și cap termostatic e încălzită din timp doar prin calorifer, ca să nu pornească AC-ul în zori. |
+| 🛑 **Se oprește la timp** | Învață și cât de repede se răcește fiecare cameră când nu o încălzește nimic. Când confortul se termină curând și camera rămâne destul de caldă până la final (implicit cu jumătate de grad sub confort), trece mai devreme pe eco în loc să încălzească degeaba ultima jumătate de oră. Dacă se răcește mai repede decât credea, încălzește din nou. |
+| 🔩 **Are grijă de capete** | Cu un senzor în cameră, ținta capului termostatic e corectată cu cât arată capul mai cald decât camera, ca să ajungă la țintă camera, nu capul. În fiecare luni la 10:00 capetele se deschid complet 5 minute, ca să nu se blocheze peste vară. O țintă pe care un aparat n-o ia după 5 încercări e semnalată, la fel bateria descărcată la orice cap, senzor sau termostat folosit de HeatWise. |
 | 🌦️ **Citește prognoza** (opțional) | Cu o entitate de vreme, pornirea din timp folosește temperatura prognozată pentru ora la care începe programul, alegerea între centrală și AC se uită și la orele următoare, iar cu o temperatură de oprire încălzirea se oprește când orele următoare vor fi calde. |
 | 🚗 **Încălzește când vii spre casă** | Cu senzorii de distanță din integrarea Proximity a Home Assistant ridică temperatura casei de la „plecat” la confort cât timp cineva conduce spre casă. |
 | 🌬️ **Sfat de aerisire** (opțional) | Cu un senzor de umiditate afară, HeatWise compară câtă apă are aerul înăuntru și afară și îți spune când câteva minute cu geamurile deschise chiar ar usca o cameră umedă. |
@@ -45,15 +47,21 @@ sau AC pe care îl vede Home Assistant, și totul rulează local.
 | 🔔 **Notificări** (opțional) | Pe telefon, pe Telegram sau la orice serviciu de notificare: o fereastră lăsată deschisă, un termostat, cap sau AC care nu mai răspunde un raport săptămânal duminică seara cu gazul, curentul și costul săptămânii și un raport lunar pe 1 ale lunii: gaz față de AC, costul, cât au economisit AC-urile față de încălzirea cu gaz și costul pe grad-zi față de luna dinainte. |
 | 👀 **Mod doar observă** | Oprești *Control HeatWise* și îți arată ce ar face, fără să atingă vreun aparat. Ideal ca să-l încerci lângă ce ai acum. Când îl oprești (sau ștergi HeatWise), oprește și AC-urile pe care le pornise el. |
 | 🧠 **Se explică** | Senzorul *Decizie* și panoul spun pe înțelesul tuturor de ce casa are temperatura pe care o are. |
-| 🖥️ **Panou în bara laterală** | Casa și fiecare cameră, preseturi și temperaturi, sursa de căldură, cât a mers arzătorul, cât costă căldura din gaz și din AC, ultimele 24 de ore și jurnalul fiecărei porniri a centralei și a climelor: când a pornit, cât a mers, pentru ce, gazul sau curentul și costul. |
+| 🖥️ **Panou în bara laterală** | Casa și fiecare cameră, preseturi și temperaturi, oamenii și unde sunt, ce fac funcțiile inteligente (preîncălzire, oprire optimă, ferestre, mucegai, baterii), sursa de căldură, cât a mers arzătorul, cât costă căldura din gaz și din AC, ultimele 24 de ore, umiditatea din fiecare cameră, bateriile și jurnalul fiecărei porniri a centralei și a climelor: când a pornit, cât a mers, pentru ce, gazul sau curentul și costul. |
+| 🧩 **Card pentru dashboard** | Un card HeatWise compact pentru orice dashboard: temperatura și ținta casei, ce face HeatWise, modurile, fiecare cameră și costul încălzirii azi și luna aceasta. Vine cu integrarea, fără resursă de adăugat. [Mai jos](#card-pentru-dashboard). |
+| 🎙️ **Comenzi vocale** | Vorbești cu HeatWise prin Assist în toate cele nouă limbi: „pune casa pe eco”, „cât a costat încălzirea luna asta”, „cum merge încălzirea în dormitor”. Asistenții AI (OpenAI, Anthropic, Google, Ollama) primesc aceleași comenzi ca unelte. [Mai jos](#comenzi-vocale-assist). |
 | 🔧 **Îți cunoaște aparatele** (opțional) | Îi spui centrala și clima din fișa tehnică sau de pe eticheta energetică – câteva cifre, fără o bază de date de modele care să se învechească – și comparația de cost și estimarea gazului folosesc randamentele tale reale. Ce lași gol primește media pentru tipul de aparat. |
-| 🌍 **Nouă limbi** | Română, engleză, germană, franceză, maghiară, italiană, spaniolă, poloneză și olandeză: configurare, entități, panou, decizii și notificări. Urmează limba din Home Assistant sau alegi una doar pentru HeatWise. |
+| 🌍 **Nouă limbi** | Română, engleză, germană, franceză, maghiară, italiană, spaniolă, poloneză și olandeză: configurare, entități, panou, card, comenzi vocale, decizii și notificări. Urmează limba din Home Assistant sau alegi una doar pentru HeatWise. |
 
 ### Capturi
 
 | Într-o zi blândă preiau AC-urile (temă deschisă) | Pe telefon |
 |---|---|
 | ![Încălzire cu AC, temă deschisă](docs/screenshots/hybrid.png) | <img src="docs/screenshots/mobile.png" width="260" alt="HeatWise pe telefon"> |
+
+| Cardul pentru dashboard | În engleză, temă deschisă |
+|---|---|
+| <img src="docs/screenshots/card-ro.png" width="400" alt="Cardul HeatWise"> | <img src="docs/screenshots/card.png" width="400" alt="Cardul HeatWise în engleză"> |
 
 <sub>Date demonstrative. Tot ce vezi rulează local în Home Assistant.</sub>
 
@@ -107,7 +115,7 @@ COP(afară) = COP la 7 °C + 0,08 × (afară − 7), minim 1,5
 3. Alegi ce ai: termostatul principal, senzorul de afară, persoanele, un program. Pe pagina următoare,
    centrala și clima din fișa tehnică. Poți lăsa orice gol.
 4. Din meniul **Configurează** al integrării adaugi camere (capete, AC-uri), prețuri și priza centralei.
-5. Deschizi **HeatWise** din bara laterală.
+5. Deschizi **HeatWise** din bara laterală și pui [cardul HeatWise](#card-pentru-dashboard) pe orice dashboard.
 
 **Treci de la automatizările tale?** Oprește **Control HeatWise**, urmărește panoul o zi-două, apoi
 dezactivează automatizările vechi de încălzire și pornește **Control HeatWise**.
@@ -121,6 +129,8 @@ dezactivează automatizările vechi de încălzire și pornește **Control HeatW
 | Persoane | — | Temperatura „plecat” când nu e nimeni acasă. Fără persoane, HeatWise consideră că e cineva acasă. |
 | Cameră: persoanele camerei / distanța lor | — | Pe cameră, opțional. Cu persoane alese, „plecat”, plecarea lungă, eco când sunt aproape și încălzirea la venire urmează doar după ei (limitele și întârzierile sunt cele ale casei); motivul arată „Cei din camera asta sunt plecați”. Fără, camera urmează toată casa. |
 | Program | — | Pornit = confort, oprit = eco. Fără el: confort cât e cineva acasă. |
+| Senzor zi lucrătoare | — | Un senzor binar Workday (integrarea Workday, cu sărbătorile legale). Cu el, casa și fiecare cameră pot avea alt program în weekend și de sărbători. |
+| Program în weekend și de sărbători | — | Folosit în zilele libere în locul programului de mai sus, pentru casă; fiecare cameră îl poate avea pe al ei. |
 | Confort / Eco / Plecat / Îngheț | 21 / 18 / 16 / 7 °C | Nivelurile de temperatură. Camerele pot avea confort, eco și plecat proprii. |
 | Oprește încălzirea peste | — | Temperatura de afară peste care se oprește încălzirea (histerezis 1 °C). |
 | Plecat după | 10 min | Cât timp după plecarea ultimei persoane casa e considerată goală. |
@@ -131,8 +141,11 @@ dezactivează automatizările vechi de încălzire și pornește **Control HeatW
 | Limba | Automat | Limba panoului, a textelor de decizie și a notificărilor; automat urmează Home Assistant. |
 | Pornește din timp înainte de program | pornit | Pornește confortul înaintea programului după viteza de încălzire măsurată de HeatWise (1,5 °C/h până măsoară una). Are nevoie de un ajutor Program (Schedule). |
 | Pornește cu cel mult atâtea minute înainte | 180 min | Limita de sus pentru pornirea din timp. |
+| Oprește mai devreme înainte de finalul confortului | pornit | Trece pe eco înainte de finalul confortului când camera rămâne destul de caldă până la capăt, după cât de repede se răcește (învățat). |
+| Oprește cu cel mult atâtea minute înainte / camera poate fi cu atât sub confort la final | 60 min / 0,5 °C | Limitele opririi mai devreme. |
 | Distanța până acasă | — | Senzorii de distanță Proximity, câte unul pe persoană; dacă există, se folosește și senzorul de direcție din aceeași intrare. |
 | Încălzește când e mai aproape de | 15 km | Cineva care vine spre casă (cu cel puțin 1 km mai aproape decât cel mai departe punct) în această distanță readuce casa la confort, cel mult 45 de minute. |
+| Nimeni acasă, dar cineva mai aproape de | 0 km (oprit) | Cât nu e nimeni acasă și cineva e mai aproape de atât (din senzorii Proximity), casa rămâne pe eco în loc de plecat. |
 | Spune-mi când e bine să aerisesc | pornit | Are nevoie de senzorul de umiditate de afară. O cameră peste 60 % și aer clar mai uscat afară: un mesaj, cel mult o dată la 6 ore, între 8:00 și 22:00, când e cineva acasă. |
 | Protecție contra mucegaiului | pornit, 65 %, 2 h, 19 °C | Are nevoie de un senzor de umiditate pe cameră (sau pe casă). După atâta timp peste acea umiditate: mesaj să aerisești, iar camera stă cel puțin atât de caldă până scade umiditatea cu 3 %. |
 | Trimite la | — | Serviciile de notificare pentru mesaje, de exemplu `notify.mobile_app_telefon`. |
@@ -154,6 +167,8 @@ dezactivează automatizările vechi de încălzire și pornește **Control HeatW
 | Capacitatea AC la încălzire / puterea consumată (W) | — | Din fișa tehnică (de exemplu 3399 W / 916 W → COP 3,71). Gol = din clasa energetică la încălzire (A+++ … B), altfel un COP mediu de 3,5. |
 | Senzori de putere AC | — | Pe cameră: senzorii de putere (prizele) ai AC-urilor, pentru energia și costul cât încălzesc. |
 | Capetele copiază termostatul principal | oprit | Pe cameră: capetele urmează termostatul centralei în loc de ținta proprie. |
+| Corectează capetele după senzorul camerei / Deschide complet capetele o dată pe săptămână | pornit / pornit | Pe cameră. Ținta capului e mutată cu cât arată capul mai cald decât senzorul camerei; lunea la 10:00 capetele se deschid 5 minute ca să nu se blocheze. |
+| Baterie descărcată | pornit | Un mesaj când un cap, senzor sau termostat folosit de HeatWise are sub 20 %. |
 | Senzor de putere centrală / Arzător pornit peste | — / 30 W | Arzător pornit și timpul de funcționare azi, din priza inteligentă. |
 | Senzor de flacără / Modularea arzătorului / Senzor de apă caldă | — | În loc de priză: din OpenTherm, ems-esp, ebusd sau integrarea centralei. Flacăra dă timpul arzătorului, modularea (%) cântărește gazul, iar senzorul de apă caldă numără exact apa caldă. |
 | Fără priză și fără senzor de flacără: folosește termostatul | oprit | Ultima variantă: timpul arzătorului e timpul în care termostatul arată că încălzește. Mai aproximativ, iar apa caldă nu se poate separa. |
@@ -188,6 +203,42 @@ dezactivează automatizările vechi de încălzire și pornește **Control HeatW
 | `switch.…_heatwise_control` | Oprit = doar observă. |
 | `switch.…_heat_with_air_conditioners` | Permite sau blochează încălzirea cu AC (doar cu AC). |
 
+## Card pentru dashboard
+
+HeatWise își aduce propriul card, încărcat de integrare pe orice dashboard (nimic de adăugat la
+Resurse, nimic de instalat din HACS frontend). **Editează dashboard → Adaugă card → HeatWise**, sau în YAML:
+
+```yaml
+type: custom:heatwise-card
+# house: <entry id>     # doar cu mai multe case HeatWise
+show_presets: true      # Program / Confort / Eco / Plecat / Boost
+show_rooms: true        # câte un rând pe cameră: temperatura → ținta
+show_cost: true         # costul încălzirii azi și luna aceasta
+```
+
+Arată temperatura casei cu − și + pentru țintă, ce face HeatWise și de ce, modurile, fiecare cameră
+și costul încălzirii. Apeși pe numele casei ca să deschizi panoul, pe o cameră sau pe temperatura mare
+pentru detalii. Editorul vizual are aceleași comutatoare.
+
+## Comenzi vocale (Assist)
+
+HeatWise își adaugă propriile propoziții în asistentul vocal din Home Assistant, în toate cele nouă
+limbi, fără nicio configurare. Le spui sau le scrii în Assist:
+
+| Ce | Română | English |
+|---|---|---|
+| Schimbă modul (program, confort, eco, plecat, boost) | „pune casa pe eco”, „treci dormitorul pe confort”, „modul boost în living” | "set the house to eco", "switch the bedroom to comfort" |
+| Costul încălzirii (azi, luna aceasta, anul acesta) | „cât a costat încălzirea luna asta”, „cât a costat încălzirea azi” | "how much did the heating cost this month" |
+| Starea casei sau a unei camere | „cum merge încălzirea în dormitor”, „ce face heatwise” | "how is the heating in the bedroom" |
+
+Fiecare propoziție are un cuvânt HeatWise (un mod, „încălzirea”, „HeatWise”), așa că propozițiile
+Home Assistant, ca „pune 21 de grade în dormitor”, merg ca înainte. Numele camerelor se potrivesc
+lejer („dormitorul” pentru „Dormitor”, cu sau fără diacritice).
+
+Cu un agent AI de conversație (OpenAI, Anthropic, Google Generative AI, Ollama) cu controlul „Assist”
+pornit, modelul primește aceleași trei comenzi ca unelte (`HeatWiseSetMode`, `HeatWiseHeatingCost`,
+`HeatWiseStatus`), deci îl poți întreba cu vorbele tale.
+
 ## Confidențialitate
 
 - Fără cloud, fără telemetrie. HeatWise doar citește și comandă entități din Home Assistant-ul tău.
@@ -200,8 +251,10 @@ dezactivează automatizările vechi de încălzire și pornește **Control HeatW
 
 - Limbi: română, engleză, germană, franceză, maghiară, italiană, spaniolă, poloneză și olandeză. Doar
   româna și engleza sunt scrise de un vorbitor nativ: corecturile la celelalte sunt binevenite. O limbă nouă
-  înseamnă un fișier în `translations/`, un dicționar în `frontend/heatwise-panel.js` și textele din
-  `engine.py` (`REASONS`) și `smart.py` (`MESSAGES`, `MONTHS`) — PR-urile sunt binevenite.
+  înseamnă un fișier în `translations/`, un dicționar în `frontend/heatwise-panel.js` și unul în
+  `frontend/heatwise-card.js`, propozițiile din `voice.py` și textele din `engine.py` (`REASONS`) și
+  `smart.py` (`MESSAGES`, `MONTHS`) — PR-urile sunt binevenite. Nici propozițiile vocale în afară de română
+  și engleză nu sunt verificate de vorbitori nativi.
 - Consumul de gaz e o estimare din timpul și puterea arzătorului (±10 %) și se îmbunătățește cu fiecare
   citire a contorului. Pentru valori exacte, dă-i ca index un numărător de impulsuri de pe contor.
 - Apa caldă folosită cât merge încălzirea se numără la încălzire: centrala nu-i poate spune lui HeatWise.
@@ -220,11 +273,12 @@ pytest
 Testele acoperă motorul de decizie (ținte, prezență, program, alegerea gaz/AC și histerezisul ei,
 reglajul și „proprietatea” AC-urilor, cererea de căldură pentru centrală) și rulează integrarea
 într-un Home Assistant real: configurare, opțiuni, modul doar observă, modificări manuale, prezență
-și API-ul panoului.
+API-ul panoului și propozițiile vocale (fiecare limbă, cap-coadă prin Assist).
 
 Harta codului: `engine.py` (logica de decizie, fără Home Assistant) · `controller.py` (citește casa,
 comandă aparatele) · `config_flow.py` (configurare și opțiuni) · `climate.py` / `sensor.py` /
-`binary_sensor.py` / `switch.py` (entități) · `panel.py` + `frontend/heatwise-panel.js` (panoul din bara laterală).
+`binary_sensor.py` / `switch.py` (entități) · `panel.py` + `frontend/heatwise-panel.js` (panoul din bara laterală) · `frontend/heatwise-card.js` (cardul
+pentru dashboard) · `voice.py` (propoziții și intenții pentru Assist).
 
 ## Susține proiectul
 

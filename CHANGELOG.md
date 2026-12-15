@@ -16,6 +16,10 @@
 - Every sentence holds a HeatWise word (a mode, "heating", "HeatWise"), so Home Assistant's own sentences such as "set the living room to 21 degrees" keep working as before
 - AI conversation agents (OpenAI, Anthropic, Google, Ollama) get the same three as tools: HeatWiseSetMode, HeatWiseHeatingCost and HeatWiseStatus
 
+### Documentation
+
+- README (English and Romanian) brought up to date with everything since 1.2: the card, voice, optimal stop, valve care and batteries, workday schedules, nearby eco; new panel screenshots with people and humidity, and screenshots of the card
+
 ## 1.7.0
 
 ### Damp and mould
