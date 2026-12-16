@@ -69,6 +69,16 @@
    "timestamp": "2026-12-13T00:00:00Z",
    "count": 0,
    "uniques": 0
+  },
+  {
+   "timestamp": "2026-12-14T00:00:00Z",
+   "count": 210,
+   "uniques": 58
+  },
+  {
+   "timestamp": "2026-12-15T00:00:00Z",
+   "count": 388,
+   "uniques": 79
   }
  ],
  "views": [
@@ -141,13 +151,28 @@
    "timestamp": "2026-12-13T00:00:00Z",
    "count": 0,
    "uniques": 0
+  },
+  {
+   "timestamp": "2026-12-14T00:00:00Z",
+   "count": 26,
+   "uniques": 10
+  },
+  {
+   "timestamp": "2026-12-15T00:00:00Z",
+   "count": 19,
+   "uniques": 8
   }
  ],
  "referrers": [
   {
    "referrer": "github.com",
-   "count": 3,
-   "uniques": 3
+   "count": 7,
+   "uniques": 5
+  },
+  {
+   "referrer": "lm.facebook.com",
+   "count": 1,
+   "uniques": 1
   }
  ],
  "updated": "2026-12-16"
