@@ -47,7 +47,10 @@
 
 <main>
 <div class="stage" id="stage">
+  <div class="stars" id="stars" aria-hidden="true"></div>
+  <div class="moon" aria-hidden="true"></div>
   <div class="sky-sun" id="sun"></div>
+  <div class="clouds" aria-hidden="true"><i></i><i></i><i></i></div>
   <div class="snow" id="snow" aria-hidden="true"></div>
   <div class="wrap stage-grid">
     <div class="stage-text">
@@ -139,10 +142,10 @@
 
   <!-- room temperatures -->
   <g class="temps">
-    <g transform="translate(345 222)"><rect width="62" height="26" rx="13"/><text x="31" y="18">21.0°</text></g>
-    <g transform="translate(442 222)"><rect width="62" height="26" rx="13"/><text x="31" y="18">20.5°</text></g>
-    <g transform="translate(250 452)"><rect width="62" height="26" rx="13"/><text x="31" y="18">21.0°</text></g>
-    <g transform="translate(572 360)"><rect width="62" height="26" rx="13"/><text x="31" y="18">20.0°</text></g>
+    <g transform="translate(345 222)"><rect width="62" height="26" rx="13"/><text x="31" y="18" id="t-bed">21.0°</text></g>
+    <g transform="translate(442 222)"><rect width="62" height="26" rx="13"/><text x="31" y="18" id="t-kids">20.5°</text></g>
+    <g transform="translate(250 452)"><rect width="62" height="26" rx="13"/><text x="31" y="18" id="t-living">21.0°</text></g>
+    <g transform="translate(572 360)"><rect width="62" height="26" rx="13"/><text x="31" y="18" id="t-kitchen">20.0°</text></g>
   </g>
 </svg>
 
@@ -192,7 +195,7 @@
       <h2><span lang="en">What HeatWise does while you are not looking.</span><span lang="ro">Ce face HeatWise cât nu te uiți.</span></h2>
       <p class="lede" style="margin-top:20px"><span lang="en">No pile of automations that fight each other: one decision for the whole house, with the reason written next to it.</span><span lang="ro">Fără un morman de automatizări care se bat cap în cap: o singură decizie pentru toată casa, cu motivul scris lângă ea.</span></p>
     </div>
-    <ol class="day">
+    <ol class="day" id="dayline">
       <li><time>05:40</time><span class="dot "></span><div><h3><span lang="en">Warming up early</span><span lang="ro">Încălzire din timp</span></h3><p><span lang="en">The bedroom is cold and comfort starts at 06:00: the radiator starts now, so it is 21° on time.</span><span lang="ro">Dormitorul e rece și confortul începe la 06:00: caloriferul pornește acum, ca să fie 21° la timp.</span></p></div></li>
       <li><time>08:15</time><span class="dot cool"></span><div><h3><span lang="en">Everybody left</span><span lang="ro">Au plecat toți</span></h3><p><span lang="en">The house goes to the away level. The boiler rests.</span><span lang="ro">Casa trece pe nivelul plecat. Centrala stă.</span></p></div></li>
       <li><time>13:00</time><span class="dot cool"></span><div><h3><span lang="en">Mild outside, 11 °C</span><span lang="ro">Blând afară, 11 °C</span></h3><p><span lang="en">Heat from the ACs is cheaper than gas now: the ACs heat the rooms, the boiler stays off.</span><span lang="ro">Căldura din AC e acum mai ieftină decât gazul: încălzesc AC-urile, centrala rămâne oprită.</span></p></div></li>
@@ -248,11 +251,11 @@
     <p class="lede" style="margin-top:16px"><span lang="en">This is the panel from the Home Assistant sidebar, from the latest release, with a made-up house. Change a level, press + or −, turn the ACs off, open the runs of the boiler.</span><span lang="ro">Ăsta e panoul din bara laterală a Home Assistant, din ultima versiune, cu o casă inventată. Schimbă un nivel, apasă + sau −, oprește AC-urile, deschide pornirile centralei.</span></p>
     <div class="play"><iframe id="play-frame" src="demo.html" title="HeatWise panel demo" loading="lazy"></iframe></div>
     <p class="small"><a id="play-full" href="demo.html" target="_blank" rel="noopener"><span lang="en">Open it on its own page</span><span lang="ro">Deschide-l pe o pagină separată</span> ↗</a></p>
-    <div class="pics">
-      <figure><div class="frame"><img src="screenshots/panel.png" alt="HeatWise panel" loading="lazy"></div>
-        <figcaption><span lang="en">In a real house: the boiler, two rooms and their people.</span><span lang="ro">Într-o casă adevărată: centrala, două camere și oamenii lor.</span></figcaption></figure>
-      <figure><div class="frame tall"><img src="screenshots/mobile.png" alt="HeatWise on a phone" loading="lazy"></div>
-        <figcaption><span lang="en">On the phone, in the Home Assistant app.</span><span lang="ro">Pe telefon, în aplicația Home Assistant.</span></figcaption></figure>
+    <div class="mock">
+      <div class="laptop reveal"><div class="screen"><img src="screenshots/panel.png" alt="HeatWise panel" loading="lazy"></div><div class="base"></div>
+        <p class="cap"><span lang="en">In a real house: the boiler, two rooms and their people.</span><span lang="ro">Într-o casă adevărată: centrala, două camere și oamenii lor.</span></p></div>
+      <div class="phone reveal"><div class="notch"></div><div class="screen"><img src="screenshots/mobile.png" alt="HeatWise on a phone" loading="lazy"></div>
+        <p class="cap"><span lang="en">On the phone, in the Home Assistant app.</span><span lang="ro">Pe telefon, în aplicația Home Assistant.</span></p></div>
     </div>
   </div>
 </section>
@@ -274,6 +277,13 @@
     </div>
     <p class="small" style="margin-top:18px"><span lang="en">Manual install: copy</span><span lang="ro">Instalare manuală: copiază</span> <code>custom_components/heatwise</code> <span lang="en">into</span><span lang="ro">în</span> <code>config/custom_components</code>.
       <a href="https://github.com/RazvanR1/HeatWise#readme">README</a> · <a href="https://github.com/RazvanR1/HeatWise/blob/main/README.ro.md"><span lang="en">Romanian guide</span><span lang="ro">Ghid în română</span></a></p>
+  </div>
+</section>
+<section class="cta-band">
+  <div class="wrap reveal">
+    <h2><span lang="en">Let the house decide. Keep the savings.</span><span lang="ro">Lasă casa să decidă. Păstrează economiile.</span></h2>
+    <p><span lang="en">Free, local and in the Home Assistant Marketplace. Start in observe-only mode and see what it would do.</span><span lang="ro">Gratuit, local și în Marketplace-ul Home Assistant. Începe în modul observare și vezi ce ar face.</span></p>
+    <div class="actions"><a class="btn light" href="https://my.home-assistant.io/redirect/hacs_repository/?owner=RazvanR1&amp;repository=HeatWise&amp;category=integration"><span lang="en">Get HeatWise</span><span lang="ro">Ia HeatWise</span></a><a class="btn ghost" href="https://github.com/RazvanR1/HeatWise">GitHub</a></div>
   </div>
 </section>
 </main>
@@ -324,6 +334,16 @@
     document.getElementById("k-gas").textContent = n(GAS, 3);
     document.getElementById("k-ac").textContent = n(ac, 3);
     document.getElementById("k-cop").textContent = n(cop, 1);
+    // the rooms: all warm on gas; on the ACs the AC rooms are warm, the others rest a little lower
+    var want = useAc ? [21.0, 19.5, 21.0, 19.0] : [21.0, 20.5, 21.0, 20.0];
+    ["t-bed", "t-kids", "t-living", "t-kitchen"].forEach(function (id, i) {
+      var e = document.getElementById(id);
+      var cur = parseFloat(e.dataset.v || e.textContent);
+      var next = cur + (want[i] - cur) * 0.08;
+      if (Math.abs(want[i] - next) < 0.05) next = want[i];
+      e.dataset.v = String(next);
+      e.textContent = n(Math.round(next * 10) / 10, 1) + "°";
+    });
   };
   (function () {
     var input = document.getElementById("c-out");
@@ -340,6 +360,30 @@
       requestAnimationFrame(tick);
     };
     if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) requestAnimationFrame(tick);
+    // the rooms settle even after the slider stops
+    setInterval(stage, 120);
+    // stars
+    var stars = document.getElementById("stars");
+    for (var k = 0; k < 90; k++) {
+      var st = document.createElement("i");
+      st.style.left = (Math.random() * 100) + "%";
+      st.style.top = (Math.random() * 70) + "%";
+      st.style.animationDelay = (-Math.random() * 4) + "s";
+      st.style.transform = "scale(" + (0.4 + Math.random() * 0.9) + ")";
+      stars.appendChild(st);
+    }
+    // the timeline fills as it scrolls by
+    var line = document.getElementById("dayline");
+    var fill = function () {
+      var r = line.getBoundingClientRect();
+      var p = Math.min(1, Math.max(0, (innerHeight * 0.7 - r.top) / r.height));
+      line.style.setProperty("--p", p.toFixed(3));
+      line.querySelectorAll("li").forEach(function (li) {
+        li.classList.toggle("lit", li.getBoundingClientRect().top < innerHeight * 0.7);
+      });
+    };
+    addEventListener("scroll", fill, { passive: true });
+    fill();
     // snow
     var snow = document.getElementById("snow");
     for (var i = 0; i < 60; i++) {
