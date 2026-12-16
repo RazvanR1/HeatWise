@@ -14,6 +14,8 @@ case au mai multe surse de căldură: centrală pe gaz, capete termostatice și 
 face frig sau gazul e mai ieftin, predă din nou centralei. Merge cu orice termostat, cap termostatic
 sau AC pe care îl vede Home Assistant, și totul rulează local.
 
+> 🌐 **Site și demo live: [razvanr1.github.io/HeatWise](https://razvanr1.github.io/HeatWise/?lang=ro)**
+>
 > 🇬🇧 [English version](README.md)
 
 ![Panoul HeatWise](docs/screenshots/panel-ro.png)

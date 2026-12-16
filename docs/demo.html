@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>HeatWise – live demo</title>
+<style>
+  /* The colours of Home Assistant's default themes. */
+  body { margin: 0; font-family: Roboto, system-ui, -apple-system, "Segoe UI", sans-serif; }
+  body.dark { color-scheme: dark; background: #111111;
+    --primary-color: #03a9f4; --primary-text-color: #e1e1e1; --secondary-text-color: #9b9b9b; --text-primary-color: #fff;
+    --card-background-color: #1c1c1c; --ha-card-background: #1c1c1c; --primary-background-color: #111111; --secondary-background-color: #282828;
+    --divider-color: rgba(225, 225, 225, 0.12); --app-header-background-color: #101e24; --app-header-text-color: #e1e1e1; }
+  body.light { color-scheme: light; background: #fafafa;
+    --primary-color: #03a9f4; --primary-text-color: #212121; --secondary-text-color: #727272; --text-primary-color: #fff;
+    --card-background-color: #fff; --ha-card-background: #fff; --primary-background-color: #fafafa; --secondary-background-color: #e5e5e5;
+    --divider-color: rgba(0, 0, 0, 0.12); --app-header-background-color: #fafafa; --app-header-text-color: #212121; }
+  body { color: var(--primary-text-color); --warning-color: #ffa600; --error-color: #db4437; --success-color: #43a047;
+    --state-climate-heat-color: #ff8100; --state-climate-cool-color: #2b9af9; }
+  .bar { display: flex; gap: 8px; align-items: center; justify-content: center; padding: 10px; flex-wrap: wrap;
+    border-bottom: 1px solid var(--divider-color); }
+  .group { display: inline-flex; border: 1px solid var(--divider-color); border-radius: 999px; overflow: hidden; }
+  .group button { font: inherit; font-size: 14px; color: inherit; background: transparent; border: 0; padding: 6px 14px; cursor: pointer; }
+  .group button[aria-pressed="true"] { background: color-mix(in srgb, var(--primary-color) 25%, transparent); }
+  .bar small { color: var(--secondary-text-color); flex-basis: 100%; text-align: center; }
+  #host.card { max-width: 440px; margin: 24px auto; padding: 0 12px; }
+  #host.panel { min-height: 80vh; }
+  #fail { display: none; padding: 32px; text-align: center; color: var(--secondary-text-color); }
+</style>
+</head>
+<body class="dark">
+<div class="bar">
+  <div class="group" role="group" aria-label="View">
+    <button type="button" data-view="panel">Panel</button>
+    <button type="button" data-view="card">Card</button>
+  </div>
+  <div class="group" role="group" aria-label="Language">
+    <button type="button" data-lang="en">English</button>
+    <button type="button" data-lang="ro">Română</button>
+  </div>
+  <div class="group" role="group" aria-label="Theme">
+    <button type="button" data-theme="dark">Dark</button>
+    <button type="button" data-theme="light">Light</button>
+  </div>
+  <small id="hint"></small>
+</div>
+<div id="host"></div>
+<div id="fail"></div>
+<script src="demo/fixtures.js"></script>
+<script type="module">
+// The real panel and card of the latest HeatWise release, on a made-up house. On the
+// website they come from the repository through jsDelivr, at the tag of the latest
+// release (a tag never changes, so both files are of the same version). Opened from a
+// copy of the repository, they come from the files of that copy.
+const REPO = "RazvanR1/HeatWise";
+const params = new URLSearchParams(location.search);
+const local = !location.hostname.endsWith("github.io");
+const latestTag = async () => {
+  try {
+    const r = await fetch(`https://api.github.com/repos/${REPO}/releases/latest`);
+    if (r.ok) return (await r.json()).tag_name || "main";
+  } catch (e) { /* offline or rate limited: the main branch */ }
+  return "main";
+};
+const base = local ? "../" : `https://cdn.jsdelivr.net/gh/${REPO}@${await latestTag()}/`;
+const ICONS = params.get("icons") || "https://cdn.jsdelivr.net/npm/@mdi/svg@7.4.47/svg/";
+
+// The few Home Assistant elements the panel and the card use.
+const icons = new Map();
+customElements.define("ha-icon", class extends HTMLElement {
+  static observedAttributes = ["icon"];
+  attributeChangedCallback() {
+    const name = (this.getAttribute("icon") || "").replace(/^mdi:/, "");
+    if (!name) return;
+    if (!icons.has(name)) icons.set(name, fetch(`${ICONS}${name}.svg`).then((r) => (r.ok ? r.text() : "")).catch(() => ""));
+    icons.get(name).then((svg) => {
+      const path = /<path[^>]* d="([^"]+)"/.exec(svg)?.[1];
+      this.innerHTML = path ? `<svg viewBox="0 0 24 24" width="100%" height="100%" aria-hidden="true"><path fill="currentColor" d="${path}"/></svg>` : "";
+    });
+  }
+  connectedCallback() {
+    this.style.cssText += ";display:inline-flex;width:var(--mdc-icon-size,24px);height:var(--mdc-icon-size,24px);vertical-align:middle";
+    this.attributeChangedCallback();
+  }
+});
+customElements.define("ha-card", class extends HTMLElement {
+  connectedCallback() {
+    this.style.cssText += ";display:block;background:var(--ha-card-background,var(--card-background-color));border-radius:var(--ha-card-border-radius,12px);border:1px solid var(--divider-color)";
+  }
+});
+customElements.define("ha-menu-button", class extends HTMLElement {});
+
+const HINT = {
+  en: "A made-up house: change a level, press + or −, open the runs. Nothing leaves your browser.",
+  ro: "O casă inventată: schimbă un nivel, apasă + sau −, deschide pornirile. Nimic nu pleacă din browser.",
+};
+
+try {
+  await import(`${base}custom_components/heatwise/frontend/heatwise-panel.js`);
+  await import(`${base}custom_components/heatwise/frontend/heatwise-card.js`);
+} catch (err) {
+  const fail = document.getElementById("fail");
+  fail.style.display = "block";
+  fail.textContent = `The demo could not load: ${err.message}`;
+}
+
+const opts = {
+  view: params.get("view") === "card" ? "card" : "panel",
+  lang: params.get("lang") || ((navigator.language || "").startsWith("ro") ? "ro" : "en"),
+  theme: params.get("theme") === "light" ? "light" : "dark",
+};
+let demo = null;
+let shown = null;
+
+const show = () => {
+  document.body.className = opts.theme;
+  document.documentElement.lang = opts.lang;
+  document.getElementById("hint").textContent = HINT[opts.lang] || HINT.en;
+  const host = document.getElementById("host");
+  host.className = opts.view;
+  host.innerHTML = "";
+  demo = window.makeHeatWiseDemo(opts.lang);
+  if (opts.view === "panel") {
+    shown = document.createElement("heatwise-panel");
+    shown.narrow = innerWidth < 870;
+  } else {
+    shown = document.createElement("heatwise-card");
+    shown.setConfig({});
+  }
+  shown.hass = demo.hass();
+  demo.onChange(() => { if (shown) shown.hass = demo.hass(); });
+  host.append(shown);
+  for (const [attr, key] of [["data-view", "view"], ["data-lang", "lang"], ["data-theme", "theme"]]) {
+    for (const b of document.querySelectorAll(`[${attr}]`)) b.setAttribute("aria-pressed", String(b.getAttribute(attr) === opts[key]));
+  }
+  window.demo = shown;
+};
+for (const [attr, key] of [["data-view", "view"], ["data-lang", "lang"], ["data-theme", "theme"]]) {
+  for (const b of document.querySelectorAll(`[${attr}]`)) b.addEventListener("click", () => { opts[key] = b.getAttribute(attr); show(); });
+}
+addEventListener("resize", () => { if (shown && opts.view === "panel") shown.narrow = innerWidth < 870; });
+show();
+</script>
+</body>
+</html>
