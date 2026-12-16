@@ -11,7 +11,7 @@
 <meta property="og:url" content="https://razvanr1.github.io/HeatWise/">
 <meta property="og:type" content="website">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="theme-color" content="#f7f2ea">
+<meta name="theme-color" content="#0b1630">
 <link rel="icon" href="brand/icon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -34,7 +34,7 @@
   <div class="wrap">
     <a class="logo" href="#"><img src="brand/icon.svg" alt=""><span>Heat<b>Wise</b></span></a>
     <nav class="nav">
-      <a href="#calc"><span lang="en">Gas or AC?</span><span lang="ro">Gaz sau AC?</span></a>
+      <a href="#explain"><span lang="en">How it decides</span><span lang="ro">Cum decide</span></a>
       <a href="#day"><span lang="en">A day</span><span lang="ro">O zi</span></a>
       <a href="#features"><span lang="en">Features</span><span lang="ro">Funcții</span></a>
       <a href="#play"><span lang="en">Try it</span><span lang="ro">Încearcă</span></a>
@@ -46,49 +46,147 @@
 </header>
 
 <main>
-<div class="hero">
-  <div class="wrap">
-    <div>
-      <h1><span lang="en">One brain for the <em class="f">boiler</em> and the <em class="a">air conditioners</em>.</span><span lang="ro">Un singur creier pentru <em class="f">centrală</em> și <em class="a">aerele condiționate</em>.</span></h1>
-      <p class="lede"><span lang="en">HeatWise runs all your heating in Home Assistant as one system and heats with whatever is cheaper right now: gas on cold days, the ACs on mild ones. It learns your rooms, follows the people and explains every decision.</span><span lang="ro">HeatWise conduce toată încălzirea din Home Assistant ca pe un singur sistem și încălzește cu ce e mai ieftin acum: gaz în zilele reci, AC-urile în cele blânde. Învață camerele, urmează oamenii și explică fiecare decizie.</span></p>
+<div class="stage" id="stage">
+  <div class="sky-sun" id="sun"></div>
+  <div class="snow" id="snow" aria-hidden="true"></div>
+  <div class="wrap stage-grid">
+    <div class="stage-text">
+      <h1><span lang="en">One brain for the <em class="f">boiler</em> and the&nbsp;<em class="a">air&nbsp;conditioners</em>.</span><span lang="ro">Un singur creier pentru <em class="f">centrală</em> și <em class="a">aerele condiționate</em>.</span></h1>
+      <p class="lede"><span lang="en">HeatWise runs all your heating in Home Assistant as one system and heats with whatever is cheaper right now. Move the outside temperature and watch it decide.</span><span lang="ro">HeatWise conduce toată încălzirea din Home Assistant ca pe un singur sistem și încălzește cu ce e mai ieftin acum. Mută temperatura de afară și privește cum decide.</span></p>
       <div class="actions">
         <a class="btn go" href="https://my.home-assistant.io/redirect/hacs_repository/?owner=RazvanR1&amp;repository=HeatWise&amp;category=integration"><span lang="en">Get it from the Marketplace</span><span lang="ro">Ia-l din Marketplace</span></a>
-        <a class="btn" href="#play"><span lang="en">Play with the demo</span><span lang="ro">Joacă-te cu demo-ul</span></a>
+        <a class="btn ghost" href="#play"><span lang="en">Play with the panel</span><span lang="ro">Încearcă panoul</span></a>
       </div>
-      <div class="meta"><span><span lang="en">Free and open source</span><span lang="ro">Gratuit, open source</span></span><span><span lang="en">Runs locally, no cloud</span><span lang="ro">Rulează local, fără cloud</span></span><span><span lang="en">9 languages</span><span lang="ro">9 limbi</span></span><span><span lang="en">In the Home Assistant Marketplace</span><span lang="ro">În Marketplace-ul Home Assistant</span></span></div>
+      <div class="meta"><span><span lang="en">Free and open source</span><span lang="ro">Gratuit, open source</span></span><span><span lang="en">Runs locally</span><span lang="ro">Rulează local</span></span><span><span lang="en">9 languages</span><span lang="ro">9 limbi</span></span></div>
     </div>
-    <div>
-      <div class="device"><iframe id="hero-frame" src="demo.html?view=card&amp;bare=1" title="HeatWise card" loading="eager"></iframe></div>
-      <div class="device-note"><span lang="en">The real HeatWise card, running on a made-up house. Tap it.</span><span lang="ro">Cardul HeatWise adevărat, pe o casă inventată. Apasă pe el.</span></div>
+    <div class="stage-art">
+      <svg id="house" viewBox="40 40 760 475" role="img" aria-label="A house heated by a boiler and air conditioners">
+  <defs>
+    <filter id="glow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="6"/></filter>
+    <filter id="soft" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="14"/></filter>
+    <linearGradient id="wall" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fdf6ec"/><stop offset="1" stop-color="#efe3d2"/></linearGradient>
+    <linearGradient id="roof" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3a3f47"/><stop offset="1" stop-color="#23272d"/></linearGradient>
+    <radialGradient id="warmroom" cx="0.5" cy="0.8" r="0.8"><stop offset="0" stop-color="#ff8a3d" stop-opacity=".55"/><stop offset="1" stop-color="#ff8a3d" stop-opacity="0"/></radialGradient>
+    <radialGradient id="coolroom" cx="0.5" cy="0.15" r="0.9"><stop offset="0" stop-color="#5cc6f5" stop-opacity=".5"/><stop offset="1" stop-color="#5cc6f5" stop-opacity="0"/></radialGradient>
+    <clipPath id="inside"><rect x="150" y="200" width="520" height="290"/></clipPath>
+  </defs>
+
+  <!-- ground -->
+  <ellipse cx="410" cy="500" rx="380" ry="26" fill="#000" opacity=".18"/>
+  <rect x="20" y="490" width="780" height="8" rx="4" class="ground"/>
+
+  <!-- outdoor AC unit, left wall -->
+  <g class="outunit" transform="translate(64 400)">
+    <rect width="78" height="70" rx="8" fill="#e9eef3" stroke="#b7c2cd" stroke-width="2"/>
+    <circle cx="39" cy="35" r="24" fill="#cfd8e1"/>
+    <g class="fan" style="transform-origin:39px 35px">
+      <path d="M39 35 L39 14 A21 21 0 0 1 57 26 Z M39 35 L57 46 A21 21 0 0 1 39 56 Z M39 35 L21 46 A21 21 0 0 1 21 24 Z" fill="#8a9aab"/>
+    </g>
+    <circle cx="39" cy="35" r="4" fill="#5b6b7b"/>
+    <path d="M78 22 H96 V-150" fill="none" stroke="#9fb0c0" stroke-width="4" class="pipe-ac"/>
+  </g>
+
+  <!-- house walls -->
+  <path d="M150 200 L410 60 L670 200 Z" fill="url(#roof)"/>
+  <rect x="380" y="78" width="34" height="56" fill="#2c3036"/>
+  <g class="smoke"><circle cx="397" cy="70" r="9"/><circle cx="406" cy="52" r="12"/><circle cx="398" cy="30" r="15"/></g>
+  <rect x="150" y="200" width="520" height="290" fill="url(#wall)"/>
+  <g clip-path="url(#inside)">
+    <rect class="roomglow warm" x="150" y="200" width="270" height="140" fill="url(#warmroom)"/>
+    <rect class="roomglow warm" x="420" y="200" width="250" height="140" fill="url(#warmroom)"/>
+    <rect class="roomglow warm" x="150" y="345" width="300" height="145" fill="url(#warmroom)"/>
+    <rect class="roomglow warm" x="450" y="345" width="220" height="145" fill="url(#warmroom)"/>
+    <rect class="roomglow cool" x="150" y="200" width="270" height="140" fill="url(#coolroom)"/>
+    <rect class="roomglow cool" x="150" y="345" width="300" height="145" fill="url(#coolroom)"/>
+  </g>
+  <!-- floors and walls -->
+  <rect x="150" y="340" width="520" height="6" fill="#d8c8b2"/>
+  <rect x="417" y="200" width="6" height="140" fill="#d8c8b2"/>
+  <rect x="447" y="346" width="6" height="144" fill="#d8c8b2"/>
+  <rect x="150" y="200" width="520" height="290" fill="none" stroke="#2c3036" stroke-width="6"/>
+
+  <!-- windows -->
+  <g class="win"><rect x="250" y="228" width="80" height="62" rx="4"/><rect x="530" y="228" width="80" height="62" rx="4"/><rect x="330" y="372" width="84" height="64" rx="4"/></g>
+  <g stroke="#2c3036" stroke-width="3"><path d="M290 228 V290 M250 259 H330 M570 228 V290 M530 259 H610 M372 372 V436 M330 404 H414"/></g>
+
+  <!-- indoor AC units (bedroom, living) -->
+  <g class="acin" transform="translate(178 216)"><rect width="64" height="20" rx="6" fill="#ffffff" stroke="#b7c2cd" stroke-width="2"/><rect x="6" y="14" width="52" height="3" rx="1.5" fill="#cfd8e1"/><circle cx="56" cy="7" r="2" class="led"/></g>
+  <g class="acin" transform="translate(178 360)"><rect width="64" height="20" rx="6" fill="#ffffff" stroke="#b7c2cd" stroke-width="2"/><rect x="6" y="14" width="52" height="3" rx="1.5" fill="#cfd8e1"/><circle cx="56" cy="7" r="2" class="led"/></g>
+  <g class="airflow">
+    <path d="M184 244 q14 12 0 24 q-14 12 0 24"/><path d="M204 244 q14 12 0 24 q-14 12 0 24"/><path d="M224 244 q14 12 0 24 q-14 12 0 24"/>
+    <path d="M184 388 q14 12 0 24 q-14 12 0 24"/><path d="M204 388 q14 12 0 24 q-14 12 0 24"/><path d="M224 388 q14 12 0 24 q-14 12 0 24"/>
+  </g>
+
+  <!-- radiators -->
+  <g class="rads">
+    <g transform="translate(262 302)"><rect class="radglow" x="-6" y="-6" width="68" height="40" rx="8" filter="url(#glow)"/><rect class="rad" width="56" height="28" rx="4"/><path d="M10 4 V24 M19 4 V24 M28 4 V24 M37 4 V24 M46 4 V24" stroke="#00000022" stroke-width="2"/></g>
+    <g transform="translate(542 302)"><rect class="radglow" x="-6" y="-6" width="68" height="40" rx="8" filter="url(#glow)"/><rect class="rad" width="56" height="28" rx="4"/><path d="M10 4 V24 M19 4 V24 M28 4 V24 M37 4 V24 M46 4 V24" stroke="#00000022" stroke-width="2"/></g>
+    <g transform="translate(344 450)"><rect class="radglow" x="-6" y="-6" width="68" height="40" rx="8" filter="url(#glow)"/><rect class="rad" width="56" height="28" rx="4"/><path d="M10 4 V24 M19 4 V24 M28 4 V24 M37 4 V24 M46 4 V24" stroke="#00000022" stroke-width="2"/></g>
+    <g transform="translate(560 450)"><rect class="radglow" x="-6" y="-6" width="68" height="40" rx="8" filter="url(#glow)"/><rect class="rad" width="56" height="28" rx="4"/><path d="M10 4 V24 M19 4 V24 M28 4 V24 M37 4 V24 M46 4 V24" stroke="#00000022" stroke-width="2"/></g>
+  </g>
+  <!-- heating pipes from the boiler -->
+  <g class="pipes" fill="none" stroke-width="4" stroke-linecap="round">
+    <path class="pipe" d="M520 410 H630 V316 H598"/><path class="pipe" d="M630 316 V300 H436 V316 H318"/><path class="pipe" d="M520 420 H440 V468 H400"/><path class="pipe" d="M630 410 V468 H616"/>
+    <path class="flow" d="M520 410 H630 V316 H598"/><path class="flow" d="M630 316 V300 H436 V316 H318"/><path class="flow" d="M520 420 H440 V468 H400"/><path class="flow" d="M630 410 V468 H616"/>
+  </g>
+  <!-- boiler -->
+  <g transform="translate(484 372)">
+    <rect width="40" height="62" rx="6" fill="#ffffff" stroke="#b7c2cd" stroke-width="2"/>
+    <rect x="8" y="8" width="24" height="10" rx="2" fill="#1d2226"/>
+    <text x="20" y="16" class="lcd" text-anchor="middle">60°</text>
+    <g class="flame" transform="translate(20 44)"><path d="M0 -14 C7 -6 9 -2 9 3 C9 9 5 12 0 12 C-5 12 -9 9 -9 3 C-9 -2 -5 -5 -3 -9 C-2 -5 0 -3 1 -3 C0 -7 -2 -11 0 -14 Z"/></g>
+  </g>
+
+  <!-- room temperatures -->
+  <g class="temps">
+    <g transform="translate(345 222)"><rect width="62" height="26" rx="13"/><text x="31" y="18">21.0°</text></g>
+    <g transform="translate(442 222)"><rect width="62" height="26" rx="13"/><text x="31" y="18">20.5°</text></g>
+    <g transform="translate(250 452)"><rect width="62" height="26" rx="13"/><text x="31" y="18">21.0°</text></g>
+    <g transform="translate(572 360)"><rect width="62" height="26" rx="13"/><text x="31" y="18">20.0°</text></g>
+  </g>
+</svg>
+
+      <div class="console" id="console">
+        <div class="c-row"><div><div class="c-top">
+          <div><div class="c-label"><span lang="en">Outside</span><span lang="ro">Afară</span></div><div class="c-temp" id="c-temp">4°</div></div>
+          <div class="c-now"><div class="c-label"><span lang="en">Heating with</span><span lang="ro">Încălzește cu</span></div>
+            <div class="c-src"><span class="src-gas"><span lang="en">the boiler</span><span lang="ro">centrala</span></span><span class="src-ac"><span lang="en">the ACs</span><span lang="ro">AC-urile</span></span></div></div>
+        </div>
+        <input id="c-out" type="range" min="-12" max="16" step="0.5" value="4" aria-label="Outside temperature">
+        <div class="c-scale"><span>−12°</span><span>0°</span><span>16°</span></div>
+        </div><div><div class="c-costs">
+          <div class="cost gas"><span><span lang="en">Gas</span><span lang="ro">Gaz</span></span><b id="k-gas">0.344</b></div>
+          <div class="cost ac"><span>AC · COP <i id="k-cop">3.2</i></span><b id="k-ac">0.367</b></div>
+        </div>
+        </div></div>
+        <div class="c-note"><span lang="en">Cost of 1 kWh of heat · gas 0.31, electricity 1.16 per kWh</span><span lang="ro">Cost pentru 1 kWh de căldură · gaz 0,31, curent 1,16 pe kWh</span></div>
+      </div>
     </div>
   </div>
 </div>
 
-<section id="calc">
+<section id="explain">
   <div class="wrap split">
-    <div>
-      <div class="label"><span lang="en">The idea</span><span lang="ro">Ideea</span></div>
-      <h2><span lang="en">Gas or AC? It depends on the weather.</span><span lang="ro">Gaz sau AC? Depinde de vreme.</span></h2>
-      <p class="lede" style="margin-top:20px"><span lang="en">An air conditioner moves heat from outside instead of making it, so on a mild day one kWh of electricity gives three or four of heat. In the frost it gives much less. HeatWise does this sum every minute, for your prices and your devices.</span><span lang="ro">Un aer condiționat mută căldură de afară în loc să o producă, așa că într-o zi blândă un kWh de curent dă trei-patru kWh de căldură. Pe ger dă mult mai puțin. HeatWise face socoteala asta în fiecare minut, cu prețurile și aparatele tale.</span></p>
-      <p class="small"><span lang="en">Simplified: HeatWise also uses the boiler's and the AC's datasheet values, the forecast and a 5 % margin so it does not flip back and forth.</span><span lang="ro">Simplificat: HeatWise folosește și datele din fișa centralei și a AC-ului, prognoza și o marjă de 5 %, ca să nu sară încolo și încoace.</span></p>
-    </div>
-    <div class="calc" id="calculator">
-      <div class="row"><label for="c-out"><span lang="en">Outdoor temperature</span><span lang="ro">Temperatura afară</span></label><output id="o-out"></output><input id="c-out" type="range" min="-15" max="18" step="1" value="4"></div>
-      <div class="row"><label for="c-gas"><span lang="en">Gas price per kWh</span><span lang="ro">Preț gaz pe kWh</span></label><output id="o-gas"></output><input id="c-gas" type="range" min="0.10" max="0.80" step="0.01" value="0.31"></div>
-      <div class="row"><label for="c-el"><span lang="en">Electricity price per kWh</span><span lang="ro">Preț curent pe kWh</span></label><output id="o-el"></output><input id="c-el" type="range" min="0.30" max="2.00" step="0.01" value="1.16"></div>
-      <div class="row"><label for="c-cop"><span lang="en">AC efficiency (COP at 7 °C)</span><span lang="ro">Eficiența AC (COP la 7 °C)</span></label><output id="o-cop"></output><input id="c-cop" type="range" min="2.0" max="5.0" step="0.1" value="3.4"></div>
-      <div class="bars">
-        <div class="bar gas"><span><span lang="en">Boiler</span><span lang="ro">Centrală</span></span><div class="track"><div class="fill" id="f-gas"></div></div><span id="v-gas"></span></div>
-        <div class="bar ac"><span>AC</span><div class="track"><div class="fill" id="f-ac"></div></div><span id="v-ac"></span></div>
+    <div class="reveal">
+      <div class="label"><span lang="en">Explains itself</span><span lang="ro">Se explică singur</span></div>
+      <h2><span lang="en">Every decision comes with its reason.</span><span lang="ro">Fiecare decizie vine cu motivul ei.</span></h2>
+      <p class="lede" style="margin-top:20px"><span lang="en">“Mild outside: the air conditioners heat for 0.41 per kWh against 0.52 from gas, so the boiler rests.” The card, the panel and a Decision sensor say in plain words why the house is at the temperature it is.</span><span lang="ro">„Afară e blând: aerele condiționate încălzesc cu 0,41 pe kWh față de 0,52 din gaz, așa că centrala stă.” Cardul, panoul și senzorul Decizie spun pe înțelesul tuturor de ce casa are temperatura pe care o are.</span></p>
+      <div class="numbers">
+        <div><b data-count="9">9</b><span><span lang="en">languages</span><span lang="ro">limbi</span></span></div>
+        <div><b data-count="269">269</b><span><span lang="en">automated tests</span><span lang="ro">teste automate</span></span></div>
+        <div><b>0</b><span><span lang="en">clouds, accounts or fees</span><span lang="ro">cloud, conturi sau taxe</span></span></div>
       </div>
-      <div class="verdict" id="verdict"></div>
-      <p class="small"><span lang="en">Cost of one kWh of heat. Boiler efficiency 90 %.</span><span lang="ro">Costul unui kWh de căldură. Randamentul centralei 90 %.</span></p>
+      <p class="small"><span lang="en">The real sum uses your prices (fixed, day/night or a price sensor), the boiler's and the AC's datasheet values, the forecast and a 5 % margin so it does not flip back and forth.</span><span lang="ro">Socoteala reală folosește prețurile tale (fixe, zi/noapte sau un senzor de preț), datele din fișa centralei și a AC-ului, prognoza și o marjă de 5 %, ca să nu sară încolo și încoace.</span></p>
+    </div>
+    <div class="reveal">
+      <div class="device"><iframe id="hero-frame" src="demo.html?view=card&amp;bare=1" title="HeatWise card" loading="lazy"></iframe></div>
+      <div class="device-note"><span lang="en">The real HeatWise card, on a made-up house. Tap it.</span><span lang="ro">Cardul HeatWise adevărat, pe o casă inventată. Apasă pe el.</span></div>
     </div>
   </div>
 </section>
 
 <section id="day">
-  <div class="wrap split">
+  <div class="reveal wrap split">
     <div>
       <div class="label"><span lang="en">A winter day</span><span lang="ro">O zi de iarnă</span></div>
       <h2><span lang="en">What HeatWise does while you are not looking.</span><span lang="ro">Ce face HeatWise cât nu te uiți.</span></h2>
@@ -106,7 +204,7 @@
 </section>
 
 <section id="features">
-  <div class="wrap">
+  <div class="reveal wrap">
     <div class="label"><span lang="en">Features</span><span lang="ro">Funcții</span></div>
     <h2><span lang="en">Everything a heating system should have thought of.</span><span lang="ro">Tot ce ar fi trebuit să știe un sistem de încălzire.</span></h2>
     <div class="themes">
@@ -144,7 +242,7 @@
 </section>
 
 <section id="play">
-  <div class="wrap">
+  <div class="reveal wrap">
     <div class="label"><span lang="en">Playground</span><span lang="ro">Teren de joacă</span></div>
     <h2><span lang="en">The whole panel, in your browser.</span><span lang="ro">Tot panoul, în browserul tău.</span></h2>
     <p class="lede" style="margin-top:16px"><span lang="en">This is the panel from the Home Assistant sidebar, from the latest release, with a made-up house. Change a level, press + or −, turn the ACs off, open the runs of the boiler.</span><span lang="ro">Ăsta e panoul din bara laterală a Home Assistant, din ultima versiune, cu o casă inventată. Schimbă un nivel, apasă + sau −, oprește AC-urile, deschide pornirile centralei.</span></p>
@@ -160,7 +258,7 @@
 </section>
 
 <section id="install">
-  <div class="wrap">
+  <div class="reveal wrap">
     <div class="label"><span lang="en">Install</span><span lang="ro">Instalare</span></div>
     <h2><span lang="en">Ten minutes, and one thermostat is enough.</span><span lang="ro">Zece minute, și un singur termostat e de ajuns.</span></h2>
     <div class="install">
@@ -200,36 +298,65 @@
     set("hero-frame", "demo.html?view=card&bare=1&lang=" + lang);
     set("play-frame", "demo.html?lang=" + lang);
     document.getElementById("play-full").setAttribute("href", "demo.html?lang=" + lang);
-    calc();
+    stage();
   };
 
-  // Gas or AC: the same sum HeatWise does, simplified.
-  var calc = function () {
-    var v = function (id) { return parseFloat(document.getElementById(id).value); };
-    var out = v("c-out"), gas = v("c-gas"), el = v("c-el"), cop7 = v("c-cop");
-    var cop = Math.max(1.5, cop7 + 0.08 * (out - 7));
-    var g = gas / 0.9, a = el / cop, max = Math.max(g, a) * 1.1;
+
+  // The house: the outside temperature picks the heat source, like HeatWise does.
+  var GAS = 0.31 / 0.9, EL = 1.16, COP7 = 3.4, touched = false;
+  var mix = function (a, b, t) { return a.map(function (v, i) { return Math.round(v + (b[i] - v) * t); }); };
+  var rgb = function (c) { return "rgb(" + c.join(",") + ")"; };
+  var stage = function () {
+    var input = document.getElementById("c-out");
+    var out = parseFloat(input.value);
     var ro = document.documentElement.dataset.lang === "ro";
     var n = function (x, d) { return x.toFixed(d).replace(".", ro ? "," : "."); };
-    document.getElementById("o-out").textContent = out + " °C";
-    document.getElementById("o-gas").textContent = n(gas, 2);
-    document.getElementById("o-el").textContent = n(el, 2);
-    document.getElementById("o-cop").textContent = n(cop7, 1);
-    document.getElementById("f-gas").style.width = (g / max * 100) + "%";
-    document.getElementById("f-ac").style.width = (a / max * 100) + "%";
-    document.getElementById("v-gas").textContent = n(g, 3);
-    document.getElementById("v-ac").textContent = n(a, 3);
-    var verdict = document.getElementById("verdict");
-    var acWins = a < g;
-    var pct = Math.round(Math.abs(g - a) / Math.max(g, a) * 100);
-    verdict.className = "verdict " + (acWins ? "ac" : "gas");
-    verdict.textContent = ro
-      ? (acWins ? "La " + out + " °C încălzesc AC-urile (COP " + n(cop, 1) + "), cu " + pct + " % mai ieftin. Centrala stă."
-                : "La " + out + " °C încălzește centrala, cu " + pct + " % mai ieftin decât AC-urile (COP " + n(cop, 1) + ").")
-      : (acWins ? "At " + out + " °C the ACs heat (COP " + n(cop, 1) + "), " + pct + " % cheaper. The boiler rests."
-                : "At " + out + " °C the boiler heats, " + pct + " % cheaper than the ACs (COP " + n(cop, 1) + ").");
+    var cop = Math.max(1.5, COP7 + 0.08 * (out - 7)), ac = EL / cop, useAc = ac < GAS;
+    var el = document.getElementById("stage");
+    el.classList.toggle("mode-ac", useAc);
+    el.classList.toggle("mode-gas", !useAc);
+    el.classList.toggle("freezing", out <= 1);
+    var t = Math.min(1, Math.max(0, (out + 12) / 28));
+    el.style.setProperty("--sky1", rgb(mix([7, 16, 40], [58, 38, 92], t)));
+    el.style.setProperty("--sky2", rgb(mix([28, 58, 110], [240, 140, 96], t)));
+    el.style.setProperty("--sun", String(Math.max(0, (out - 4) / 12)));
+    document.getElementById("c-temp").textContent = (out > 0 ? "+" : "") + n(out, out % 1 ? 1 : 0) + "°";
+    document.getElementById("k-gas").textContent = n(GAS, 3);
+    document.getElementById("k-ac").textContent = n(ac, 3);
+    document.getElementById("k-cop").textContent = n(cop, 1);
   };
-  document.querySelectorAll("#calculator input").forEach(function (i) { i.addEventListener("input", calc); });
+  (function () {
+    var input = document.getElementById("c-out");
+    var stop = function () { touched = true; };
+    input.addEventListener("input", function () { stop(); stage(); });
+    input.addEventListener("pointerdown", stop);
+    // until it is touched, the day goes from a frosty morning to a mild afternoon and back
+    var start = performance.now();
+    var tick = function (now) {
+      if (touched) return;
+      var v = 2 + 10 * Math.sin((now - start) / 4200 - 1.2);
+      input.value = String(Math.round(v * 2) / 2);
+      stage();
+      requestAnimationFrame(tick);
+    };
+    if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) requestAnimationFrame(tick);
+    // snow
+    var snow = document.getElementById("snow");
+    for (var i = 0; i < 60; i++) {
+      var f = document.createElement("i");
+      f.style.left = (Math.random() * 100) + "%";
+      f.style.animationDelay = (-Math.random() * 10) + "s";
+      f.style.animationDuration = (6 + Math.random() * 6) + "s";
+      f.style.opacity = String(0.4 + Math.random() * 0.6);
+      f.style.transform = "scale(" + (0.5 + Math.random()) + ")";
+      snow.appendChild(f);
+    }
+    // sections slide in as they come into view
+    var io = "IntersectionObserver" in window ? new IntersectionObserver(function (es) {
+      es.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); } });
+    }, { threshold: 0.12 }) : null;
+    document.querySelectorAll(".reveal").forEach(function (r) { if (io) io.observe(r); else r.classList.add("in"); });
+  })();
   document.querySelectorAll("[data-set-lang]").forEach(function (b) { b.addEventListener("click", function () { setLang(b.dataset.setLang); }); });
   setLang(document.documentElement.dataset.lang);
   fetch("https://api.github.com/repos/RazvanR1/HeatWise/releases/latest").then(function (r) { return r.ok ? r.json() : null; })
