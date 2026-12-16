@@ -11,7 +11,7 @@
 <meta property="og:url" content="https://razvanr1.github.io/HeatWise/">
 <meta property="og:type" content="website">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="theme-color" content="#fafaf9">
+<meta name="theme-color" content="#09090b">
 <link rel="icon" href="brand/icon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -30,20 +30,22 @@
 </head>
 <body>
 <header class="top">
-  <div class="wrap">
-    <a class="logo" href="#"><img src="brand/icon.svg" alt="">HeatWise</a>
+  <div class="bar-pill">
+    <a class="logo" href="#"><img src="brand/dark_icon.svg" alt="">HeatWise</a>
     <nav class="nav">
       <a href="#features"><span lang="en">Features</span><span lang="ro">Funcții</span></a>
-      <a href="#play"><span lang="en">Demo</span><span lang="ro">Demo</span></a>
+      <a href="#play">Demo</a>
       <a href="#install"><span lang="en">Install</span><span lang="ro">Instalare</span></a>
       <a href="https://github.com/RazvanR1/HeatWise">GitHub</a>
     </nav>
     <div class="lang" role="group" aria-label="Language"><button type="button" data-set-lang="en">EN</button><button type="button" data-set-lang="ro">RO</button></div>
+    <a class="get" href="https://my.home-assistant.io/redirect/hacs_repository/?owner=RazvanR1&amp;repository=HeatWise&amp;category=integration"><span lang="en">Get it</span><span lang="ro">Instalează</span></a>
   </div>
 </header>
 
 <main>
 <section class="hero">
+  <div class="glow" aria-hidden="true"></div>
   <div class="wrap">
     <a class="pill" href="https://github.com/RazvanR1/HeatWise/releases"><span class="dot"></span><span id="ver"><span lang="en">New release</span><span lang="ro">Versiune nouă</span></span> · <span lang="en">Home Assistant integration</span><span lang="ro">Integrare Home Assistant</span></a>
     <h1><span lang="en">Heats with whatever<br>is cheaper right now.</span><span lang="ro">Încălzește cu ce<br>e mai ieftin acum.</span></h1>
@@ -187,7 +189,7 @@
   <div class="wrap">
     <div class="head reveal"><span class="eyebrow">Demo</span><h2><span lang="en">The real panel, on a made-up house.</span><span lang="ro">Panoul adevărat, pe o casă inventată.</span></h2>
       <p><span lang="en">From the latest release. Change a level, press + or −, turn the ACs off.</span><span lang="ro">Din ultima versiune. Schimbă un nivel, apasă + sau −, oprește AC-urile.</span></p></div>
-    <div class="play reveal"><iframe id="play-frame" src="demo.html?theme=light" title="HeatWise panel demo" loading="lazy"></iframe></div>
+    <div class="play reveal"><iframe id="play-frame" src="demo.html?theme=dark" title="HeatWise panel demo" loading="lazy"></iframe></div>
     <p class="more"><a id="play-full" href="demo.html" target="_blank" rel="noopener"><span lang="en">Open full screen</span><span lang="ro">Deschide pe tot ecranul</span> ↗</a></p>
   </div>
 </section>
@@ -247,7 +249,7 @@
     document.documentElement.lang = lang;
     try { localStorage.setItem("hw-lang", lang); } catch (e) {}
     document.querySelectorAll("[data-set-lang]").forEach(function (b) { b.setAttribute("aria-pressed", String(b.dataset.setLang === lang)); });
-    var f = document.getElementById("play-frame"), src = "demo.html?theme=light&lang=" + lang;
+    var f = document.getElementById("play-frame"), src = "demo.html?theme=dark&lang=" + lang;
     if (f.getAttribute("src") !== src) f.setAttribute("src", src);
     document.getElementById("play-full").setAttribute("href", "demo.html?lang=" + lang);
     stage();
