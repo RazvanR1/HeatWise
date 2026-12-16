@@ -473,6 +473,8 @@ GAS = {
 
 
 async def test_hot_water_is_counted_apart(hass: HomeAssistant, freezer) -> None:
+    # noon in the tests' time zone (US/Pacific): the shower and the heating stay on one day, whenever CI runs
+    freezer.move_to("2026-12-15 12:00:00-08:00")
     _boiler_call(hass, False)
     _power(hass, 4)
     entry = await _setup(hass, GAS)
