@@ -25,6 +25,7 @@
   .group button[aria-pressed="true"] { background: color-mix(in srgb, var(--primary-color) 25%, transparent); }
   .bar small { color: var(--secondary-text-color); flex-basis: 100%; text-align: center; }
   #host.card { max-width: 440px; margin: 24px auto; padding: 0 12px; }
+  body.bare #host.card { margin: 14px auto; }
   #host.panel { min-height: 80vh; }
   #fail { display: none; padding: 32px; text-align: center; color: var(--secondary-text-color); }
 </style>
@@ -105,6 +106,7 @@ try {
   fail.textContent = `The demo could not load: ${err.message}`;
 }
 
+if (params.get("bare") === "1") document.querySelector(".bar").style.display = "none";
 const opts = {
   view: params.get("view") === "card" ? "card" : "panel",
   lang: params.get("lang") || ((navigator.language || "").startsWith("ro") ? "ro" : "en"),

@@ -4,18 +4,18 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>HeatWise – smart hybrid heating for Home Assistant</title>
-<meta name="description" content="HeatWise runs all your heating as one system and decides what to heat with: gas boiler, radiator valves or air conditioners. Free, open source, local, for Home Assistant.">
+<meta name="description" content="HeatWise runs the boiler, the radiator valves and the air conditioners as one system and heats with whatever is cheaper right now. Free, open source, local, for Home Assistant.">
 <meta property="og:title" content="HeatWise – smart hybrid heating for Home Assistant">
-<meta property="og:description" content="Boiler, radiator valves and air conditioners run as one system that picks the cheapest heat. Free, open source and local.">
+<meta property="og:description" content="Boiler, radiator valves and air conditioners as one system that heats with whatever is cheaper right now. Free, open source and local.">
 <meta property="og:image" content="https://razvanr1.github.io/HeatWise/screenshots/panel.png">
 <meta property="og:url" content="https://razvanr1.github.io/HeatWise/">
 <meta property="og:type" content="website">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="theme-color" content="#0f1215">
+<meta name="theme-color" content="#f7f2ea">
 <link rel="icon" href="brand/icon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,600;1,9..144,600&family=Manrope:wght@400;600;700&display=swap">
 <link rel="stylesheet" href="assets/site.css">
 <script>
   // The language: from the address (?lang=ro), the last choice, or the browser.
@@ -32,201 +32,208 @@
 <body>
 <header class="top">
   <div class="wrap">
-    <a class="brand" href="#"><img src="brand/icon.svg" alt=""><span>Heat<b>Wise</b></span></a>
+    <a class="logo" href="#"><img src="brand/icon.svg" alt=""><span>Heat<b>Wise</b></span></a>
     <nav class="nav">
-      <a href="#demo"><span lang="en">Live demo</span><span lang="ro">Demo live</span></a>
+      <a href="#calc"><span lang="en">Gas or AC?</span><span lang="ro">Gaz sau AC?</span></a>
+      <a href="#day"><span lang="en">A day</span><span lang="ro">O zi</span></a>
       <a href="#features"><span lang="en">Features</span><span lang="ro">Funcții</span></a>
-      <a href="#how"><span lang="en">How it works</span><span lang="ro">Cum gândește</span></a>
+      <a href="#play"><span lang="en">Try it</span><span lang="ro">Încearcă</span></a>
       <a href="#install"><span lang="en">Install</span><span lang="ro">Instalare</span></a>
       <a href="https://github.com/RazvanR1/HeatWise">GitHub</a>
     </nav>
-    <div class="langs" role="group" aria-label="Language">
-      <button type="button" data-set-lang="en">EN</button><button type="button" data-set-lang="ro">RO</button>
-    </div>
+    <div class="lang" role="group" aria-label="Language"><button type="button" data-set-lang="en">EN</button> / <button type="button" data-set-lang="ro">RO</button></div>
   </div>
 </header>
 
 <main>
-<section class="hero">
+<div class="hero">
   <div class="wrap">
-    <span class="version"><span lang="en">Home Assistant integration</span><span lang="ro">Integrare pentru Home Assistant</span> · <span id="ver">HACS Default</span></span>
-    <h1><span lang="en">Smart <span class="grad">hybrid heating</span> for your whole house.</span><span lang="ro">Încălzire <span class="grad">inteligentă și hibridă</span> pentru toată casa.</span></h1>
-    <p class="lead"><span lang="en">HeatWise runs the boiler, the radiator valves and the air conditioners as one system, and decides what to heat with. On a mild day the ACs heat the rooms and the boiler rests; when it gets cold, or gas is cheaper, the boiler takes over.</span><span lang="ro">HeatWise conduce centrala, capetele termostatice și aerele condiționate ca pe un singur sistem și decide cu ce încălzește. În zilele blânde încălzesc AC-urile și centrala stă; când se face frig sau gazul e mai ieftin, preia centrala.</span></p>
-    <div class="cta">
-      <a class="btn primary" href="https://my.home-assistant.io/redirect/hacs_repository/?owner=RazvanR1&amp;repository=HeatWise&amp;category=integration"><span lang="en">Add to Home Assistant</span><span lang="ro">Adaugă în Home Assistant</span></a>
-      <a class="btn" href="#demo"><span lang="en">Try it live</span><span lang="ro">Încearcă-l live</span></a>
-      <a class="btn" href="https://github.com/RazvanR1/HeatWise">GitHub</a>
+    <div>
+      <h1><span lang="en">One brain for the <em class="f">boiler</em> and the <em class="a">air conditioners</em>.</span><span lang="ro">Un singur creier pentru <em class="f">centrală</em> și <em class="a">aerele condiționate</em>.</span></h1>
+      <p class="lede"><span lang="en">HeatWise runs all your heating in Home Assistant as one system and heats with whatever is cheaper right now: gas on cold days, the ACs on mild ones. It learns your rooms, follows the people and explains every decision.</span><span lang="ro">HeatWise conduce toată încălzirea din Home Assistant ca pe un singur sistem și încălzește cu ce e mai ieftin acum: gaz în zilele reci, AC-urile în cele blânde. Învață camerele, urmează oamenii și explică fiecare decizie.</span></p>
+      <div class="actions">
+        <a class="btn go" href="https://my.home-assistant.io/redirect/hacs_repository/?owner=RazvanR1&amp;repository=HeatWise&amp;category=integration"><span lang="en">Get it from the Marketplace</span><span lang="ro">Ia-l din Marketplace</span></a>
+        <a class="btn" href="#play"><span lang="en">Play with the demo</span><span lang="ro">Joacă-te cu demo-ul</span></a>
+      </div>
+      <div class="meta"><span><span lang="en">Free and open source</span><span lang="ro">Gratuit, open source</span></span><span><span lang="en">Runs locally, no cloud</span><span lang="ro">Rulează local, fără cloud</span></span><span><span lang="en">9 languages</span><span lang="ro">9 limbi</span></span><span><span lang="en">In the Home Assistant Marketplace</span><span lang="ro">În Marketplace-ul Home Assistant</span></span></div>
     </div>
-    <div class="facts">
-      <div><b><span lang="en">Free</span><span lang="ro">Gratuit</span></b><span><span lang="en">open source, MIT</span><span lang="ro">open source, MIT</span></span></div>
-      <div><b>Local</b><span><span lang="en">no cloud, no account</span><span lang="ro">fără cloud, fără cont</span></span></div>
-      <div><b>9</b><span><span lang="en">languages</span><span lang="ro">limbi</span></span></div>
-      <div><b>HACS</b><span><span lang="en">default list</span><span lang="ro">lista oficială</span></span></div>
+    <div>
+      <div class="device"><iframe id="hero-frame" src="demo.html?view=card&amp;bare=1" title="HeatWise card" loading="eager"></iframe></div>
+      <div class="device-note"><span lang="en">The real HeatWise card, running on a made-up house. Tap it.</span><span lang="ro">Cardul HeatWise adevărat, pe o casă inventată. Apasă pe el.</span></div>
+    </div>
+  </div>
+</div>
+
+<section id="calc">
+  <div class="wrap split">
+    <div>
+      <div class="label"><span lang="en">The idea</span><span lang="ro">Ideea</span></div>
+      <h2><span lang="en">Gas or AC? It depends on the weather.</span><span lang="ro">Gaz sau AC? Depinde de vreme.</span></h2>
+      <p class="lede" style="margin-top:20px"><span lang="en">An air conditioner moves heat from outside instead of making it, so on a mild day one kWh of electricity gives three or four of heat. In the frost it gives much less. HeatWise does this sum every minute, for your prices and your devices.</span><span lang="ro">Un aer condiționat mută căldură de afară în loc să o producă, așa că într-o zi blândă un kWh de curent dă trei-patru kWh de căldură. Pe ger dă mult mai puțin. HeatWise face socoteala asta în fiecare minut, cu prețurile și aparatele tale.</span></p>
+      <p class="small"><span lang="en">Simplified: HeatWise also uses the boiler's and the AC's datasheet values, the forecast and a 5 % margin so it does not flip back and forth.</span><span lang="ro">Simplificat: HeatWise folosește și datele din fișa centralei și a AC-ului, prognoza și o marjă de 5 %, ca să nu sară încolo și încoace.</span></p>
+    </div>
+    <div class="calc" id="calculator">
+      <div class="row"><label for="c-out"><span lang="en">Outdoor temperature</span><span lang="ro">Temperatura afară</span></label><output id="o-out"></output><input id="c-out" type="range" min="-15" max="18" step="1" value="4"></div>
+      <div class="row"><label for="c-gas"><span lang="en">Gas price per kWh</span><span lang="ro">Preț gaz pe kWh</span></label><output id="o-gas"></output><input id="c-gas" type="range" min="0.10" max="0.80" step="0.01" value="0.31"></div>
+      <div class="row"><label for="c-el"><span lang="en">Electricity price per kWh</span><span lang="ro">Preț curent pe kWh</span></label><output id="o-el"></output><input id="c-el" type="range" min="0.30" max="2.00" step="0.01" value="1.16"></div>
+      <div class="row"><label for="c-cop"><span lang="en">AC efficiency (COP at 7 °C)</span><span lang="ro">Eficiența AC (COP la 7 °C)</span></label><output id="o-cop"></output><input id="c-cop" type="range" min="2.0" max="5.0" step="0.1" value="3.4"></div>
+      <div class="bars">
+        <div class="bar gas"><span><span lang="en">Boiler</span><span lang="ro">Centrală</span></span><div class="track"><div class="fill" id="f-gas"></div></div><span id="v-gas"></span></div>
+        <div class="bar ac"><span>AC</span><div class="track"><div class="fill" id="f-ac"></div></div><span id="v-ac"></span></div>
+      </div>
+      <div class="verdict" id="verdict"></div>
+      <p class="small"><span lang="en">Cost of one kWh of heat. Boiler efficiency 90 %.</span><span lang="ro">Costul unui kWh de căldură. Randamentul centralei 90 %.</span></p>
     </div>
   </div>
 </section>
 
-<section class="alt" id="demo">
-  <div class="wrap">
-    <div class="head center">
-      <div class="kicker"><span lang="en">Live demo</span><span lang="ro">Demo live</span></div>
-      <h2><span lang="en">Try the real panel, right here.</span><span lang="ro">Încearcă panoul adevărat, chiar aici.</span></h2>
-      <p><span lang="en">The panel and the card of the latest release, on a made-up house. Change a level, press + or −, switch the ACs off, open the runs of the boiler.</span><span lang="ro">Panoul și cardul din ultima versiune, pe o casă inventată. Schimbă un nivel, apasă + sau −, oprește AC-urile, deschide pornirile centralei.</span></p>
+<section id="day">
+  <div class="wrap split">
+    <div>
+      <div class="label"><span lang="en">A winter day</span><span lang="ro">O zi de iarnă</span></div>
+      <h2><span lang="en">What HeatWise does while you are not looking.</span><span lang="ro">Ce face HeatWise cât nu te uiți.</span></h2>
+      <p class="lede" style="margin-top:20px"><span lang="en">No pile of automations that fight each other: one decision for the whole house, with the reason written next to it.</span><span lang="ro">Fără un morman de automatizări care se bat cap în cap: o singură decizie pentru toată casa, cu motivul scris lângă ea.</span></p>
     </div>
-    <div class="demo"><iframe id="demo-frame" src="demo.html" title="HeatWise live demo" loading="lazy"></iframe></div>
-    <div class="demo-links"><a id="demo-full" href="demo.html" target="_blank" rel="noopener"><span lang="en">Open full screen</span><span lang="ro">Deschide pe tot ecranul</span> ↗</a></div>
+    <ol class="day">
+      <li><time>05:40</time><span class="dot "></span><div><h3><span lang="en">Warming up early</span><span lang="ro">Încălzire din timp</span></h3><p><span lang="en">The bedroom is cold and comfort starts at 06:00: the radiator starts now, so it is 21° on time.</span><span lang="ro">Dormitorul e rece și confortul începe la 06:00: caloriferul pornește acum, ca să fie 21° la timp.</span></p></div></li>
+      <li><time>08:15</time><span class="dot cool"></span><div><h3><span lang="en">Everybody left</span><span lang="ro">Au plecat toți</span></h3><p><span lang="en">The house goes to the away level. The boiler rests.</span><span lang="ro">Casa trece pe nivelul plecat. Centrala stă.</span></p></div></li>
+      <li><time>13:00</time><span class="dot cool"></span><div><h3><span lang="en">Mild outside, 11 °C</span><span lang="ro">Blând afară, 11 °C</span></h3><p><span lang="en">Heat from the ACs is cheaper than gas now: the ACs heat the rooms, the boiler stays off.</span><span lang="ro">Căldura din AC e acum mai ieftină decât gazul: încălzesc AC-urile, centrala rămâne oprită.</span></p></div></li>
+      <li><time>17:20</time><span class="dot "></span><div><h3><span lang="en">On the way home</span><span lang="ro">Pe drum spre casă</span></h3><p><span lang="en">Your phone is 12 km away and getting closer: the house goes back to comfort before you arrive.</span><span lang="ro">Telefonul tău e la 12 km și se apropie: casa revine la confort înainte să ajungi.</span></p></div></li>
+      <li><time>19:05</time><span class="dot "></span><div><h3><span lang="en">Cold again, 2 °C</span><span lang="ro">Iar frig, 2 °C</span></h3><p><span lang="en">The ACs lose efficiency in the cold, so the boiler takes over.</span><span lang="ro">AC-urile pierd din eficiență la frig, așa că preia centrala.</span></p></div></li>
+      <li><time>21:35</time><span class="dot cool"></span><div><h3><span lang="en">Stopping early</span><span lang="ro">Oprire din timp</span></h3><p><span lang="en">Comfort ends at 22:00 and the living room will still be warm: heating stops 25 minutes early.</span><span lang="ro">Confortul se termină la 22:00 și livingul rămâne cald: încălzirea se oprește cu 25 de minute mai devreme.</span></p></div></li>
+    </ol>
   </div>
 </section>
 
 <section id="features">
   <div class="wrap">
-    <div class="head">
-      <div class="kicker"><span lang="en">What it does</span><span lang="ro">Ce face</span></div>
-      <h2><span lang="en">One clear decision for the whole house, instead of a pile of automations.</span><span lang="ro">O singură decizie clară pentru toată casa, în loc de un morman de automatizări.</span></h2>
-      <p><span lang="en">Prices, people, schedules, windows, the weather and manual changes are handled in one place, so they never fight each other.</span><span lang="ro">Prețurile, oamenii, programele, ferestrele, vremea și schimbările de mână sunt tratate într-un singur loc, așa că nu se bat cap în cap.</span></p>
-    </div>
-    <div class="grid">
-      <div class="feat"><div class="ico">💸</div>
-        <h3><span lang="en">Picks the cheapest heat source</span><span lang="ro">Alege cea mai ieftină sursă</span></h3>
-        <p><span lang="en">Compares gas against the AC's efficiency at today's outdoor temperature, with your real prices: fixed, day/night tariff or a price sensor. On a mild day the ACs heat and the boiler rests.</span><span lang="ro">Compară gazul cu eficiența AC-ului la temperatura de afară, cu prețurile tale: fixe, tarif zi/noapte sau un senzor de preț. În zilele blânde încălzesc AC-urile, iar centrala stă.</span></p></div>
-      <div class="feat"><div class="ico">⏰</div>
-        <h3><span lang="en">Warm on time</span><span lang="ro">Cald la timp</span></h3>
-        <p><span lang="en">Learns a small thermal model of every room and starts heating early, so the room is warm when the schedule says comfort, not an hour later.</span><span lang="ro">Învață un model termic al fiecărei camere și pornește din timp, ca să fie cald exact când începe confortul, nu cu o oră mai târziu.</span></p></div>
-      <div class="feat"><div class="ico">🛑</div>
-        <h3><span lang="en">Stops early</span><span lang="ro">Se oprește din timp</span></h3>
-        <p><span lang="en">Knows how fast each room cools. When comfort ends soon and the room will stay warm enough, it stops heating the last half hour for nothing.</span><span lang="ro">Știe cât de repede se răcește fiecare cameră. Când confortul se termină curând și camera rămâne caldă oricum, nu mai încălzește degeaba ultima jumătate de oră.</span></p></div>
-      <div class="feat"><div class="ico">🏠</div>
-        <h3><span lang="en">Knows who is home</span><span lang="ro">Știe cine e acasă</span></h3>
-        <p><span lang="en">Comfort while someone is home, away when the house is empty, eco while someone is nearby, and the house warms up while you drive home.</span><span lang="ro">Confort cât e cineva acasă, plecat când casa e goală, eco cât ești aproape, iar casa se încălzește cât conduci spre ea.</span></p></div>
-      <div class="feat"><div class="ico">👤</div>
-        <h3><span lang="en">Rooms for their own people</span><span lang="ro">Camere cu oamenii lor</span></h3>
-        <p><span lang="en">Link a room to the people who use it (a son at university, a daughter at work) and it follows their presence alone.</span><span lang="ro">Leagă o cameră de cine stă în ea (fiul la facultate, fiica la serviciu) și ea urmează doar prezența lor.</span></p></div>
-      <div class="feat"><div class="ico">📅</div>
-        <h3><span lang="en">Follows your schedule</span><span lang="ro">Urmează programul tău</span></h3>
-        <p><span lang="en">Any Schedule helper, per house or per room, with another schedule on weekends and public holidays.</span><span lang="ro">Orice helper Schedule, pe casă sau pe cameră, cu alt program în weekend și de sărbători.</span></p></div>
-      <div class="feat"><div class="ico">🪟</div>
-        <h3><span lang="en">Windows, even without sensors</span><span lang="ro">Ferestre, chiar și fără senzori</span></h3>
-        <p><span lang="en">An open window lowers its room to frost protection. No window sensor? A fast temperature drop is spotted as an open window.</span><span lang="ro">O fereastră deschisă coboară camera la protecție la îngheț. Fără senzor, o scădere bruscă a temperaturii e recunoscută ca fereastră deschisă.</span></p></div>
-      <div class="feat"><div class="ico">⛽</div>
-        <h3><span lang="en">Gas use and cost</span><span lang="ro">Consum și cost de gaz</span></h3>
-        <p><span lang="en">Estimates the gas from the burner time and plug power, hot water apart, corrected by every meter reading. Ready for the Energy dashboard.</span><span lang="ro">Estimează gazul din timpul și puterea arzătorului, cu apa caldă separat, corectat la fiecare citire a contorului. Gata pentru dashboard-ul Energy.</span></p></div>
-      <div class="feat"><div class="ico">🔩</div>
-        <h3><span lang="en">Takes care of the valves</span><span lang="ro">Are grijă de robinete</span></h3>
-        <p><span lang="en">Corrects each valve by the room sensor, exercises the valves every week and reports low batteries and devices that stopped answering.</span><span lang="ro">Corectează fiecare robinet după senzorul camerei, le mișcă în fiecare săptămână și anunță bateriile slabe și aparatele care nu mai răspund.</span></p></div>
-      <div class="feat"><div class="ico">🍄</div>
-        <h3><span lang="en">Against mould</span><span lang="ro">Împotriva mucegaiului</span></h3>
-        <p><span lang="en">Watches the humidity of every room, tells you when airing really helps and keeps damp rooms from getting too cold.</span><span lang="ro">Urmărește umiditatea fiecărei camere, îți spune când aerisirea chiar ajută și nu lasă camerele umede să se răcească prea mult.</span></p></div>
-      <div class="feat"><div class="ico">🔔</div>
-        <h3><span lang="en">Reports and alerts</span><span lang="ro">Rapoarte și alerte</span></h3>
-        <p><span lang="en">Windows left open, devices that stopped answering, a weekly report and a monthly one: gas against AC, the cost and what the ACs saved.</span><span lang="ro">Ferestre lăsate deschise, aparate care nu răspund, un raport săptămânal și unul lunar: gaz contra AC, costul și cât au economisit AC-urile.</span></p></div>
-      <div class="feat"><div class="ico">🎙️</div>
-        <h3><span lang="en">Voice</span><span lang="ro">Voce</span></h3>
-        <p><span lang="en">Talk to it through Assist in nine languages: “set the house to eco”, “how much did the heating cost this month”.</span><span lang="ro">Vorbești cu el prin Assist în nouă limbi: „pune casa pe eco”, „cât a costat încălzirea luna asta”.</span></p></div>
-      <div class="feat"><div class="ico">🧠</div>
-        <h3><span lang="en">Explains itself</span><span lang="ro">Se explică</span></h3>
-        <p><span lang="en">A Decision sensor and the panel say in plain words why every room is at the temperature it is.</span><span lang="ro">Senzorul Decizie și panoul spun pe înțelesul tuturor de ce fiecare cameră are temperatura pe care o are.</span></p></div>
-      <div class="feat"><div class="ico">👀</div>
-        <h3><span lang="en">Observe-only mode</span><span lang="ro">Mod doar observare</span></h3>
-        <p><span lang="en">Turn control off and HeatWise only shows what it would do. Try it next to your current setup, risk free.</span><span lang="ro">Oprești controlul și HeatWise doar arată ce ar face. Îl încerci lângă ce ai acum, fără niciun risc.</span></p></div>
-      <div class="feat"><div class="ico">⚡</div>
-        <h3><span lang="en">Electric heaters too</span><span lang="ro">Și calorifere electrice</span></h3>
-        <p><span lang="en">Convectors, oil-filled or infrared heaters on a generic thermostat, with their energy and cost counted.</span><span lang="ro">Convectoare, calorifere cu ulei sau infraroșu pe un termostat generic, cu energia și costul lor numărate.</span></p></div>
-    </div>
-  </div>
-</section>
-
-<section class="alt" id="how">
-  <div class="wrap">
-    <div class="head">
-      <div class="kicker"><span lang="en">How it thinks</span><span lang="ro">Cum gândește</span></div>
-      <h2><span lang="en">Every minute, four steps.</span><span lang="ro">În fiecare minut, patru pași.</span></h2>
-    </div>
-    <div class="flow">
-      <div><h3><span lang="en">Read the house</span><span lang="ro">Citește casa</span></h3><p><span lang="en">People, schedules, windows, room sensors, the weather.</span><span lang="ro">Oamenii, programele, ferestrele, senzorii din camere, vremea.</span></p></div>
-      <div><h3><span lang="en">Decide each room</span><span lang="ro">Decide fiecare cameră</span></h3><p><span lang="en">Presence, schedule, warm-up, windows and manual changes give each room its target.</span><span lang="ro">Prezența, programul, încălzirea din timp, ferestrele și schimbările de mână dau ținta fiecărei camere.</span></p></div>
-      <div><h3><span lang="en">Pick the heat source</span><span lang="ro">Alege sursa de căldură</span></h3><p><span lang="en">Gas against AC at today's prices and efficiency, or a simple outdoor threshold.</span><span lang="ro">Gaz contra AC, la prețurile și eficiența de azi, sau un simplu prag de temperatură afară.</span></p></div>
-      <div><h3><span lang="en">Drive the devices</span><span lang="ro">Comandă aparatele</span></h3><p><span lang="en">Boiler thermostat, valves and ACs, or only show it, in observe-only mode.</span><span lang="ro">Termostatul centralei, robinetele și AC-urile, sau doar arată, în modul observare.</span></p></div>
-    </div>
-    <div class="formula">
-      <b>gas</b> = <span lang="en">gas price per kWh / boiler efficiency</span><span lang="ro">preț gaz pe kWh / randamentul centralei</span><br>
-      <b>AC</b> &nbsp;= <span lang="en">electricity price per kWh / COP(outdoor)</span><span lang="ro">preț curent pe kWh / COP(afară)</span><br>
-      <b>COP(outdoor)</b> = COP <span lang="en">at</span><span lang="ro">la</span> 7 °C + 0.08 × (outdoor − 7), <span lang="en">at least</span><span lang="ro">minim</span> 1.5 &nbsp;·&nbsp; <span lang="en">5 % margin, so it does not flip back and forth</span><span lang="ro">marjă de 5 %, ca să nu sară încolo și încoace</span>
-    </div>
-  </div>
-</section>
-
-<section id="screens">
-  <div class="wrap">
-    <div class="head">
-      <div class="kicker"><span lang="en">Screenshots</span><span lang="ro">Capturi</span></div>
-      <h2><span lang="en">A panel that explains itself.</span><span lang="ro">Un panou care se explică singur.</span></h2>
-      <p><span lang="en">The house and every room, what the smart features are doing, the last 24 hours, the cost of gas and electricity and every run of the boiler and the ACs.</span><span lang="ro">Casa și fiecare cameră, ce fac funcțiile inteligente, ultimele 24 de ore, costul gazului și al curentului și fiecare pornire a centralei și a AC-urilor.</span></p>
-    </div>
-    <div class="shots">
-      <div class="stack">
-        <figure class="shot" style="margin:0"><div class="clip"><img src="screenshots/panel.png" alt="HeatWise panel" loading="lazy"></div>
-          <figcaption><span lang="en">The sidebar panel: the house, every room, the last 24 hours and the cost.</span><span lang="ro">Panoul din bara laterală: casa, fiecare cameră, ultimele 24 de ore și costul.</span></figcaption></figure>
-        <figure class="shot" style="margin:0"><img class="small" src="screenshots/card.png" alt="HeatWise dashboard card" loading="lazy">
-          <figcaption><span lang="en">The dashboard card: the house, the modes, every room and the cost.</span><span lang="ro">Cardul de dashboard: casa, modurile, fiecare cameră și costul.</span></figcaption></figure>
+    <div class="label"><span lang="en">Features</span><span lang="ro">Funcții</span></div>
+    <h2><span lang="en">Everything a heating system should have thought of.</span><span lang="ro">Tot ce ar fi trebuit să știe un sistem de încălzire.</span></h2>
+    <div class="themes">
+      <div>
+        <h3><span lang="en">Spends less</span><span lang="ro">Cheltuie mai puțin</span></h3>
+        <ul>
+          <li><b><span lang="en">Cheapest heat, every hour</span><span lang="ro">Cea mai ieftină căldură, în fiecare oră</span></b><span lang="en">Gas against the AC at today's prices and outdoor temperature. Fixed prices, a day/night tariff or a price sensor.</span><span lang="ro">Gaz contra AC, la prețurile de azi și temperatura de afară. Prețuri fixe, tarif zi/noapte sau un senzor de preț.</span></li>
+          <li><b><span lang="en">Stops before the end</span><span lang="ro">Se oprește înainte de final</span></b><span lang="en">Knows how fast every room cools, and stops heating the last half hour when the room stays warm anyway.</span><span lang="ro">Știe cât de repede se răcește fiecare cameră și nu mai încălzește ultima jumătate de oră dacă oricum rămâne cald.</span></li>
+          <li><b><span lang="en">Gas, electricity and cost</span><span lang="ro">Gaz, curent și cost</span></b><span lang="en">Gas from the burner time and plug power, hot water apart, corrected by your meter. Ready for the Energy dashboard.</span><span lang="ro">Gazul din timpul și puterea arzătorului, apa caldă separat, corectat după contor. Gata pentru dashboard-ul Energy.</span></li>
+          <li><b><span lang="en">Weekly and monthly reports</span><span lang="ro">Rapoarte săptămânale și lunare</span></b><span lang="en">Gas against AC, the cost, what the ACs saved, the cost per degree-day.</span><span lang="ro">Gaz contra AC, costul, cât au economisit AC-urile, costul pe grad-zi.</span></li>
+        </ul>
       </div>
-      <figure class="shot phone" style="margin:0"><div class="clip tall"><img src="screenshots/mobile.png" alt="HeatWise on a phone" loading="lazy"></div>
-        <figcaption><span lang="en">On the phone.</span><span lang="ro">Pe telefon.</span></figcaption></figure>
+      <div>
+        <h3><span lang="en">Comfort, on time</span><span lang="ro">Confort, la timp</span></h3>
+        <ul>
+          <li><b><span lang="en">Warm when you need it</span><span lang="ro">Cald când ai nevoie</span></b><span lang="en">A thermal model of every room: heating starts early, so comfort begins on time, not an hour later.</span><span lang="ro">Un model termic pentru fiecare cameră: pornește din timp, ca să fie cald la ora din program, nu cu o oră mai târziu.</span></li>
+          <li><b><span lang="en">Follows the people</span><span lang="ro">Urmează oamenii</span></b><span lang="en">Home, nearby, away, a long absence. Rooms can follow only their own people. Warms up while you drive home.</span><span lang="ro">Acasă, aproape, plecat, plecat mult. Camerele pot urma doar oamenii lor. Încălzește cât conduci spre casă.</span></li>
+          <li><b><span lang="en">Your schedule, your days off</span><span lang="ro">Programul tău, zilele tale libere</span></b><span lang="en">Any Schedule helper, per house or per room, with another one on weekends and holidays.</span><span lang="ro">Orice helper Schedule, pe casă sau pe cameră, cu altul în weekend și de sărbători.</span></li>
+          <li><b><span lang="en">Talk to it</span><span lang="ro">Vorbești cu el</span></b><span lang="en">Assist in nine languages: “set the house to eco”, “how much did the heating cost this month”.</span><span lang="ro">Assist în nouă limbi: „pune casa pe eco”, „cât a costat încălzirea luna asta”.</span></li>
+        </ul>
+      </div>
+      <div>
+        <h3><span lang="en">Takes care</span><span lang="ro">Are grijă</span></h3>
+        <ul>
+          <li><b><span lang="en">Windows, even without sensors</span><span lang="ro">Ferestre, chiar fără senzori</span></b><span lang="en">An open window lowers its room; a sudden temperature drop counts as one too.</span><span lang="ro">O fereastră deschisă coboară camera; o scădere bruscă a temperaturii contează și ea.</span></li>
+          <li><b><span lang="en">Valves and batteries</span><span lang="ro">Robinete și baterii</span></b><span lang="en">Corrects valves by the room sensor, exercises them weekly, reports low batteries and silent devices.</span><span lang="ro">Corectează robinetele după senzorul camerei, le mișcă săptămânal, anunță bateriile slabe și aparatele tăcute.</span></li>
+          <li><b><span lang="en">Against mould</span><span lang="ro">Împotriva mucegaiului</span></b><span lang="en">Watches humidity, tells you when airing really helps and keeps damp rooms from getting too cold.</span><span lang="ro">Urmărește umiditatea, îți spune când aerisirea chiar ajută și nu lasă camerele umede să se răcească.</span></li>
+          <li><b><span lang="en">Watch first, then let go</span><span lang="ro">Întâi privești, apoi îl lași</span></b><span lang="en">Observe-only mode shows what it would do without touching a device.</span><span lang="ro">Modul observare arată ce ar face fără să atingă vreun aparat.</span></li>
+        </ul>
+      </div>
+    </div>
+    <p class="small" style="margin-top:28px"><span lang="en">Works with any thermostat, radiator valve, AC or electric heater Home Assistant can see. Celsius or Fahrenheit.</span><span lang="ro">Merge cu orice termostat, cap termostatic, AC sau calorifer electric pe care îl vede Home Assistant. Celsius sau Fahrenheit.</span>
+      <a href="https://github.com/RazvanR1/HeatWise#readme"><span lang="en">Every option in the README</span><span lang="ro">Toate opțiunile în README</span> →</a></p>
+  </div>
+</section>
+
+<section id="play">
+  <div class="wrap">
+    <div class="label"><span lang="en">Playground</span><span lang="ro">Teren de joacă</span></div>
+    <h2><span lang="en">The whole panel, in your browser.</span><span lang="ro">Tot panoul, în browserul tău.</span></h2>
+    <p class="lede" style="margin-top:16px"><span lang="en">This is the panel from the Home Assistant sidebar, from the latest release, with a made-up house. Change a level, press + or −, turn the ACs off, open the runs of the boiler.</span><span lang="ro">Ăsta e panoul din bara laterală a Home Assistant, din ultima versiune, cu o casă inventată. Schimbă un nivel, apasă + sau −, oprește AC-urile, deschide pornirile centralei.</span></p>
+    <div class="play"><iframe id="play-frame" src="demo.html" title="HeatWise panel demo" loading="lazy"></iframe></div>
+    <p class="small"><a id="play-full" href="demo.html" target="_blank" rel="noopener"><span lang="en">Open it on its own page</span><span lang="ro">Deschide-l pe o pagină separată</span> ↗</a></p>
+    <div class="pics">
+      <figure><div class="frame"><img src="screenshots/panel.png" alt="HeatWise panel" loading="lazy"></div>
+        <figcaption><span lang="en">In a real house: the boiler, two rooms and their people.</span><span lang="ro">Într-o casă adevărată: centrala, două camere și oamenii lor.</span></figcaption></figure>
+      <figure><div class="frame tall"><img src="screenshots/mobile.png" alt="HeatWise on a phone" loading="lazy"></div>
+        <figcaption><span lang="en">On the phone, in the Home Assistant app.</span><span lang="ro">Pe telefon, în aplicația Home Assistant.</span></figcaption></figure>
     </div>
   </div>
 </section>
 
-<section class="alt" id="install">
+<section id="install">
   <div class="wrap">
-    <div class="head">
-      <div class="kicker"><span lang="en">Install</span><span lang="ro">Instalare</span></div>
-      <h2><span lang="en">Running in a few minutes.</span><span lang="ro">Pornit în câteva minute.</span></h2>
-      <p><span lang="en">Needs Home Assistant 2025.6 or newer. One thermostat is enough to start.</span><span lang="ro">Are nevoie de Home Assistant 2025.6 sau mai nou. Un singur termostat e de ajuns ca să începi.</span></p>
+    <div class="label"><span lang="en">Install</span><span lang="ro">Instalare</span></div>
+    <h2><span lang="en">Ten minutes, and one thermostat is enough.</span><span lang="ro">Zece minute, și un singur termostat e de ajuns.</span></h2>
+    <div class="install">
+      <div><div><h3><span lang="en">Get it from the Marketplace</span><span lang="ro">Ia-l din Marketplace</span></h3>
+        <p><span lang="en">Open HeatWise in the Home Assistant Marketplace, download it and restart Home Assistant. Needs Home Assistant 2025.6 or newer.</span><span lang="ro">Deschide HeatWise în Marketplace-ul Home Assistant, descarcă-l și repornește Home Assistant. Are nevoie de Home Assistant 2025.6 sau mai nou.</span></p></div>
+        <a class="btn go" href="https://my.home-assistant.io/redirect/hacs_repository/?owner=RazvanR1&amp;repository=HeatWise&amp;category=integration"><span lang="en">Open in the Marketplace</span><span lang="ro">Deschide în Marketplace</span></a></div>
+      <div><div><h3><span lang="en">Add the integration</span><span lang="ro">Adaugă integrarea</span></h3>
+        <p><span lang="en">Pick what you have: the main thermostat, an outdoor sensor, the people, a schedule. Everything else can stay empty.</span><span lang="ro">Alege ce ai: termostatul principal, un senzor de afară, oamenii, un program. Restul poate rămâne gol.</span></p></div>
+        <a class="btn" href="https://my.home-assistant.io/redirect/config_flow_start/?domain=heatwise"><span lang="en">Add HeatWise</span><span lang="ro">Adaugă HeatWise</span></a></div>
+      <div><div><h3><span lang="en">Watch a day, then let it drive</span><span lang="ro">Privește o zi, apoi lasă-l la volan</span></h3>
+        <p><span lang="en">Add rooms and prices from Configure, keep it in observe-only mode for a day or two, then turn HeatWise control on.</span><span lang="ro">Adaugă camerele și prețurile din Configurează, ține-l o zi-două în modul observare, apoi pornește controlul HeatWise.</span></p></div>
+        <span></span></div>
     </div>
-    <div class="steps">
-      <div class="step"><div class="n">01</div><h3><span lang="en">Add it with HACS</span><span lang="ro">Adaugă-l din HACS</span></h3>
-        <p><span lang="en">Open HeatWise in HACS with the button, download it and restart Home Assistant.</span><span lang="ro">Deschide HeatWise în HACS cu butonul, descarcă-l și repornește Home Assistant.</span></p>
-        <a class="badge-link" href="https://my.home-assistant.io/redirect/hacs_repository/?owner=RazvanR1&amp;repository=HeatWise&amp;category=integration"><img src="https://my.home-assistant.io/badges/hacs_repository.svg" alt="Open in HACS"></a></div>
-      <div class="step"><div class="n">02</div><h3><span lang="en">Set up the house</span><span lang="ro">Configurează casa</span></h3>
-        <p><span lang="en">Add the integration and pick what you have: the main thermostat, an outdoor sensor, the people, a schedule. Anything can stay empty.</span><span lang="ro">Adaugă integrarea și alege ce ai: termostatul principal, un senzor de afară, oamenii, un program. Orice poate rămâne gol.</span></p>
-        <a class="badge-link" href="https://my.home-assistant.io/redirect/config_flow_start/?domain=heatwise"><img src="https://my.home-assistant.io/badges/config_flow_start.svg" alt="Add integration"></a></div>
-      <div class="step"><div class="n">03</div><h3><span lang="en">Add rooms, watch, then let go</span><span lang="ro">Adaugă camere, privește, apoi lasă-l</span></h3>
-        <p><span lang="en">Add rooms, prices and the boiler plug from Configure. Watch the panel in observe-only mode for a day or two, then let HeatWise control.</span><span lang="ro">Adaugă camerele, prețurile și priza centralei din Configurează. Privește panoul o zi-două în modul observare, apoi lasă HeatWise să controleze.</span></p></div>
-    </div>
-    <p style="color:var(--muted);margin-top:22px;font-size:15px"><span lang="en">Without HACS: copy</span><span lang="ro">Fără HACS: copiază</span> <code>custom_components/heatwise</code> <span lang="en">into</span><span lang="ro">în</span> <code>config/custom_components</code>. <span lang="en">Full documentation:</span><span lang="ro">Documentația completă:</span>
-      <a href="https://github.com/RazvanR1/HeatWise#readme">README</a> · <a href="https://github.com/RazvanR1/HeatWise/blob/main/README.ro.md"><span lang="en">Romanian</span><span lang="ro">în română</span></a>.</p>
+    <p class="small" style="margin-top:18px"><span lang="en">Manual install: copy</span><span lang="ro">Instalare manuală: copiază</span> <code>custom_components/heatwise</code> <span lang="en">into</span><span lang="ro">în</span> <code>config/custom_components</code>.
+      <a href="https://github.com/RazvanR1/HeatWise#readme">README</a> · <a href="https://github.com/RazvanR1/HeatWise/blob/main/README.ro.md"><span lang="en">Romanian guide</span><span lang="ro">Ghid în română</span></a></p>
   </div>
 </section>
 </main>
 
 <footer>
   <div class="wrap">
-    <span>HeatWise · MIT · <span lang="en">made by</span><span lang="ro">făcut de</span> <a href="https://github.com/RazvanR1">RazvanR1</a></span>
-    <nav>
-      <a href="https://github.com/RazvanR1/HeatWise">GitHub</a>
-      <a href="https://github.com/RazvanR1/HeatWise/releases"><span lang="en">Releases</span><span lang="ro">Versiuni</span></a>
-      <a href="https://github.com/RazvanR1/HeatWise/issues"><span lang="en">Report a problem</span><span lang="ro">Raportează o problemă</span></a>
-      <a href="https://buymeacoffee.com/razvanr1">☕ <span lang="en">Buy me a coffee</span><span lang="ro">Cumpără-mi o cafea</span></a>
-    </nav>
+    <span>HeatWise · MIT · <span id="ver"></span> <span lang="en">by</span><span lang="ro">de</span> RazvanR1</span>
+    <span>
+      <a href="https://github.com/RazvanR1/HeatWise">GitHub</a><a href="https://github.com/RazvanR1/HeatWise/releases"><span lang="en">Releases</span><span lang="ro">Versiuni</span></a><a href="https://github.com/RazvanR1/HeatWise/issues"><span lang="en">Report a problem</span><span lang="ro">Raportează o problemă</span></a><a href="https://buymeacoffee.com/razvanr1">☕ <span lang="en">Buy me a coffee</span><span lang="ro">Cumpără-mi o cafea</span></a>
+    </span>
   </div>
 </footer>
 
 <script>
-  // Language switch; the demo follows the page's language.
+  // Language switch: the page, and the demos follow it.
   var setLang = function (lang) {
     document.documentElement.dataset.lang = lang;
     document.documentElement.lang = lang;
     try { localStorage.setItem("hw-lang", lang); } catch (e) {}
     document.querySelectorAll("[data-set-lang]").forEach(function (b) { b.setAttribute("aria-pressed", String(b.dataset.setLang === lang)); });
-    var src = "demo.html?lang=" + lang;
-    var frame = document.getElementById("demo-frame");
-    if (frame.getAttribute("src") !== src) frame.setAttribute("src", src);
-    document.getElementById("demo-full").setAttribute("href", src);
+    var set = function (id, src) { var f = document.getElementById(id); if (f.getAttribute("src") !== src) f.setAttribute("src", src); };
+    set("hero-frame", "demo.html?view=card&bare=1&lang=" + lang);
+    set("play-frame", "demo.html?lang=" + lang);
+    document.getElementById("play-full").setAttribute("href", "demo.html?lang=" + lang);
+    calc();
   };
+
+  // Gas or AC: the same sum HeatWise does, simplified.
+  var calc = function () {
+    var v = function (id) { return parseFloat(document.getElementById(id).value); };
+    var out = v("c-out"), gas = v("c-gas"), el = v("c-el"), cop7 = v("c-cop");
+    var cop = Math.max(1.5, cop7 + 0.08 * (out - 7));
+    var g = gas / 0.9, a = el / cop, max = Math.max(g, a) * 1.1;
+    var ro = document.documentElement.dataset.lang === "ro";
+    var n = function (x, d) { return x.toFixed(d).replace(".", ro ? "," : "."); };
+    document.getElementById("o-out").textContent = out + " °C";
+    document.getElementById("o-gas").textContent = n(gas, 2);
+    document.getElementById("o-el").textContent = n(el, 2);
+    document.getElementById("o-cop").textContent = n(cop7, 1);
+    document.getElementById("f-gas").style.width = (g / max * 100) + "%";
+    document.getElementById("f-ac").style.width = (a / max * 100) + "%";
+    document.getElementById("v-gas").textContent = n(g, 3);
+    document.getElementById("v-ac").textContent = n(a, 3);
+    var verdict = document.getElementById("verdict");
+    var acWins = a < g;
+    var pct = Math.round(Math.abs(g - a) / Math.max(g, a) * 100);
+    verdict.className = "verdict " + (acWins ? "ac" : "gas");
+    verdict.textContent = ro
+      ? (acWins ? "La " + out + " °C încălzesc AC-urile (COP " + n(cop, 1) + "), cu " + pct + " % mai ieftin. Centrala stă."
+                : "La " + out + " °C încălzește centrala, cu " + pct + " % mai ieftin decât AC-urile (COP " + n(cop, 1) + ").")
+      : (acWins ? "At " + out + " °C the ACs heat (COP " + n(cop, 1) + "), " + pct + " % cheaper. The boiler rests."
+                : "At " + out + " °C the boiler heats, " + pct + " % cheaper than the ACs (COP " + n(cop, 1) + ").");
+  };
+  document.querySelectorAll("#calculator input").forEach(function (i) { i.addEventListener("input", calc); });
   document.querySelectorAll("[data-set-lang]").forEach(function (b) { b.addEventListener("click", function () { setLang(b.dataset.setLang); }); });
   setLang(document.documentElement.dataset.lang);
-  // The latest release, shown on top.
   fetch("https://api.github.com/repos/RazvanR1/HeatWise/releases/latest").then(function (r) { return r.ok ? r.json() : null; })
-    .then(function (j) { if (j && j.tag_name) document.getElementById("ver").textContent = "v" + j.tag_name.replace(/^v/i, ""); }).catch(function () {});
+    .then(function (j) { if (j && j.tag_name) document.getElementById("ver").textContent = "v" + j.tag_name.replace(/^v/i, "") + " ·"; }).catch(function () {});
 </script>
 </body>
 </html>
