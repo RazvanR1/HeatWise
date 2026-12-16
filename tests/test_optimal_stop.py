@@ -118,6 +118,8 @@ async def test_optimal_stop_can_be_turned_off(hass: HomeAssistant) -> None:
 
 
 async def test_learns_how_fast_the_house_cools_down(hass: HomeAssistant, freezer) -> None:
+    # noon in the tests' time zone (US/Pacific): no schedule step or new day in the 2 hours, whenever CI runs
+    freezer.move_to("2026-12-15 12:00:00-08:00")
     hass.states.async_set("sensor.outdoor", "1", {"unit_of_measurement": "°C"})
     _thermostat(hass, BOILER, 18, 21.0)
     entry = await _setup(hass, {**BASE, "boiler_entity": BOILER, "outdoor_sensor": "sensor.outdoor"})
