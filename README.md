@@ -14,6 +14,8 @@ heat too. On a mild day HeatWise heats the rooms with the ACs and lets the boile
 cold, or gas is cheaper, it hands the job back to the boiler. It works with any thermostat, valve or
 AC that Home Assistant can see, and everything runs locally.
 
+> 🌐 **Website and live demo: [razvanr1.github.io/HeatWise](https://razvanr1.github.io/HeatWise/)**
+>
 > 🇷🇴 [Descriere în română mai jos](#-pe-scurt-în-română)
 
 ![HeatWise panel](docs/screenshots/panel.png)
