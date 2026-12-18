@@ -1,14 +1,13 @@
 {
- "date": "2026-12-17",
- "installs": 6,
+ "date": "2026-12-18",
+ "installs": 11,
  "versions": {
   "0.1.0": 1,
   "0.19.0": 1,
   "1.1.3": 1,
-  "1.8.2": 1,
-  "1.8.3": 1,
+  "1.8.3": 7,
   "1.9.0": 1
  },
- "clones_uniques_sum": 210,
- "views_uniques_sum": 27
+ "clones_uniques_sum": 321,
+ "views_uniques_sum": 40
 }
