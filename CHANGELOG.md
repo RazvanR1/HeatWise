@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.9.1
+
+- The release now comes as a zip file, so GitHub can count the downloads. Nothing else changes.
+
 ## 1.9.0
 
 ### Electric heaters
