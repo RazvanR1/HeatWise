@@ -1907,7 +1907,8 @@ class HeatWiseController:
     ) -> engine.ZoneState:
         override = self.override_of(zone_id)
         room = self.room_temperature(zone_id)
-        preheat = self._preheat(zone_id, preheat_schedule or schedule, room, comfort)
+        preheat_temp = self._preheat_temp(preheat_schedule or schedule, comfort)
+        preheat = self._preheat(zone_id, preheat_schedule or schedule, room, preheat_temp)
         self.preheating[zone_id] = preheat
         coast = self._coast(zone_id, preheat_schedule or schedule, room, comfort)
         self.coasting[zone_id] = coast
@@ -1922,6 +1923,7 @@ class HeatWiseController:
             override_temp=override[0] if override else None,
             enabled=self.enabled.get(zone_id, True),
             preheat=preheat,
+            preheat_temp=preheat_temp,
             coast=coast,
             min_temp=self._mould_floor(zone_id, humidity, room),
         )
@@ -2169,6 +2171,26 @@ class HeatWiseController:
             return None
         minutes = self.warmup_minutes(zone_id, room, room + degrees, self._outdoor())
         return None if math.isinf(minutes) else round(minutes)
+
+    def _preheat_temp(self, schedule: str | None, comfort: float | None) -> float | None:
+        """The temperature a room should have when its schedule turns on.
+
+        Comfort, or the morning temperature when the schedule turns on inside the
+        morning window: warming to full comfort first would heat above it at night.
+        """
+        state = self._state(schedule)
+        if comfort is None or state is None:
+            return comfort
+        at = None  # already on: what holds now
+        if state.state == "off":
+            at = state.attributes.get("next_event")
+            if isinstance(at, str):
+                at = dt_util.parse_datetime(at)
+            if not isinstance(at, datetime):
+                return comfort
+        morning = self._window_temp(CONF_MORNING_TEMP, CONF_MORNING_START, CONF_MORNING_END,
+                                    DEFAULT_MORNING_START, DEFAULT_MORNING_END, at)
+        return comfort if morning is None else min(comfort, morning)
 
     def _preheat(
         self, zone_id: str, schedule: str | None, room: float | None, comfort: float | None
@@ -2749,8 +2771,13 @@ class HeatWiseController:
         await self.notify(notify_text("month_title", lang, month=month_name(self.last_month_key, lang)), text)
 
     # -------------------------------------------------------------- evaluation
-    def _window_temp(self, key: str, start_key: str, end_key: str, start_def: str, end_def: str) -> float | None:
-        """A temperature set for a daily time window, while it is on (it may cross midnight)."""
+    def _window_temp(
+        self, key: str, start_key: str, end_key: str, start_def: str, end_def: str, at: datetime | None = None
+    ) -> float | None:
+        """A temperature set for a daily time window, while it is on (it may cross midnight).
+
+        `at`: another moment than now.
+        """
         temp = self.config.get(key)
         if temp is None:
             return None
@@ -2758,7 +2785,7 @@ class HeatWiseController:
         end = dt_util.parse_time(str(self.config.get(end_key, end_def)))
         if start is None or end is None or start == end:
             return None
-        now = dt_util.now().time()
+        now = (dt_util.as_local(at) if at is not None else dt_util.now()).time()
         inside = start <= now < end if start < end else (now >= start or now < end)
         return float(temp) if inside else None
 

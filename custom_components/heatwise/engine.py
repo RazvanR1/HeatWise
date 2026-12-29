@@ -87,6 +87,7 @@ class ZoneState:
     ac_ours_running: bool = False
     ac_user_controlled: bool = False
     preheat: bool = False
+    preheat_temp: float | None = None  # what the early warm-up heats to, when below comfort (a morning level)
     coast: bool = False  # comfort ends soon and the room stays warm without heating
     min_temp: float | None = None  # floor against mould while humidity stays high
     prev_demand: bool = False  # the room was asking for heat at the last evaluation
@@ -292,7 +293,8 @@ def _zone_target(
     elif schedule_on:
         target, reason = t.comfort, "schedule_comfort"
     elif state.preheat:
-        target, reason = t.comfort, "preheat"
+        target = t.comfort if state.preheat_temp is None else min(t.comfort, state.preheat_temp)
+        reason = "preheat"
     else:
         target, reason = t.eco, "schedule_eco"
     return target, (own + "arriving" if arriving else reason)
@@ -394,7 +396,7 @@ def evaluate(
         if hybrid.valve_ceiling is not None:
             # the user would rather have the valve room a little cool than the whole house warm
             push = min(push, hybrid.valve_ceiling)
-        if house_reason == "morning":
+        if house_reason == "morning" or (house_reason == "preheat" and house_target < house_cfg.temps.comfort):
             push = min(push, max(house_target, wanted))  # a short morning: no warming above it
         boiler_target = max(boiler_target, push)
 

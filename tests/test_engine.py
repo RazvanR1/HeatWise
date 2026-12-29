@@ -283,3 +283,15 @@ def test_morning_temperature_caps_comfort():
     hs = e.HouseState(anyone_home=True, outdoor_temp=3, morning_temp=20)
     plan = e.evaluate(house, [kitchen], states, hs, e.HybridConfig(mode=e.HYBRID_BOILER, valve_ceiling=21))
     assert plan.house_reason == "morning" and plan.zones["k"].target == 20 and plan.boiler_target == 20
+
+
+def test_morning_preheat_does_not_push_the_boiler_to_comfort():
+    from custom_components.heatwise import engine as e
+
+    house = e.ZoneConfig("house", "Home", e.Temps(comfort=21, eco=19, away=17), is_house=True)
+    bedroom = e.ZoneConfig("b", "Bedroom", e.Temps(comfort=21, eco=19, away=17), has_trv=True, trv_follow_boiler=False)
+    hs = e.HouseState(anyone_home=True, outdoor_temp=3, night_temp=19)
+    warm = e.ZoneState(room_temp=18.5, schedule_on=False, preheat=True, preheat_temp=20)
+    for house_state in (e.ZoneState(room_temp=20.5, schedule_on=False), e.ZoneState(room_temp=19.8, schedule_on=False, preheat=True, preheat_temp=20)):
+        plan = e.evaluate(house, [bedroom], {"house": house_state, "b": warm}, hs, e.HybridConfig(mode=e.HYBRID_BOILER))
+        assert plan.zones["b"].target == 20 and plan.boiler_target == 20
