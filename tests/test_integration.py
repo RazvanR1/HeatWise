@@ -373,6 +373,28 @@ async def test_preheat_before_the_schedule(hass: HomeAssistant) -> None:
     assert entry.runtime_data.plan.boiler_target == 21
 
 
+async def test_preheat_stops_at_the_morning_temperature(hass: HomeAssistant, freezer) -> None:
+    """At night the warm-up before a short morning goes to the morning level, not to comfort."""
+    now = dt_util.start_of_local_day() + timedelta(days=1, hours=4, minutes=30)
+    freezer.move_to(now)
+    _thermostat(hass, BOILER, 18, 19.0)
+    hass.states.async_set("schedule.heat", "off", {"next_event": now + timedelta(minutes=30)})
+    entry = await _setup(hass, {
+        **BASE, "eco_temp": 19, "boiler_entity": BOILER, "schedule_entity": "schedule.heat",
+        "night_temp": 19, "night_start": "00:00:00", "night_end": "05:00:00",
+        "morning_temp": 20, "morning_start": "05:00:00", "morning_end": "07:00:00",
+    })
+    async_mock_service(hass, "climate", "set_temperature")
+    await _tick(hass)
+    assert entry.runtime_data.plan.house_reason == "preheat"
+    assert entry.runtime_data.plan.boiler_target == 20
+    # a schedule that turns on after the morning window still warms up to full comfort
+    hass.states.async_set("schedule.heat", "off", {"next_event": now + timedelta(hours=2, minutes=45)})
+    hass.config_entries.async_update_entry(entry, options={**entry.options, "preheat_max_minutes": 180})
+    await hass.async_block_till_done()
+    assert entry.runtime_data._preheat_temp("schedule.heat", 21.0) == 21.0
+
+
 async def test_learns_how_fast_the_house_warms_up(hass: HomeAssistant, freezer) -> None:
     _thermostat(hass, BOILER, 21, 19.5)
     entry = await _setup(hass, {**BASE, "boiler_entity": BOILER})

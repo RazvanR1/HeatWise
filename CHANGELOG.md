@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.9.2
+
+- Preheat before a short morning: when the schedule turns on inside the morning window, HeatWise now warms up to the morning temperature, not to full comfort. Before, a room could ask for full comfort for hours at night and push the boiler thermostat up with it
+
 ## 1.9.1
 
 - The release now comes as a zip file, so GitHub can count the downloads. Nothing else changes.
