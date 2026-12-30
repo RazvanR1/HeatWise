@@ -7,6 +7,7 @@
 [![Tests](https://github.com/RazvanR1/HeatWise/actions/workflows/tests.yml/badge.svg)](https://github.com/RazvanR1/HeatWise/actions/workflows/tests.yml)
 [![Installs](https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2FRazvanR1%2FHeatWise%2Fstats%2Fbadge-installs.json)](https://analytics.home-assistant.io/custom_integrations.json)
 [![Buy Me a Coffee](https://img.shields.io/badge/Buy%20me%20a%20coffee-support-FFDD00?logo=buymeacoffee&logoColor=black)](https://buymeacoffee.com/razvanr1)
+[![Revolut](https://img.shields.io/badge/Revolut-support-191C1F?logo=revolut&logoColor=white)](https://revolut.me/mirceah6ec)
 
 **HeatWise conduce toată încălzirea ca pe un singur sistem și decide și _cu ce_ încălzește.** Multe
 case au mai multe surse de căldură: centrală pe gaz, capete termostatice și aere condiționate care pot
@@ -287,9 +288,10 @@ pentru dashboard) · `voice.py` (propoziții și intenții pentru Assist).
 
 ## Susține proiectul
 
-HeatWise e gratuit și open source, făcut în timpul meu liber. Dacă îți ajută casa, îmi poți da o cafea ☕ – asta ține proiectul în viață.
+HeatWise e gratuit și open source, făcut în timpul meu liber. Dacă îți ajută casa, îmi poți da o cafea ☕ sau poți trimite ceva prin Revolut – asta ține proiectul în viață.
 
 <a href="https://buymeacoffee.com/razvanr1"><img src="https://img.buymeacoffee.com/button-api/?text=Buy%20me%20a%20coffee&emoji=%E2%98%95&slug=razvanr1&button_colour=FFDD00&font_colour=000000&font_family=Inter&outline_colour=000000&coffee_colour=ffffff" alt="Buy me a coffee" height="45"></a>
+<a href="https://revolut.me/mirceah6ec"><img src="https://img.shields.io/badge/Revolut-191C1F?style=for-the-badge&logo=revolut&logoColor=white" alt="Revolut" height="45"></a>
 
 ## Licență
 

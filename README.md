@@ -7,6 +7,7 @@
 [![Tests](https://github.com/RazvanR1/HeatWise/actions/workflows/tests.yml/badge.svg)](https://github.com/RazvanR1/HeatWise/actions/workflows/tests.yml)
 [![Installs](https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2FRazvanR1%2FHeatWise%2Fstats%2Fbadge-installs.json)](https://analytics.home-assistant.io/custom_integrations.json)
 [![Buy Me a Coffee](https://img.shields.io/badge/Buy%20me%20a%20coffee-support-FFDD00?logo=buymeacoffee&logoColor=black)](https://buymeacoffee.com/razvanr1)
+[![Revolut](https://img.shields.io/badge/Revolut-support-191C1F?logo=revolut&logoColor=white)](https://revolut.me/mirceah6ec)
 
 **HeatWise runs all your heating as one system and also decides _what_ to heat with.** Most homes
 have more than one way to make heat: a gas boiler, radiator valves, and air conditioners that can
@@ -302,9 +303,10 @@ drives the devices) · `config_flow.py` (setup and options) · `climate.py` / `s
 
 ## Support
 
-HeatWise is free and open source, built in my spare time. If it helps your home, you can buy me a coffee ☕ – it keeps the project going.
+HeatWise is free and open source, built in my spare time. If it helps your home, you can buy me a coffee ☕ or send something via Revolut – it keeps the project going.
 
 <a href="https://buymeacoffee.com/razvanr1"><img src="https://img.buymeacoffee.com/button-api/?text=Buy%20me%20a%20coffee&emoji=%E2%98%95&slug=razvanr1&button_colour=FFDD00&font_colour=000000&font_family=Inter&outline_colour=000000&coffee_colour=ffffff" alt="Buy me a coffee" height="45"></a>
+<a href="https://revolut.me/mirceah6ec"><img src="https://img.shields.io/badge/Revolut-191C1F?style=for-the-badge&logo=revolut&logoColor=white" alt="Revolut" height="45"></a>
 
 ## License
 
@@ -332,4 +334,4 @@ Camerele, prețurile și priza centralei le adaugi din butonul **Configurează**
 HeatWise vorbește română automat dacă Home Assistant e în română, sau alegi limba din opțiunile lui.
 Documentația completă în română: [README.ro.md](README.ro.md).
 
-Dacă HeatWise îți e de folos, mă poți susține cu o cafea: [buymeacoffee.com/razvanr1](https://buymeacoffee.com/razvanr1) ☕
+Dacă HeatWise îți e de folos, mă poți susține cu o cafea: [buymeacoffee.com/razvanr1](https://buymeacoffee.com/razvanr1) ☕ sau prin Revolut: [revolut.me/mirceah6ec](https://revolut.me/mirceah6ec)
