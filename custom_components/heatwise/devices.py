@@ -55,6 +55,43 @@ def track_delivery(
     return pending
 
 
+@dataclass(frozen=True)
+class SentCommand:
+    """A command HeatWise sent to a thermostat, to tell its echo from a person's change."""
+
+    value: float
+    when: datetime
+    before: float | None = None  # what the thermostat showed when it was sent
+    step: float = 0.0
+    switches: bool = False  # a mode or preset change: the device may show a stored setpoint first
+
+    def shows(self, value: float) -> bool:
+        return abs(self.value - value) < max(self.step / 2, 0.01)
+
+
+def is_own_echo(
+    sent: list[SentCommand], value: float, by_person: bool, grace: timedelta, now: datetime
+) -> bool:
+    """Is this setpoint the thermostat answering our commands, and not somebody's choice?
+
+    The last command may be answered late (a sleeping valve), so it counts at any age:
+    the caller forgets it once a person or a newer target replaces it. Older commands,
+    the value from before (a late poll) and the side effects of a mode change only count
+    for a short while, and never when Home Assistant knows a person made the change.
+    """
+    if not sent:
+        return False
+    if sent[-1].shows(value):
+        return True
+    if by_person:
+        return False
+    return any(
+        cmd.switches or cmd.shows(value) or (cmd.before is not None and abs(cmd.before - value) < 0.01)
+        for cmd in sent
+        if now - cmd.when < grace
+    )
+
+
 def delivery_failed(pending: Delivery | None, min_attempts: int, min_minutes: float, now: datetime) -> bool:
     """True once, when a setpoint keeps not arriving."""
     if pending is None or pending.notified:

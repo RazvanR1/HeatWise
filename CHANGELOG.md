@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.9.3
+
+- Temperatures set on the thermostat itself (its own card or its buttons) are no longer ignored when they equal the last one HeatWise sent, or come within 45 seconds of a HeatWise command. Before, after setting 26° and then going back to 21°, HeatWise could keep sending 26°. Now it ignores only the echo of its own commands; any other value replaces the previous manual one. One exception: for 45 seconds after a command, the exact temperature from before it, set on the buttons, still counts as a late reading
+
 ## 1.9.1
 
 - The release now comes as a zip file, so GitHub can count the downloads. Nothing else changes.

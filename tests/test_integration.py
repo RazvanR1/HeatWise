@@ -2,8 +2,9 @@
 
 from datetime import timedelta
 
+import pytest
 from homeassistant.config_entries import ConfigEntryState
-from homeassistant.core import HomeAssistant
+from homeassistant.core import Context, HomeAssistant
 from homeassistant.data_entry_flow import FlowResultType
 from homeassistant.util import dt as dt_util
 from pytest_homeassistant_custom_component.common import (
@@ -161,6 +162,68 @@ async def test_manual_change_is_kept(hass: HomeAssistant) -> None:
     await hass.async_block_till_done()
     assert controller.plan.house_reason == "manual"
     assert controller.plan.boiler_target == 23
+
+
+async def _person_sets(hass: HomeAssistant, temp: float, user: str | None = "razvan") -> None:
+    """The thermostat's own card (a user in the context) or its buttons (no user)."""
+    state = hass.states.get(BOILER)
+    hass.states.async_set(BOILER, state.state, {**state.attributes, "temperature": temp}, context=Context(user_id=user))
+    await hass.async_block_till_done()
+
+
+def _obedient_thermostat(hass: HomeAssistant) -> list[float]:
+    """A thermostat that shows every temperature it is sent."""
+    sent: list[float] = []
+
+    async def _set(call) -> None:
+        sent.append(call.data["temperature"])
+        state = hass.states.get(BOILER)
+        hass.states.async_set(
+            BOILER, state.state, {**state.attributes, "temperature": sent[-1]}, context=call.context
+        )
+
+    hass.services.async_register("climate", "set_temperature", _set)
+    return sent
+
+
+MANUAL_OPTIONS = {"boiler_entity": BOILER, "comfort_temp": 21, "eco_temp": 18, "away_temp": 16, "frost_temp": 7}
+
+
+@pytest.mark.parametrize("user", ["razvan", None])
+async def test_second_manual_change_replaces_the_first(hass: HomeAssistant, freezer, user) -> None:
+    """26 and then back to 21, the last value HeatWise itself had sent: 21 stays."""
+    _thermostat(hass, BOILER, 18, 19.5)
+    entry = await _setup(hass, MANUAL_OPTIONS)
+    sent = _obedient_thermostat(hass)
+    await _tick(hass)
+    controller = entry.runtime_data
+    assert sent == [21] and not controller.overrides  # its own echo is not a manual change
+
+    await _person_sets(hass, 26, user)  # seconds after the command
+    assert controller.overrides["house"][0] == 26
+    await _person_sets(hass, 21, user)
+    assert controller.overrides["house"][0] == 21
+    freezer.tick(5)
+    await _tick(hass)
+    assert controller.plan.boiler_target == 21
+    assert sent == [21]  # 26 is never sent again
+
+
+async def test_manual_change_right_after_a_command(hass: HomeAssistant, freezer) -> None:
+    """HeatWise sends 26 (set from its own card); a person turning it back at once is heard."""
+    _thermostat(hass, BOILER, 21, 19.5)
+    entry = await _setup(hass, MANUAL_OPTIONS)
+    sent = _obedient_thermostat(hass)
+    await _tick(hass)
+    controller = entry.runtime_data
+    controller.set_override("house", 26)
+    await _tick(hass)
+    assert sent == [26]
+    await _person_sets(hass, 21)
+    assert controller.overrides["house"][0] == 21
+    freezer.tick(5)
+    await _tick(hass)
+    assert sent == [26]
 
 
 async def test_every_options_page_opens(hass: HomeAssistant) -> None:
