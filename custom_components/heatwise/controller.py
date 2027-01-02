@@ -216,7 +216,16 @@ from .burner import (
     split_hot_water,
     update_power_ref,
 )
-from .devices import Delivery, battery_low, delivery_failed, exercise_due, track_delivery, trv_offset
+from .devices import (
+    Delivery,
+    SentCommand,
+    battery_low,
+    delivery_failed,
+    exercise_due,
+    is_own_echo,
+    track_delivery,
+    trv_offset,
+)
 from .equipment import Equipment
 from .equipment import resolve as resolve_equipment
 from .runlog import AC_PREFIX, DEVICE_BOILER, add_slice, run_kind
@@ -438,7 +447,7 @@ class HeatWiseController:
         self.zone_arrival: dict[str, ArrivalWatcher] = {}
         self._zone_empty_since: dict[str, datetime] = {}
         self.zone_home: dict[str, bool | None] = {}
-        self._last_sent: dict[str, tuple[float, datetime]] = {}
+        self._last_sent: dict[str, list[SentCommand]] = {}
         self._unsubs: list = []
         self._debounce_unsub = None
         self._eval_lock = asyncio.Lock()
@@ -739,6 +748,9 @@ class HeatWiseController:
             return
         self._restore_notified = False
         if current != target:
+            shown = _float(state, ATTR_TEMPERATURE)
+            if shown is not None:
+                self._note_sent(boiler, shown, switches=True)
             await self._call("climate", "set_preset_mode", {ATTR_ENTITY_ID: boiler, "preset_mode": target})
             # some thermostats drop a temperature sent right after a preset: send it again soon
             self.async_schedule_evaluate(delay=5)
@@ -924,13 +936,18 @@ class HeatWiseController:
         self._debounce_unsub = None
         await self.async_evaluate()
 
-    def _recently_sent(self, entity_id: str, value: float | None) -> bool:
+    def _note_sent(
+        self, entity_id: str, value: float, before: float | None = None, step: float = 0.0, switches: bool = False
+    ) -> None:
+        """Remember a command just before it goes out, so its echo is not taken for a person."""
+        now = dt_util.utcnow()
+        grace = timedelta(seconds=OWN_COMMAND_GRACE_SECONDS)
+        recent = [cmd for cmd in self._last_sent.get(entity_id, []) if now - cmd.when < grace]
+        self._last_sent[entity_id] = [*recent, SentCommand(value, now, before, step, switches)]
+
+    def _recently_sent(self, entity_id: str) -> bool:
         sent = self._last_sent.get(entity_id)
-        if sent is None:
-            return False
-        sent_value, when = sent
-        fresh = dt_util.utcnow() - when < timedelta(seconds=OWN_COMMAND_GRACE_SECONDS)
-        return fresh or (value is not None and abs(sent_value - value) < 0.01)
+        return bool(sent) and dt_util.utcnow() - sent[-1].when < timedelta(seconds=OWN_COMMAND_GRACE_SECONDS)
 
     @callback
     def _detect_manual(
@@ -943,8 +960,13 @@ class HeatWiseController:
         after = _float(new, ATTR_TEMPERATURE)
         if before is None or after is None or abs(before - after) < 0.01:
             return
-        if self._recently_sent(entity_id, after):
+        if is_own_echo(
+            self._last_sent.get(entity_id, []), after, new.context.user_id is not None,
+            timedelta(seconds=OWN_COMMAND_GRACE_SECONDS), dt_util.utcnow(),
+        ):
             return
+        # The person's value replaces our command: going back to that value is their choice too.
+        self._last_sent.pop(entity_id, None)
         self.set_override(zone_id, to_celsius(after, ha_unit(self.hass)), evaluate=False)
         _LOGGER.info("Manual change on %s to %s, kept for a while", entity_id, after)
 
@@ -952,7 +974,7 @@ class HeatWiseController:
     def _detect_ac_change(self, entity_id: str, old: State | None, new: State | None) -> None:
         if old is None or new is None or old.state == new.state:
             return
-        if self._recently_sent(entity_id, None):
+        if self._recently_sent(entity_id):
             return
         if entity_id in self.ac_owned and new.state == "off":
             # Someone switched off an AC we were running: respect it for a while.
@@ -1598,7 +1620,7 @@ class HeatWiseController:
         for entity_id in sorted(only if only is not None else self.ac_owned):
             state = self._state(entity_id)
             if state is not None and state.state not in ("off", STATE_UNAVAILABLE, STATE_UNKNOWN):
-                self._last_sent[entity_id] = (0.0, dt_util.utcnow())
+                self._note_sent(entity_id, 0.0)
                 await self._call("climate", "turn_off", {ATTR_ENTITY_ID: entity_id})
             self.ac_owned.discard(entity_id)
         self._save()
@@ -1868,7 +1890,7 @@ class HeatWiseController:
                     ours = True
                 else:
                     user = True
-            elif eid in self.ac_owned and not self._recently_sent(eid, None):
+            elif eid in self.ac_owned and not self._recently_sent(eid):
                 self.ac_owned.discard(eid)
         return ours, user
 
@@ -2999,7 +3021,7 @@ class HeatWiseController:
             self._save()
         elif zp.ac_action == engine.AC_OFF and entity_id in self.ac_owned:
             if state.state != "off":
-                self._last_sent[entity_id] = (0.0, dt_util.utcnow())
+                self._note_sent(entity_id, 0.0)
                 await self._call("climate", "turn_off", {ATTR_ENTITY_ID: entity_id})
             self.ac_owned.discard(entity_id)
             self._save()
@@ -3024,15 +3046,15 @@ class HeatWiseController:
             if not turn_on:
                 return
             if hvac in attrs.get("hvac_modes", []):
-                self._last_sent[entity_id] = (value, dt_util.utcnow())
+                self._note_sent(entity_id, value, step=step, switches=True)
                 await self._call("climate", "set_hvac_mode", {ATTR_ENTITY_ID: entity_id, "hvac_mode": hvac})
         elif hvac == "heat" and turn_on and state.state not in ("heat", "heat_cool") and "heat" in attrs.get("hvac_modes", []):
-            self._last_sent[entity_id] = (value, dt_util.utcnow())
+            self._note_sent(entity_id, value, step=step, switches=True)
             await self._call("climate", "set_hvac_mode", {ATTR_ENTITY_ID: entity_id, "hvac_mode": "heat"})
 
         presets = attrs.get("preset_modes") or []
         if attrs.get("preset_mode") in SCHEDULE_PRESETS and "manual" in presets:
-            self._last_sent[entity_id] = (value, dt_util.utcnow())
+            self._note_sent(entity_id, value, step=step, switches=True)
             await self._call("climate", "set_preset_mode", {ATTR_ENTITY_ID: entity_id, "preset_mode": "manual"})
 
         current = _float(state, ATTR_TEMPERATURE)
@@ -3040,6 +3062,8 @@ class HeatWiseController:
         pending = track_delivery(self._deliveries.get(entity_id), value, current, step, now)
         if pending is None:
             self._deliveries.pop(entity_id, None)
+            if not self._recently_sent(entity_id):
+                self._last_sent.pop(entity_id, None)  # no echo left to wait for
             return
         self._deliveries[entity_id] = pending
         if delivery_failed(pending, DELIVERY_ATTEMPTS, DELIVERY_MINUTES, now):
@@ -3055,7 +3079,7 @@ class HeatWiseController:
                         ),
                     )
                 )
-        self._last_sent[entity_id] = (value, now)
+        self._note_sent(entity_id, value, before=current, step=step)
         await self._call(
             "climate", "set_temperature", {ATTR_ENTITY_ID: entity_id, ATTR_TEMPERATURE: value}
         )

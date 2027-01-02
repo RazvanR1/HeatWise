@@ -11,9 +11,11 @@ from test_integration import BASE, BOILER, TRV, _setup, _thermostat
 
 from custom_components.heatwise.devices import (
     Delivery,
+    SentCommand,
     battery_low,
     delivery_failed,
     exercise_due,
+    is_own_echo,
     track_delivery,
     trv_offset,
 )
@@ -152,3 +154,26 @@ async def test_low_battery_is_reported_once(hass: HomeAssistant) -> None:
     hass.states.async_set("sensor.kitchen_trv_battery", "100", {"unit_of_measurement": "%"})
     await controller._check_batteries()
     assert controller.battery_low["sensor.kitchen_trv_battery"] is False
+
+
+def test_own_echo_or_a_person():
+    t0 = datetime(2027, 1, 2, 12, 0, tzinfo=UTC)
+    grace = timedelta(seconds=45)
+    soon, late = t0 + timedelta(seconds=10), t0 + timedelta(minutes=10)
+
+    def echo(sent, value, by_person=False, now=soon):
+        return is_own_echo(sent, value, by_person, grace, now)
+
+    one = [SentCommand(21, t0, before=18, step=0.5)]
+    assert not echo([], 21)
+    assert echo(one, 21) and echo(one, 21.1)  # rounded by the device
+    assert echo(one, 21, now=late)  # a sleeping valve answers late
+    assert not echo(one, 26) and not echo(one, 21.5)  # anything else is a person, even seconds later
+    # a late poll still shows the value from before; a person choosing it is heard
+    assert echo(one, 18) and not echo(one, 18, by_person=True) and not echo(one, 18, now=late)
+    # two commands in a row: the first echo may come after the second command
+    two = [*one, SentCommand(22, t0 + timedelta(seconds=3), before=18, step=0.5)]
+    assert echo(two, 21) and echo(two, 22) and not echo(two, 21, by_person=True)
+    # a mode change shows the setpoint stored in the thermostat first
+    mode = [SentCommand(21, t0, switches=True), *one]
+    assert echo(mode, 16) and not echo(mode, 16, by_person=True) and not echo(mode, 16, now=late)
